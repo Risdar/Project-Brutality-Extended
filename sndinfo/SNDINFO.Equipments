@@ -48,3 +48,11 @@ JETEND JETEND
 grenade/arm/void "Sounds/Equipments/VoidGrenade/grenade_arm_void.ogg"
 grenade/beep/void "Sounds/Equipments/VoidGrenade/grenade_beep_void.ogg"
 grenade/beep/frag "Sounds/Equipments/VoidGrenade/grenade_beep_frag.ogg"
+
+// Gas Mask
+GASIN1 gasIN1
+GASOUT1 gasOUT1
+MASKON MASKON
+$volume MASKON 1.2
+MASKOFF MASKOFF
+$volume MASKOFF 1.2

@@ -68,3 +68,11 @@ PBX_JetPack_Tip1            = "While active the jetpack uses %d fuel every secon
 PBX_VOIDGREN_TAG = "Void Grenade";
 PBX_VOIDGREN_WHEEL = "Equipment Selected: \ctVoid Grenade";
 PBX_VOIDGREN_OUT = "No \ctVoid Grenades\c- Reamining";
+
+//////////////////////////// GASMASK ///////////////////////////////////////////////////////////////////////////////
+PBX_GASMASK_TAG = "Gas Mask";
+PBX_GASMASK_WHEEL = "Equipment Selected: \chGas Mask";
+PBX_GASMASK_OUT = "\chGas Mask\c- Depleted";
+
+PBX_GASMASK_PICKUP          = "You Found a Jetpack";
+PBX_JetPack_Tip1            = "While active the jetpack uses %d fuel every second.";
