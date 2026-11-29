@@ -1,5 +1,7 @@
 // Jetpack
 // Modified code from Brutal Doom Platinum by EmeraldCoasttt
+// Use animation is from Projet Survival by ThePopeOfDope
+
 ////// DATA /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 class JetPackCard : equipmentCard
 {
@@ -82,7 +84,7 @@ class PBX_JetPackToken : PBX_Equipment
 			A_Print(act ? "$PBX_JETPACK_ACTIVE" : "$PBX_JETPACK_DEACTIVE");
 		}
 
-		a_startsound("Equip_Activate",CHAN_ITEM);
+		a_startsound("BEPBEP",CHAN_AUTO,CHANF_OVERLAP);
 
 		if(act)
 		{
@@ -90,7 +92,6 @@ class PBX_JetPackToken : PBX_Equipment
 		}
 		else
 		{
-			A_startsound("weapons/carbine/respectbeep",CHAN_BODY);
 			a_stopsound(CHAN_6);
 			a_startsound("JETEND",CHAN_6);
 		}
@@ -118,8 +119,9 @@ class PBX_JetPackToken : PBX_Equipment
 	States 
     {
         UseEquipment:
-            TNT1 A 1 toggleJetpack();
-            TNT1 A 10; // Placeholder
+			RVC1 DCBAAAA 1;
+            TNT1 A 0 toggleJetpack();
+			RVC1 AAAABCD 1;
             TNT1 A 0 PB_ReThrow();
             Stop;
 	}
