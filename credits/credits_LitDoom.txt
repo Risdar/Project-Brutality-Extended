@@ -1,0 +1,32 @@
+// This mod uses assets from LitDoom by Skadi and the LitDoom team
+// (https://www.moddb.com/mods/litdoom-survival-gameplay)
+// (https://discord.gg/Xx47SqN)
+
+Here are the Credit file from LitDoom
+==== Authors ====
+Grey-Wolf -- Lead developer
+Khornz -- Sound designer
+Noname -- Sound designer and Sprite Artist
+Dav -- 3D modeler
+HKM4 -- animator
+Berzaric -- Sprite Artist
+Moa Dixøn -- Sprite Artist
+Warry -- Sprite Artist
+Hellfire -- Sprite Artist
+Ghost- -- Writer
+Shotfan- -- Writer
+   
+==== Other Contributors ====
+Sonik.o.fan, IDDQD_1337, Dox778, Popguy12, SpecOps!, D3athStalker, CorporalRyu, Oniichangoddess, FARHAN, Agent_Ash
+
+
+   
+==== Borrowed Resources and Assets====
+Tomtefars, BLOODWOLF, XV117, RainboWarrioR, Captain Toenail, Cybermind, Logan_MTM
+
+
+   
+==== Special Thanks ====
+'SGT_Mark_IV' of course, for making Doom awesome and not getting angry at me
+ 
+My girfriend 'Stella', for love and support

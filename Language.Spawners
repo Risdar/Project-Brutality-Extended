@@ -57,6 +57,7 @@ PBX_EQUIPMENTS_Tripmine = "Enable Tripmines";
 PBX_EQUIPMENTS_ChaosGrenade = "Enable Chaos Grenades";
 PBX_EQUIPMENTS_JET_PACK = "Enable Jet Pack";
 PBX_EQUIPMENTS_VoidGrenade = "Enable Void Grenades";
+PBX_EQUIPMENTS_GasMask = "Enable Gas Masks";
 
 //////////////////////////// ARMORS ///////////////////////////////////////////////////////////////////////////////
 PBX_ARMORS_GRAY = "Enable Gray Armor";

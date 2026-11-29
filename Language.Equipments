@@ -18,7 +18,7 @@ PBX_MEDPACK_TAG = "First Aid Kit";
 PBX_MEDPACK_WHEEL = "Equipment Selected: \cgFirst Aid Kit";
 PBX_MEDPACK_OUT = "First Aid Kit is Empty";
 
-PBX_MEDPACK_FULL = "You're already at Max HP";
+PBX_MEDPACK_FULL = "You're already at \cdMax HP\c-";
 PBX_MEDPACK_PICKUP = "You found a First Aid Kit";
 
 //////////////////////////// CHARGES ///////////////////////////////////////////////////////////////////////////////
@@ -74,5 +74,6 @@ PBX_GASMASK_TAG = "Gas Mask";
 PBX_GASMASK_WHEEL = "Equipment Selected: \chGas Mask";
 PBX_GASMASK_OUT = "\chGas Mask\c- Depleted";
 
-PBX_GASMASK_PICKUP          = "You Found a Jetpack";
-PBX_JetPack_Tip1            = "While active the jetpack uses %d fuel every second.";
+PBX_GASMASK_PICKUP = "You Found a Wearable Gas Mask";
+PBX_GASMASK_ALREADYSUIT     = "You have an active \cdRad Suit\c-";
+

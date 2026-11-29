@@ -42,7 +42,7 @@ class PBX_ChaosGrenadeToken : PBX_Equipment
             4RTH OP 1;
             2RTH C 1 A_StartSound("THRGRN",CHAN_AUTO,CHANF_OVERLAP);
             2RTH D 1 {
-                A_FireProjectile("StupidGrenade");
+                A_FireProjectile("PBX_ThrownChaosGrenade");
                 EQ_TakeAmmo();
                 A_FireProjectile("Alerter");
             }
@@ -133,7 +133,7 @@ Class ChaosInfighter : CustomInventory
 	}
 }
 
-class StupidGrenade : PB_ThrownGrenade
+class PBX_ThrownChaosGrenade : PB_ThrownGrenade
 {
 	Default
 	{
@@ -157,25 +157,32 @@ class StupidGrenade : PB_ThrownGrenade
                 
                 bBOUNCEONWALLS = bBOUNCEONFLOORS = bBOUNCEONCEILINGS = bALLOWBOUNCEONACTORS = bNOGRAVITY = false;
                 
-                if(flareActor) {
+                if(flareActor) 
+                {
                     flareActor.Destroy();
                 }
 
                 A_Stop();
                 A_StartSound("weapons/sgl/incendiary", 0);
-                A_Explode(100, 100);
+
                 A_SpawnItem("PurpleShockWave",0,0,0);
-                A_CustomMissile ("BFGDeathParticleSuperFast", 0, 0, random (0, 360), 2, random (0, 360));
-                A_CustomMissile ("BFGDeathParticleFast", 0, 0, random (0, 360), 2, random (0, 360));
-                A_CustomMissile ("BFGBIGFOG", 0, 0, random (0, 360), 2, random (0, 360));
+                A_SpawnItem("PurpleShockWave_Flat",0,0,0);
+                A_SpawnItem("PurpleShockWave2",0,0,0);
+                A_SpawnItem("PurpleShockWave_Flat2",0,0,0);
+
+                A_CustomMissile("PurpleTrailSparks", 0, 0, random (0, 360), 2, random (0, 360));
+                A_CustomMissile("PurpleTrailSparksSmall", 0, 0, random (0, 360), 2, random (0, 360));
                 A_SpawnItemEx("DetectFloorCrater");
                 A_SpawnItemEx("DetectCeilCrater");
-                for(int i = 0; i < 20; i++) {
+
+                for(int i = 0; i < 20; i++) 
+                {
                     A_SpawnProjectile("PB_Shrapnel", 0, 0, random (0, 360), 2, random (-90, 90));
                 }
 
                 A_RadiusGive("ChaosInfighter",356,RGF_MONSTERS,1);
             }
+            TNT1 AAAAA 0 A_CustomMissile ("PurplePlasmaParticle", 110, 0, random (0, 360), 2, random (0, 360));
             Stop;
     }
 }

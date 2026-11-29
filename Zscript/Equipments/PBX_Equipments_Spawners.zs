@@ -9,6 +9,7 @@ enum PBX_Equipment_SpawnFlags
 	,DisableEQ_ChaosGrenade			= 1 << 5
 	,DisableEQ_JetPack				= 1 << 6
 	,DisableEQ_VoidGrenade			= 1 << 7
+	,DisableEQ_GasMask				= 1 << 8
 }
 
 extend class PBX_Injector
@@ -71,5 +72,36 @@ extend class PBX_Injector
         {
             handler.InjectSpawn('PB_CellSpawnerT3', 'PBX_VoidGrenadeAmmo', 255, 1);
         }
+
+		// Gas Mask
+		if(!CheckFlag(equipmentFlag,DisableEQ_VoidGrenade))
+        {
+            handler.InjectSpawn('PB_RadSuitSpawnerT1', 'PBX_GasMaskAmmo', 255, 1);
+        }
 	}
 }
+
+// I'll save it for later
+// extend class PBX_Handler
+// {
+// 	// World Thing Spawned
+// 	private
+// 	void PBX_SpawnAlongsideEquipments(WorldEvent e)
+// 	{
+// 		if (!e || !e.thing) return;
+//         let act = e.Thing;
+
+// 		switch(act.getClassName())
+// 		{
+// 			case 'PB_RadSuit':
+// 				if(!(PBX_SPAWN_FLAGS_EQUIPMENTS & DisableEQ_GasMask) && random(1,10) <= 3) // 30% chance of spawning alongside the RadSuit
+// 				{
+// 					act.Spawn("PBX_GasMaskAmmo",act.pos);
+// 				}
+// 				break;
+
+			
+// 		}
+// 	}
+// }
+

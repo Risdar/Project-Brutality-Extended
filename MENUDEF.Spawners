@@ -147,6 +147,14 @@ AddOptionMenu "AddonAmmoSpawns" after "PACKT3"
     FlagOption    "$PBX_EQUIPMENTS_JET_PACK",                    "PBX_SPAWN_FLAGS_EQUIPMENTS",  "OffOn", 6, "PBX_MODULE_EQUIPMENTS"
 }
 
+// RADSUIT /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+// TIER 1
+AddOptionMenu "AddonPowerupSpawns" after "SUITT1"
+{
+    FlagOption    "$PBX_EQUIPMENTS_GasMask",                    "PBX_SPAWN_FLAGS_EQUIPMENTS",    "OffOn", 8, "PBX_MODULE_EQUIPMENTS"
+}
+
+
 // SHELLBOX /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 // TIER 3
 AddOptionMenu "AddonAmmoSpawns" after "SBOXT3"

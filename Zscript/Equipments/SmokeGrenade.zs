@@ -32,16 +32,16 @@ class PBX_SmokeGrenadeToken : PBX_Equipment
 	States 
     {
         UseEquipment:
-            STGR MLKJ 1 A_SetRoll(roll+0.5);
+            STGR MLKJ 1 PB_SetRoll(roll+0.5);
 		HoldEquipment:
 			STGR I 1;
             TNT1 A 0 EQ_JumpIfHold();
         Release:
-			STGR H 1 A_SetRoll(roll+0.5);
+			STGR H 1 PB_SetRoll(roll+0.5);
             TNT1 A 0 A_StartSound("OPNGRN",CHAN_AUTO,CHANF_OVERLAP);
-            STGR GFE 1 A_SetRoll(roll+0.5);
+            STGR GFE 1 PB_SetRoll(roll+0.5);
             STGR DCB 1;
-            TNT1 A 1 A_SetRoll(roll-18.0);
+            TNT1 A 1 PB_SetRoll(roll-18.0);
 			HND1 I 1 A_StartSound("THRGRN",CHAN_AUTO,CHANF_OVERLAP);
 			HND1 J 1;
             TNT1 A 0 {
@@ -49,7 +49,7 @@ class PBX_SmokeGrenadeToken : PBX_Equipment
 				EQ_TakeAmmo();
 				A_FireProjectile("Alerter",0,0,0,0,0,0);
 			}
-			HND1 KLMNOPQ 1 A_SetRoll(roll-5.0);
+			HND1 KLMNOPQ 1 PB_SetRoll(roll-5.0);
             TNT1 A 0 PB_ReThrow();
             Stop;
 	}
@@ -72,7 +72,7 @@ class PBX_SmokeGrenadeAmmo : PB_Ammo
 	
 	override void PB_SetAmmoSprite()
 	{
-		sprite = GetSpriteIndex("STNDA0");
+		sprite = GetSpriteIndex("STND");
 	}
 	
 	override void AttachToOwner(actor other) //we have to do this here so that cheats will give the tokens

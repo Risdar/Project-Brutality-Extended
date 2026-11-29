@@ -88,10 +88,10 @@ class PBX_ThrownVoidGrenade : PB_ThrownGrenade
         Scale 0.2;
 		PB_ThrownGrenade.GrenadeExplosionParams 0, 0;
 		PB_ThrownGrenade.FlareActorName 'PBX_GrenadeWarningFlare_Purple';
-        PB_ThrownGrenade.FuseLength 70;
+        PB_ThrownGrenade.FuseLength TICRATE*3; // 3 Seconds
 		PB_ThrownGrenade.BeepDelay 8;
-        SeeSound "StunGrenadeBounce";
-        DeathSound "StunGrenadeBounce";
+		PB_ThrownGrenade.GrenadeBeepSound "grenade/beep/void";
+        DeathSound "grenade/beep/void";
     }
 
     private
@@ -108,15 +108,13 @@ class PBX_ThrownVoidGrenade : PB_ThrownGrenade
     States 
     {
         Spawn:
-            TNT1 A 0 A_StartSound("grenade/beep/void",CHAN_AUTO);
             TNT1 A 0 A_SpawnItemEx("PurpleFlareSmall",0,0,0,0,0,0,0,SXF_NOCHECKPOSITION,0);
-            VGR1 ABCDEFA 2;
+            VGR1 ABCDEFA 2 Light("BlackholeBall");
             Loop;
 
         Death:
-            TNT1 A 0 A_StartSound("grenade/beep/void",CHAN_AUTO);
             TNT1 A 0 A_SpawnItemEx("PurpleFlareSmall",0,0,0,0,0,0,0,SXF_NOCHECKPOSITION,0);
-            VGR1 E 14;
+            VGR1 E 14 Light("BlackholeBall");
             Loop;
             
         Explode:

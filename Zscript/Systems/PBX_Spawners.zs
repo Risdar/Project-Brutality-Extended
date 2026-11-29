@@ -73,6 +73,11 @@ extend class PBX_Handler
 		{
 			PBX_ReplaceSpawnedWeapons(e);
 		}
+
+		// if(PBX_MODULE_EQUIPMENTS)
+		// {
+		// 	PBX_SpawnAlongsideEquipments(e);
+		// }
     }
 
 	// Same as above but when something dies

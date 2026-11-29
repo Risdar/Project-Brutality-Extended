@@ -1,5 +1,4 @@
 // Gas Mask
-// From Project Survival by ThePopeOfDope
 // Originally From LitDoom by Skadi and the LitDoom team
 
 ////// DATA /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -20,12 +19,12 @@ class PBX_GasMaskToken : PBX_Equipment
 {
 	Default 
     {
-		Inventory.Icon "SMKGRICO";
+		Inventory.Icon "GASMAICO";
 		PB_Equipment.AmmoType "PBX_GasMaskAmmo";
 		PB_Equipment.SelectString "$PBX_GASMASK_WHEEL";
-		PB_Equipment.SelectSound "GRNPIN";
+		PB_Equipment.SelectSound "misc/radsuit_PickUp";
 		PB_Equipment.FailString "$PBX_GASMASK_OUT";
-		PB_Equipment.FontColor "Gray";
+		PB_Equipment.FontColor "Blue";
 	}
 
     bool mActive;
@@ -37,6 +36,13 @@ class PBX_GasMaskToken : PBX_Equipment
     override bool UseEquipment()
 	{
 		// Always activate so you can remove the gasmask
+        // Unless they're already under the Rad Suit Powerup
+        if(owner.FindInventory("PB_PowerIronFeet"))
+        {
+            owner.A_Print("$PBX_GASMASK_ALREADYSUIT");
+		    return false;
+        }
+        
 		Use(false);
 		return true;
 	}
@@ -44,6 +50,7 @@ class PBX_GasMaskToken : PBX_Equipment
     action state toggleGasMask()
     {
         invoker.mActive = !invoker.mActive;
+        A_SetInventory("PBX_Radsuit",invoker.mActive);
 
         if(invoker.mActive)
         {
@@ -74,9 +81,11 @@ class PBX_GasMaskToken : PBX_Equipment
     {
         if(EQ_GetAmount() < 1)
         {
+            invoker.mActive = false;
+            A_SetInventory("PBX_Radsuit",invoker.mActive);
             A_stopsound(GAS_MASK_CHAN);
             A_STARTSOUND("MASKOFF",GAS_MASK_CHAN);
-            A_Print("PBX_GASMASK_OUT");
+            A_Print("$PBX_GASMASK_OUT");
             return resolvestate("StopGasMask");
         }
         return resolvestate(null);
@@ -107,26 +116,22 @@ class PBX_GasMaskToken : PBX_Equipment
             TNT1 A 0 {
                 a_startsound("GASIN1",GAS_MASK_CHAN);
                 EQ_TakeAmmo();
-                A_SetInventory("RadSuitEffects",1);
             }
             TNT1 A 0 checkGasMask();
             G4SM O 35;
             TNT1 A 0 {
                 EQ_TakeAmmo();
-                A_SetInventory("RadSuitEffects",1);
             }
             TNT1 A 0 checkGasMask();
             G4SM O 35;
             TNT1 A 0 {
                 a_startsound("GASOUT1",GAS_MASK_CHAN);
                 EQ_TakeAmmo();
-                A_SetInventory("RadSuitEffects",1);
             }
             TNT1 A 0 checkGasMask();
             G4SM O 35;
             TNT1 A 0 {
                 EQ_TakeAmmo();
-                A_SetInventory("RadSuitEffects",1);
             }
             TNT1 A 0 checkGasMask();
             G4SM O 35;
@@ -144,19 +149,20 @@ class PBX_GasMaskAmmo : PB_Ammo
 {
 	Default
 	{
-		Scale 0.4;
+		Scale 0.9;
 		Tag "$PBX_GASMASK_TAG";
-		Inventory.Amount 1;
-		Inventory.MaxAmount 100;
+		Inventory.Amount 60;
+		Inventory.MaxAmount 60;
 		Inventory.PickupSound "misc/radsuit_PickUp";
-		Inventory.Icon "STNDA0";
-		Ammo.BackpackAmount 1;
-		Ammo.BackpackMaxAmount 100;
+		Inventory.Icon "G4SMP0";
+		Ammo.BackpackAmount 60;
+		Ammo.BackpackMaxAmount 60;
 	}
 	
 	override void PB_SetAmmoSprite()
 	{
-		sprite = GetSpriteIndex("STNDA0");
+		sprite = GetSpriteIndex("G4SM");
+        frame = 15;
 	}
 	
 	override void AttachToOwner(actor other) //we have to do this here so that cheats will give the tokens
@@ -164,9 +170,15 @@ class PBX_GasMaskAmmo : PB_Ammo
 		other.GiveInventory("PBX_GasMaskToken",1);
 		Super.AttachToOwner(other);
 	}
+
+    override string PickupMessage()
+	{
+		return "$PBX_GASMASK_PICKUP";
+	}
 }
 
 ////// ACTORS /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+class PBX_Radsuit : PB_PowerIronFeet  {default{Powerup.Duration -1800;}}
 class RadSuitEffects : PB_PowerupGiver  
 {
     Default
