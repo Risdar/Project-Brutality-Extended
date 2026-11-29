@@ -43,3 +43,8 @@ $rolloff  STUPGREN 900 2400
 // Jet Pack
 JETLOOP JETLOOP
 JETEND JETEND
+
+// Void Grenade
+grenade/arm/void "Sounds/Equipments/VoidGrenade/grenade_arm_void.ogg"
+grenade/beep/void "Sounds/Equipments/VoidGrenade/grenade_beep_void.ogg"
+grenade/beep/frag "Sounds/Equipments/VoidGrenade/grenade_beep_frag.ogg"

@@ -8,6 +8,7 @@ enum PBX_Equipment_SpawnFlags
 	,DisableEQ_Tripmine				= 1 << 4
 	,DisableEQ_ChaosGrenade			= 1 << 5
 	,DisableEQ_JetPack				= 1 << 6
+	,DisableEQ_VoidGrenade			= 1 << 7
 }
 
 extend class PBX_Injector
@@ -63,6 +64,12 @@ extend class PBX_Injector
 		if(!CheckFlag(equipmentFlag,DisableEQ_JetPack))
         {
             handler.InjectSpawn('PB_PackSpawnerT3', 'PBX_Jetpack', 255, 1);
+        }
+
+		// Void Grenades
+		if(!CheckFlag(equipmentFlag,DisableEQ_VoidGrenade))
+        {
+            handler.InjectSpawn('PB_CellSpawnerT3', 'PBX_VoidGrenadeAmmo', 255, 1);
         }
 	}
 }

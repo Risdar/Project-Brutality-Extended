@@ -63,3 +63,8 @@ PBX_JETPACK_NOFUEL          = "Fuel Depleted";
 PBX_JETPACK_ACTIVE          = "\ciJet Pack\c- Activated";
 PBX_JETPACK_DEACTIVE        = "\ciJet Pack\c- Deactivated";
 PBX_JetPack_Tip1            = "While active the jetpack uses %d fuel every second.";
+
+//////////////////////////// CHAOS GRENADE ///////////////////////////////////////////////////////////////////////////////
+PBX_VOIDGREN_TAG = "Void Grenade";
+PBX_VOIDGREN_WHEEL = "Equipment Selected: \ctVoid Grenade";
+PBX_VOIDGREN_OUT = "No \ctVoid Grenades\c- Reamining";

@@ -144,7 +144,7 @@ AddOptionMenu "AddonAmmoSpawns" after "PACKT3"
     FlagOption    "$PBX_WEAPONS_EXCAVATOR_UPGRADE",              "PBX_SPAWN_FLAGS_BACKPACK",    "OffOn", 5, "PBX_MODULE_WEAPONS"
 	FlagOption    "$PBX_WEAPONS_SGL_EDIT",                       "PBX_SPAWN_FLAGS_BACKPACK",    "OffOn", 7, "PBX_MODULE_WEAPONS"
 	FlagOption    "$PBX_WEAPONS_LMG_EDIT",                       "PBX_SPAWN_FLAGS_BACKPACK",    "OffOn", 8, "PBX_MODULE_WEAPONS"
-    FlagOption    "$PBX_ITEMS_JET_PACK",                         "PBX_SPAWN_FLAGS_EQUIPMENTS",  "OffOn", 6, "PBX_MODULE_EQUIPMENTS"
+    FlagOption    "$PBX_EQUIPMENTS_JET_PACK",                    "PBX_SPAWN_FLAGS_EQUIPMENTS",  "OffOn", 6, "PBX_MODULE_EQUIPMENTS"
 }
 
 // SHELLBOX /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -181,6 +181,13 @@ AddOptionMenu "AddonAmmoSpawns" after "BROKT3"
 {
     FlagOption    "$PBX_EQUIPMENTS_SmokeGrenade",           "PBX_SPAWN_FLAGS_EQUIPMENTS",    "OffOn", 1, "PBX_MODULE_EQUIPMENTS"
     FlagOption    "$PBX_EQUIPMENTS_Charges",                "PBX_SPAWN_FLAGS_EQUIPMENTS",    "OffOn", 3, "PBX_MODULE_EQUIPMENTS"
+}
+
+// SMALL CELLS /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+// TIER 3
+AddOptionMenu "AddonAmmoSpawns" after "CELLT3"
+{
+    FlagOption    "$PBX_EQUIPMENTS_VoidGrenade",            "PBX_SPAWN_FLAGS_EQUIPMENTS",    "OffOn", 7, "PBX_MODULE_EQUIPMENTS"
 }
 
 //////////////////////////// GREEN ARMOR SPAWNER ////////////////////////////////////////////////////////////////////////////////////
