@@ -8,6 +8,8 @@
 #include "./Charges/ChargesBase.zs"
 #include "./Tripmine.zs"
 #include "./JetPack.zs"
+#include "./VoidGrenade.zs"
+#include "./GasMask.zs"
 
 class PBX_Equipment : PB_Equipment
 {

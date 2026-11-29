@@ -254,6 +254,7 @@ extend class PBX_Handler
 {
 	bool mSecretWeaponSpawned;
 
+	// World Loaded
     private
 	void PBX_SpawnSecretWeapons()
 	{
@@ -283,6 +284,7 @@ extend class PBX_Handler
 		}
 	}
 
+	// Check Replacement
     private
     void PBX_ReplaceWeapons(ReplaceEvent e)
     {
@@ -298,6 +300,7 @@ extend class PBX_Handler
         }
     }
 
+	// World Thing Spawned
     private
     void PBX_ReplaceSpawnedWeapons(WorldEvent e)
     {
@@ -334,6 +337,7 @@ extend class PBX_Handler
 		}
     }
 
+	// World Thing Died
     private
     void PBX_MonsterDropWeapons(WorldEvent e)
     {

@@ -14,13 +14,6 @@ class PBX_ChargesBase : PBX_Equipment
 		PB_Equipment.SelectSound "GRNPIN";
 	}
 
-	override bool UseEquipment()
-	{
-		// Always activate since empty means trigger detonator
-		Use(false);
-		return true;
-	}
-
 	action void detonate(bool det = true)
 	{
 		if(det) A_startsound("bepbep",CHAN_AUTO,CHANF_OVERLAP);
@@ -29,7 +22,7 @@ class PBX_ChargesBase : PBX_Equipment
 
 	action state checkDetonate()
 	{
-		if(HasDoubleTapped() || EQ_GetAmount() < 1)
+		if(HasDoubleTapped())
 		{
 			return resolvestate("Detonate");
 		}

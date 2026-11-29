@@ -11,8 +11,8 @@ class JetPackCard : equipmentCard
 		tokens.push("PBX_JetPackToken");
 		ammotypes.push("PB_Fuel");
 		img.push("graphics/Equipments/JetPack/JetpackIcon.png");
-		sx.push(1.0);
-		sy.push(1.0);
+		sx.push(0.8);
+		sy.push(0.8);
 	}
 }
 

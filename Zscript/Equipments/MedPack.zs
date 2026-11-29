@@ -77,7 +77,6 @@ class PBX_MedPackAmmo : PB_Ammo
 		Inventory.Amount 100;
 		Inventory.MaxAmount 100;
 		Inventory.PickupSound "BACKPCK";
-        Inventory.PickupMessage "$PBX_MEDPACK_PICKUP";
 		Inventory.Icon "SYRIN0";
 		Ammo.BackpackAmount 100;
 		Ammo.BackpackMaxAmount 100;
@@ -87,6 +86,11 @@ class PBX_MedPackAmmo : PB_Ammo
 	{
 		sprite = GetSpriteIndex("SYRI");
         frame = 13;
+	}
+
+	override string PickupMessage()
+	{
+		return "$PBX_MEDPACK_PICKUP";
 	}
 	
 	override void AttachToOwner(actor other) //we have to do this here so that cheats will give the tokens
