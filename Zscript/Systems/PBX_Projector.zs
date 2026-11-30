@@ -1,3 +1,5 @@
+// TO DO: Improve the armor prompt
+
 // Modified from PB's execution handler
 class PBX_Projector_Handler : EventHandler
 {
@@ -7,6 +9,8 @@ class PBX_Projector_Handler : EventHandler
     private pb_uiHack       mTranslator;
     private transient bool  mInitialized;
     private Font            mNameFont;
+
+    private Actor           mArmor;
 
 //////////////////////////// HELPERS ///////////////////////////////////////////////////////////////////////////////
     clearscope bool CanRideCaco(Actor a)
@@ -19,7 +23,7 @@ class PBX_Projector_Handler : EventHandler
             || a.Target == NULL;
     }
 
-//////////////////////////// DRAW ///////////////////////////////////////////////////////////////////////////////
+//////////////////////////// DRAW CACO PROMPT ///////////////////////////////////////////////////////////////////////////////
     private
     ui void drawCacoPrompt(RenderEvent event, Actor target, double distance, string label)
     {
@@ -35,45 +39,11 @@ class PBX_Projector_Handler : EventHandler
     }
 
     private
-    ui void drawUpgradeBotPrompt(RenderEvent event, Actor target, double distance, string label, PlayerInfo player)
+    play void checkCacoPrompt()
     {
-        if(!(target is "PBX_UpgradeBot") || !player || !player.mo) return;
-        double range = player.mo.radius + player.mo.userange;
-        if (distance > range || target.bCorpse || distance == 0) return;
+        if(PBX_SPAWN_FLAGS_MONSTER_WEAPONS & DisablePBX_RideableCaco) return;
 
-        DrawPrompt(event, target, label);
-
-        if (PBX_SEND_TIP)
-        {
-            Array<String> tips;
-            tips.Push("$PBX_UpgradeBot_Tip1");
-            PBX_Handler.SendTipArrayIfNeeded(tips, ITEMS_HELPTEXT, PBX_Armory_Tip_UpgradeBot);
-        }
-    }
-    
-//////////////////////////// EVENTS ///////////////////////////////////////////////////////////////////////////////
-    override void playerEntered(PlayerEvent event)
-    {
-        if (level.mapName == "TITLEMAP")
-        {
-            destroy();
-            return;
-        }
-
-        if (event.playerNumber != consolePlayer) return;
-        mTranslator = NULL;
-    }
-
-    // Fires a linetrace to a cacodemon
-    // if the caco is in its see or spawn state and the linetrace hits
-    // it will give the rideablecaco weapons
-    override void worldTick()
-    {
-        if (!mInitialized) initialize();
-
-        if (PBX_SPAWN_FLAGS_MONSTER_WEAPONS & DisablePBX_RideableCaco) return;
-
-        for (int pn = 0; pn < MAXPLAYERS; pn++)
+        for(int pn = 0; pn < MAXPLAYERS; pn++)
         {
             if (!playerInGame[pn]) continue;
 
@@ -95,10 +65,105 @@ class PBX_Projector_Handler : EventHandler
         }
     }
 
+//////////////////////////// DRAW UPGRADE BOT PROMPT ///////////////////////////////////////////////////////////////////////////////
+    private
+    ui void drawUpgradeBotPrompt(RenderEvent event, Actor target, double distance, string label, PlayerInfo player)
+    {
+        if(!(target is "PBX_UpgradeBot") || !player || !player.mo) return;
+        double range = player.mo.radius + player.mo.userange;
+        if (distance > range || target.bCorpse || distance == 0) return;
+
+        DrawPrompt(event, target, label);
+
+        if (PBX_SEND_TIP)
+        {
+            Array<String> tips;
+            tips.Push("$PBX_UpgradeBot_Tip1");
+            PBX_Handler.SendTipArrayIfNeeded(tips, ITEMS_HELPTEXT, PBX_Armory_Tip_UpgradeBot);
+        }
+    }
+    
+//////////////////////////// DRAW ARMOR PROMPT ///////////////////////////////////////////////////////////////////////////////
+    private
+    ui void drawArmorPrompt(RenderEvent event, string label)
+    {
+        if(!mArmor) return;
+        DrawPrompt(event, mArmor, label);
+    }
+
+    private
+    play void checkArmorPrompt()
+    {
+        mArmor = NULL;
+
+        PlayerInfo cp = players[consolePlayer];
+        if (!cp || !cp.mo) return;
+
+        PlayerPawn cmo = cp.mo;
+        FLineTraceData armorTrace;
+        double vh = cp.viewz - cmo.pos.z - cmo.attackZOffset;
+
+        if (!cmo.LineTrace(cmo.angle, cmo.userange, cmo.pitch, TRF_ALLACTORS, vh, 0, 0, armorTrace))
+            return;
+
+        let arm = PB_Armor(armorTrace.HitActor);
+        if (arm && checkArmorPickup(arm, cmo))
+        {
+            mArmor = arm;
+        }
+
+    }
+    
+    // Same check as the TryPickup Override
+    private
+    play bool checkArmorPickup(PB_Armor arm, Actor toucher)
+    {
+        if (!arm || !toucher || !toucher.Player) return false;
+
+        let curArmor = BasicArmor(toucher.FindInventory("BasicArmor"));
+        if (!curArmor) return false;
+
+        int curAP = toucher.CountInv("BasicArmor");
+
+        int newDefense = arm.SaveAmount * (arm.SavePercent / 100.f);
+        int curDefense = curAP * curArmor.SavePercent;
+
+        int defenseDelta = newDefense - curDefense;
+        int amountDelta  = arm.SaveAmount - curAP;
+
+        return (defenseDelta < 0) || (amountDelta < (arm.SaveAmount * 0.2));
+    }
+
+//////////////////////////// EVENTS ///////////////////////////////////////////////////////////////////////////////
+    override void playerEntered(PlayerEvent event)
+    {
+        if (level.mapName == "TITLEMAP")
+        {
+            destroy();
+            return;
+        }
+
+        if (event.playerNumber != consolePlayer) return;
+        mTranslator = NULL;
+    }
+
+    // Fires a linetrace to a cacodemon
+    // if the caco is in its see or spawn state and the linetrace hits
+    // it will give the rideablecaco weapons
+    override void worldTick()
+    {
+        if(!mInitialized) initialize();
+
+        // checkArmorPrompt();
+        checkCacoPrompt();
+    }
+
     override void renderOverlay(RenderEvent event)
     {
         if (!mInitialized || automapActive || players[consolePlayer].mo == NULL)
             return;
+
+        // drawArmorPrompt(event, "Swap Armor");
 
         Actor target = getTarget();
         if (!target) return;

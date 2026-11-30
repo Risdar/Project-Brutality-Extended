@@ -1,12 +1,20 @@
-addkeysection "$PBX_ARMAMENT_KEYMENU" PBX_KEY
-Alias          pbx_zoomin	            "netevent PBX_Weapons_ZoomIn"
-AddMenuKey     "$PBX_WHEELZOOM_IN" 	    pbx_zoomin
-defaultbind    J                        pbx_zoomin
+addkeysection "$PBX_MENU_KEYS" PBX_KEY
+Alias          pbx_zoomin	                "netevent `PBX_Weapons_ZoomIn"
+AddMenuKey     "$PBX_WHEELZOOM_IN" 	        pbx_zoomin
+defaultbind    J                            pbx_zoomin
 
-Alias          pbx_zoomout	            "netevent PBX_Weapons_ZoomOut"
-AddMenuKey     "$PBX_WHEELZOOM_OUT" 	pbx_zoomout
-defaultbind    K                        pbx_zoomout
+Alias          pbx_zoomout	                "netevent PBX_Weapons_ZoomOut"
+AddMenuKey     "$PBX_WHEELZOOM_OUT" 	    pbx_zoomout
+defaultbind    K                            pbx_zoomout
 
-Alias          pbx_prevweapon	        "netevent PBX_Prev_Weapon"
-AddMenuKey     "$PBX_PREV_WEAPON" 	    pbx_prevweapon
-defaultbind    C                        pbx_prevweapon
+Alias          pbx_prevweapon	            "netevent PBX_Prev_Weapon"
+AddMenuKey     "$PBX_PREV_WEAPON" 	        pbx_prevweapon
+defaultbind    C                            pbx_prevweapon
+
+Alias          pbx_doflame	                "netevent PBX_UseFlameBelch"
+AddMenuKey     "$PBX_SC_KEYS_FLAMEBELCH" 	pbx_doflame
+defaultbind    O                            pbx_doflame
+
+Alias          pbx_doice	                "netevent PBX_UseIceBomb"
+AddMenuKey     "$PBX_SC_KEYS_ICEBOMB" 	    pbx_doice
+defaultbind    P                            pbx_doice

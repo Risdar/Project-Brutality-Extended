@@ -408,8 +408,8 @@ class MagneticBehavior : PBXArmorBehavior
                  (obj is 'PB_Backpack')    ||
                  (obj is 'PB_WeaponBase')  ||
                  (obj is 'PB_UpgradeItem') ||
-                 (obj is 'Ammo'))          &&
-                !(obj is 'PB_ThrownAxe');
+                 (obj is 'Ammo')
+                ) && !(obj is 'PB_ThrownAxe');
 
             if (shouldPickup && Owner.Distance3D(obj) <= PICKUP_RADIUS)
             {

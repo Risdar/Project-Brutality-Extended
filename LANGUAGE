@@ -138,10 +138,9 @@ PBX_MENU_DF_FREEZE = "Freeze";
 PBX_MENU_DF_BLEED = "Bleed";
 
 //////////////////////////// KEYS MENU ///////////////////////////////////////////////////////////////////////////////
-PBX_ARMAMENT_KEYMENU    = "Project Brutality Expanded Keys";
-PBX_WHEELZOOM_IN        = "Manual Zoom In Key";
-PBX_WHEELZOOM_OUT       = "Manual Zoom Out Key";
-PBX_PREV_WEAPON         = "Previous Weapon Key";
+PBX_MENU_KEYS           = "Project Brutality Expanded Keys";
+PBX_WHEELZOOM_IN        = "Manual Zoom In";
+PBX_WHEELZOOM_OUT       = "Manual Zoom Out";
+PBX_PREV_WEAPON         = "Select Previous Weapon";
 PBX_SC_KEYS_FLAMEBELCH  = "Shoulder Cannon: Flame Belch";
 PBX_SC_KEYS_ICEBOMB     = "Shoulder Cannon: Ice Bomb";
-PBX_JETPACK_KEYS        = "Jet Pack: Toggle";
