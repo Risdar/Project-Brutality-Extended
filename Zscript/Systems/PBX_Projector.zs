@@ -10,7 +10,7 @@ class PBX_Projector_Handler : EventHandler
     private transient bool  mInitialized;
     private Font            mNameFont;
 
-    private Actor           mArmor;
+    private Actor           mArmor; // Pointer to the armor since getTarget() only gets shootable actors
 
 //////////////////////////// HELPERS ///////////////////////////////////////////////////////////////////////////////
     private
@@ -45,6 +45,9 @@ class PBX_Projector_Handler : EventHandler
         }
     }
 
+    // Fires a linetrace to a cacodemon
+    // if the caco is in its see or spawn state and the linetrace hits
+    // it will give the rideablecaco weapons
     private
     play void checkCacoPrompt()
     {
@@ -56,8 +59,7 @@ class PBX_Projector_Handler : EventHandler
 
             PlayerInfo player = players[pn];
             PlayerPawn mo = player.mo;
-            if(!mo || mo.FindInventory("PBX_RideableCaco")) continue;
-            if(!CheckUseButton(player)) continue;
+            if(!mo || mo.FindInventory("PBX_RideableCaco") || !CheckUseButton(player)) continue;
 
             FLineTraceData traceData;
             double viewHeight = player.viewz - mo.pos.z - mo.attackZOffset;
@@ -174,9 +176,7 @@ class PBX_Projector_Handler : EventHandler
         mTranslator = NULL;
     }
 
-    // Fires a linetrace to a cacodemon
-    // if the caco is in its see or spawn state and the linetrace hits
-    // it will give the rideablecaco weapons
+    // Basically anything that requires manually pressing the use button
     override void worldTick()
     {
         if(!mInitialized) initialize();
@@ -192,8 +192,7 @@ class PBX_Projector_Handler : EventHandler
 
         drawArmorPrompt(event, "$PBX_ARMORS_SWAP", offset:30.0); // Hard offset for now since the armors all have identical heigh
 
-        Actor target = getTarget();
-        if (!target) return;
+        Actor target = getTarget(); if (!target) return;
 
         PlayerInfo player = players[consolePlayer];
         double distance = player.mo.distance3D(target);
