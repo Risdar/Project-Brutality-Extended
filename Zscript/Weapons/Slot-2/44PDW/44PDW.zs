@@ -108,7 +108,6 @@ class PBX_44PDW : PBX_WeaponBase
                 // double / single fire the big round, triple / quad the 45
                 if(mode == DOUBLE_ACTION || mode == SINGLE_ACTION) PB_FireBullets("PB_500SW", 1, 0.1, 0, 0, 0.1);
                 else                                               PB_FireBullets("PB_45ACP", 1, 0.1, 0, 0, 0.1);
-                PB_LowAmmoSoundWarning("pistol");
                 PB_GunSmoke_Deagle(0, 0, ads ? -1 : -5);
                 break;
         }
@@ -382,7 +381,10 @@ class PBX_44PDW : PBX_WeaponBase
             44PF E 1 A_StartSound("weapons/empty", CHAN_WEAPON, CHANF_OVERLAP);
         FireQA: // quad refire jumps to here
             TNT1 A 0 PB_JumpIfNoAmmo();
-            TNT1 A 0 PB_TakeAmmo(invoker.ammo2.getClassName());
+            TNT1 A 0 {
+                PB_LowAmmoSoundWarning("pistol");
+                PB_TakeAmmo(invoker.ammo2.getClassName());
+            }
         FireA:
             44PF F 1 BRIGHT PDW_FireWeapon(0);
             TNT1 A 0 PDW_JumpIfMode(quad: "FireAQA");
@@ -439,7 +441,10 @@ class PBX_44PDW : PBX_WeaponBase
             44PA F 1 A_StartSound("weapons/empty", CHAN_WEAPON, CHANF_OVERLAP);
         FireQA2:
             TNT1 A 0 PB_JumpIfNoAmmo();
-            TNT1 A 0 PB_TakeAmmo(invoker.ammo2.getClassName());
+            TNT1 A 0 {
+                PB_LowAmmoSoundWarning("pistol");
+                PB_TakeAmmo(invoker.ammo2.getClassName());
+            }
         FireA2:
             44PA I 1 BRIGHT PDW_FireWeapon(0);
             TNT1 A 0 PDW_JumpIfMode(quad: "FireAQA2");

@@ -38,7 +38,7 @@ class PBX_ChargesBase : PBX_Equipment
 		// 	DETO FG 3;
 		// 	TNT1 A 0 detonate(false);
 		// 	DETO EDCBA 1;
-        //     TNT1 A 0 PB_ReThrow();
+        //     TNT1 A 0 PBX_ReThrow();
         //     Stop;
 
 		Detonate:
@@ -46,7 +46,7 @@ class PBX_ChargesBase : PBX_Equipment
 			"####" GFE 1;
             "####" A 0 detonate(false);
             "####" DCBA 1;
-            "####" A 0 PB_ReThrow();
+            "####" A 0 PBX_ReThrow();
             Stop;
 	}
 }

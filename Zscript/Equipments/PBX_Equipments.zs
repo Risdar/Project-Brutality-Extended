@@ -13,6 +13,15 @@
 
 class PBX_Equipment : PB_Equipment
 {
+    // override bool UseEquipment()
+    // {
+    //     if(!owner || !self)
+    //     {
+    //         return false;
+    //     }
+    //     return super.UseEquipment();
+    // }
+
     action void EQ_FinishAnimation()
     {
         player.SetPSprite(1, player.readyweapon.ResolveState("GoingToReady2"));
@@ -46,5 +55,16 @@ class PBX_Equipment : PB_Equipment
     action void EQ_TakeAmmo(int amt = 1)
     {
         A_TakeInventory(invoker.AmmoType,amt,TIF_NOTAKEINFINITE);
+    }
+
+    // For future use
+    action void PBX_ReThrow()
+    {
+        // if(depleteAmmo && EQ_GetAmount() < 1) 
+        // {
+        //     self.RemoveInventory(invoker);
+        // }
+
+        PB_ReThrow();
     }
 }

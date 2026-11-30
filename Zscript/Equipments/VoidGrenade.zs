@@ -45,7 +45,7 @@ class PBX_VoidGrenadeToken : PBX_Equipment
 				A_FireProjectile("Alerter",0,0,0,0,0,0);
             }
 			GRTH RSTU 1;
-            TNT1 A 0 PB_ReThrow();
+            TNT1 A 0 PBX_ReThrow();
             Stop;
 	}
 }

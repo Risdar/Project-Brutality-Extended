@@ -19,6 +19,7 @@ class PBX_TripmineToken : PBX_Equipment
 		Inventory.Icon "TRPMNICO";
 		PB_Equipment.AmmoType "PBX_TripmineAmmo";
 		PB_Equipment.SelectString "$PBX_TRIPMINE_WHEEL";
+		PB_Equipment.SelectSound "BEP";
 		PB_Equipment.FailString "$PBX_TRIPMINE_OUT";
 		PB_Equipment.FontColor "Red";
 	}
@@ -44,12 +45,12 @@ class PBX_TripmineToken : PBX_Equipment
             TNT1 A 0 EQ_JumpIfHold();
         Release:
 			TRPM BBBMNOPQ 1;
-            TNT1 A 0 PB_ReThrow();
+            TNT1 A 0 PBX_ReThrow();
             Stop;
 
         Placedsuccesfully:
 			TRPM GGGGGHIJKL 1;
-            TNT1 A 0 PB_ReThrow();
+            TNT1 A 0 PBX_ReThrow();
 			Stop;
 	}
 }

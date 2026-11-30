@@ -62,7 +62,7 @@ class PBX_MedPackToken : PBX_Equipment
             SYRI LK 1;
             SYRI JIHGFEDCBA 1;
         FinishHeal:
-		    TNT1 A 0 PB_ReThrow();
+		    TNT1 A 0 PBX_ReThrow();
             Stop;
 	}
 }
