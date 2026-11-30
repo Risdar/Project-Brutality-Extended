@@ -13,13 +13,13 @@ ListMenu "MainMenu"
 		TextItem "Save Game",			"s",	"SaveGameMenu"
 		TextItem "Options",				"o",	"OptionsMenu"
 		TextItem "Project Brutality",	"p",	"PBSettings"
-		TextItem "PB Extended",	        "p",	"PB_AddonOptions"
+		TextItem "PB Extended",	        "p",	"PBX_General_Menu"
 	}
 	else
 	{
 		TextItem "Options",				"o",	"OptionsMenu"
 		TextItem "Project Brutality",	"p",	"PBSettings"
-		TextItem "PB Extended",	        "p",	"PB_AddonOptions"
+		TextItem "PB Extended",	        "p",	"PBX_General_Menu"
 		TextItem "Load Game",			"l",	"LoadGameMenu"
 		TextItem "Save Game",			"s",	"SaveGameMenu"
 	}
@@ -44,7 +44,10 @@ OptionMenu "PBX_General_Menu"
     Title "$PBX_MENU_WEAPONS"
 	Class "PB_OptionMenu"
     Position	-48
-    StaticText	"--------- Project Brutality Extended Settings ---------", 1
+    StaticText	"--------- Project Brutality Extended Settings ---------", red
+    Submenu "$PBX_MENU_HUD", "PBX_Hud_Menu"
+    Submenu "$PBX_MENU_GAMEPLAY", "PBX_Gameplay_Menu"
+    StaticText " "
     Option  "$PBXCORE_DEBUG_MODE", "PBX_DEBUG", "OnOff"
 	Option  "$PBXCORE_PRINT_VERSION", "PBX_SHOW_VERSION", "OnOff"
     Option  "$PBXCORE_ENABLE_TOOLTIP", "PBX_SEND_TIP", "OnOff"
@@ -52,27 +55,26 @@ OptionMenu "PBX_General_Menu"
     SafeCommand "$PBX_MENU_RESET_PBTOOLTIPS", "set pb_helpflags 0"
     SafeCommand "$PBX_MENU_RESET_PBXTOOLTIPS", "set PBX_TIP_FLAGS_WEAPONS 0; set PBX_TIP_FLAGS_UPGRADES 0; ; set PBX_TIP_FLAGS_EQUIPMENTS 0"
     StaticText " "
-    StaticText	"--------- Modules Master Control (Requires Restart) ---------", 1
+    StaticText	"--------- Modules Master Control (Requires Map Restart) ---------", green
     Option  "$PBX_MODULE_WEAPONS", "PBX_MODULE_WEAPONS", "OnOff"
     Option  "$PBX_MODULE_EQUIPMENTS", "PBX_MODULE_EQUIPMENTS", "OnOff"
     Option  "$PBX_MODULE_ARMORS", "PBX_MODULE_ARMORS", "OnOff"
     Option  "$PBX_MODULE_POWERUPS", "PBX_MODULE_POWERUPS", "OnOff"
     Option  "$PBX_MODULE_ITEMS", "PBX_MODULE_ITEMS", "OnOff"
     StaticText " "
-    StaticText	"--------- Configure Modules ---------", 1
-    Submenu "$PBX_MENU_HUD", "PBX_Hud_Menu"
-    Submenu "$PBX_MENU_GAMEPLAY", "PBX_Gameplay_Menu"
+    StaticText	"--------- Configure Modules ---------", cyan
     Submenu "$PBX_MENU_WEAPONS", "PBX_Weapons_Menu"
     Submenu "$PBX_MENU_ARMORS", "PBX_Armors_Menu"
     Submenu "$PBX_MENU_POWERUPS", "PBX_Powerups_Menu"
     Submenu "$PBX_MENU_ITEMS", "PBX_Items_Menu"
     StaticText " "
-    StaticText	"--------- Configure Spawns ---------", 1
+    StaticText	"--------- Configure Spawns ---------", yellow
 	Submenu		"Weapons",	"AddonWeaponSpawns"
 	Submenu		"Monsters",	"AddonMonsterSpawns"
 	Submenu		"Health/Armor",	"AddonHealthArmorSpawns"
 	Submenu		"Ammunition",	"AddonAmmoSpawns"
 	Submenu		"Powerups",	"AddonPowerupSpawns"
+    Submenu "", "Cacotroll"
 }
 
 //////////////// HUD MENU /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -82,29 +84,29 @@ OptionMenu "PBX_Hud_Menu"
 	Class "PB_OptionMenu"
     Position	-48
     StaticText	"--------- Weapon HUD Settings ---------", 1
-    FlagOption "$PBX_MENU_HUD_WEAPONHUD",            "PBXCore_HudFlags",    "OffOn", 0
-    Slider     "$PBX_MENU_HUD_HORIZONTAL",        "PBX_CVAR_HUD_WEAPON_X",          -700, 700, 1
-    Slider     "$PBX_MENU_HUD_VERTICAL",          "PBX_CVAR_HUD_WEAPON_Y",          -700, 700, 1
-    Slider     "$PBX_MENU_HUD_SCALE",                 "PBX_CVAR_HUD_WEAPON_SCALE",      0.1, 10, 0.1
-    Slider     "$PBX_MENU_HUD_TRANSPARENCY",	        "PBX_CVAR_HUD_WEAPON_ALPHA",      0, 1, 0.02, 2
+    FlagOption "$PBX_MENU_HUD_WEAPONHUD",           "PBXCore_HudFlags",              "OffOn", 0
+    Slider     "$PBX_MENU_HUD_HORIZONTAL",          "PBX_CVAR_HUD_WEAPON_X",          -700, 700,    1
+    Slider     "$PBX_MENU_HUD_VERTICAL",            "PBX_CVAR_HUD_WEAPON_Y",          -700, 700,    1
+    Slider     "$PBX_MENU_HUD_SCALE",               "PBX_CVAR_HUD_WEAPON_SCALE",      0.1,  10,     0.1
+    Slider     "$PBX_MENU_HUD_TRANSPARENCY",        "PBX_CVAR_HUD_WEAPON_ALPHA",      0, 1, 0.02,   2
     /* Slider     "Scale Cut-Off (X)",     "PBX_CVAR_HUD_WEAPON_BOX_W",       1, 250, 1
     Slider     "Scale Cut-Off (Y)",     "PBX_CVAR_HUD_WEAPON_BOX_H",       1, 250, 1 */
     StaticText " "
     FlagOption "$PBX_MENU_HUD_WEAPONMODEHUD",       "PBXCore_HudFlags",    "OffOn", 1
-    Slider     "$PBX_MENU_HUD_HORIZONTAL",        "PBX_CVAR_HUD_WEAPON_MODE_HUD_X",      -700, 700, 1
-    Slider     "$PBX_MENU_HUD_VERTICAL",          "PBX_CVAR_HUD_WEAPON_MODE_HUD_Y",      -700, 700, 1
-    Slider     "$PBX_MENU_HUD_SCALE",                 "PBX_CVAR_HUD_WEAPON_MODE_HUD_SCALE",  0.1, 10, 0.1
-    Slider     "$PBX_MENU_HUD_TRANSPARENCY",	        "PBX_CVAR_HUD_WEAPON_MODE_HUD_ALPHA",  0, 1, 0.02, 2
+    Slider     "$PBX_MENU_HUD_HORIZONTAL",          "PBX_CVAR_HUD_WEAPON_MODE_HUD_X",      -700, 700, 1
+    Slider     "$PBX_MENU_HUD_VERTICAL",            "PBX_CVAR_HUD_WEAPON_MODE_HUD_Y",      -700, 700, 1
+    Slider     "$PBX_MENU_HUD_SCALE",               "PBX_CVAR_HUD_WEAPON_MODE_HUD_SCALE",  0.1, 10, 0.1
+    Slider     "$PBX_MENU_HUD_TRANSPARENCY",        "PBX_CVAR_HUD_WEAPON_MODE_HUD_ALPHA",  0, 1, 0.02, 2
     /* Slider     "Scale Cut-Off (X)",     "PBX_CVAR_HUD_WEAPON_MODE_HUD_BOX_W",   1, 250, 1
     Slider     "Scale Cut-Off (Y)",     "PBX_CVAR_HUD_WEAPON_MODE_HUD_BOX_H",   1, 250, 1 */
     StaticText " "
     StaticText	"--------- Armor HUD Settings ---------", 1
-    FlagOption "$PBX_MENU_HUD_ARMORHUD",             "PBXCore_HudFlags",    "OffOn", 2
-    FlagOption "$PBX_MENU_HUD_ARMORHUD_BACKGROUND",  "PBXCore_HudFlags",    "OffOn", 3
-    Slider     "$PBX_MENU_HUD_HORIZONTAL",        "PBX_CVAR_HUD_ARMOR_X",      -700, 700, 1
-    Slider     "$PBX_MENU_HUD_VERTICAL",          "PBX_CVAR_HUD_ARMOR_Y",      -700, 700, 1
-    Slider     "$PBX_MENU_HUD_SCALE",                 "PBX_CVAR_HUD_ARMOR_SCALE",  0.1, 10, 0.1
-    Slider     "$PBX_MENU_HUD_TRANSPARENCY",	        "PBX_CVAR_HUD_ARMOR_ALPHA",  0, 1, 0.02, 2
+    FlagOption "$PBX_MENU_HUD_ARMORHUD",            "PBXCore_HudFlags",    "OffOn", 2
+    FlagOption "$PBX_MENU_HUD_ARMORHUD_BACKGROUND", "PBXCore_HudFlags",    "OffOn", 3
+    Slider     "$PBX_MENU_HUD_HORIZONTAL",          "PBX_CVAR_HUD_ARMOR_X",      -700, 700, 1
+    Slider     "$PBX_MENU_HUD_VERTICAL",            "PBX_CVAR_HUD_ARMOR_Y",      -700, 700, 1
+    Slider     "$PBX_MENU_HUD_SCALE",               "PBX_CVAR_HUD_ARMOR_SCALE",  0.1, 10, 0.1
+    Slider     "$PBX_MENU_HUD_TRANSPARENCY",	    "PBX_CVAR_HUD_ARMOR_ALPHA",  0, 1, 0.02, 2
     /* Slider     "Scale Cut-Off (X)",     "PBX_CVAR_HUD_ARMOR_BOX_W",   1, 250, 1
     Slider     "Scale Cut-Off (Y)",     "PBX_CVAR_HUD_ARMOR_BOX_H",   1, 250, 1 */
     StaticText " "
@@ -125,19 +127,19 @@ OptionMenu "PBX_Gameplay_Menu"
 	Class "PB_OptionMenu"
     Position	-48
 
-    StaticText	"--------- Smart Scavenger Settings ---------", 1
+    StaticText	"--------- Smart Scavenger Settings ---------", green
     Option "$PBX_MENU_SMARTSCAV",                       "PBX_CVAR_SMARTSCAV", "OnOff"
     StaticText " "
 
-    StaticText	"--------- Helmet Drops Settings ---------", 1
+    StaticText	"--------- Helmet Drops Settings ---------", green
     Option "$PBX_MENU_HELMETDROPS",                     "PBX_CVAR_HELMETDROPS", "OnOff"
     StaticText " "
 
-    StaticText	"--------- Hit Feedback Settings ---------", 1
+    StaticText	"--------- Hit Feedback Settings ---------", green
     Option "$PBX_MENU_HF",                              "PBX_CVAR_HF", "OnOff", "PBX_COMPAT_ULTIMATEVISOR", 0, 1
     StaticText " "
 
-    StaticText	"--------- Backpack Reload Settings ---------", 1
+    StaticText	"--------- Backpack Reload Settings ---------", green
     Option "$PBX_MENU_BACKPACK_RELOAD_ENABLE",          "PBX_CVAR_BCKPR", "OnOff"
     StaticText " "
     slider "$PBX_MENU_BACKPACK_RELOAD_FREQ",             "PBBCKPR_Time",1,350,5
@@ -146,7 +148,7 @@ OptionMenu "PBX_Gameplay_Menu"
     StaticText " "
 
     StaticText " "
-    StaticText	"--------- Damage Indicators Settings ---------", 1
+    StaticText	"--------- Damage Indicators Settings ---------", green
     Option "$PBX_MENU_DD",                        "PBX_CVAR_DD", "OnOff"
     StaticText " "
     option "$PBX_MENU_DD_TYPE",                   "D4D_IndicatorType","D4DIndTypes"
@@ -162,7 +164,7 @@ OptionMenu "PBX_Gameplay_Menu"
     StaticText " "
 
     StaticText " "
-    StaticText	"--------- Damage Flash Settings ---------", 1
+    StaticText	"--------- Damage Flash Settings ---------",  green
     ScaleSlider "$PBX_MENU_DF_DURATION",                 "OuchFlashDuration", 0, 35, 1, "Disabled", "????? HOW IS IT -1"
 	ScaleSlider "$PBX_MENU_DF_COOLDOWN",                 "OuchFlashCooldown", 0, 35, 1, "Disabled", "what", "OuchFlashDuration", 0
 	Option      "$PBX_MENU_DF_ACTOR_TYPES",              "OuchFlashOnlyMonsters", "OuchFlashActorType", "OuchFlashDuration", 0
@@ -259,7 +261,7 @@ OptionMenu "PBX_Armors_Menu"
     Slider "$PBX_CyanArmor_duration",                "PBX_CyanArmor_duration",     1, 500, 1
     Slider "$PBX_DPurpleArmor_duration",             "PBX_DPurpleArmor_duration",  1, 500, 1
     Slider "$PBX_LGreenArmor_duration",              "PBX_LGreenArmor_duration",   1, 500, 1
-    Slider "$PBX_ARMORS_PINK_DURATION",               "PBX_PinkDebuff_duration",   1, 500, 1
+    Slider "$PBX_ARMORS_PINK_DURATION",              "PBX_PinkDebuff_duration",    1, 500, 1
     SafeCommand "$PBX_ARMORS_MENU_RESET_DURATIONS", "resetcvar PBX_WhiteArmor_duration; resetcvar PBX_DemonArmor_duration; resetcvar PBX_CyanArmor_duration; resetcvar PBX_DPurpleArmor_duration; resetcvar PBX_LGreenArmor_duration; resetcvar PBX_PinkDebuff_duration"
     StaticText " "
 
@@ -303,8 +305,21 @@ OptionMenu "PBX_Items_Menu"
     Option      "$PBX_ITEMS_START_WITH_SHOULDERCANNON",     "PBX_Items_ShouldCanStart", "OnOff", "PBX_COMPAT_GLORYKILL",1,1
     Option      "$PBX_ITEMS_SHOULDCANNON_USEAMMO",          "PBX_SC_UseAmmo", "OnOff"
     Slider      "$PBX_SC_FlameBelchAmmoUse",                "PBX_SC_FlameBelchAmmoUse",    1, 500, 1
-    Slider      "$PBX_SC_IceBombAmmoUse",                    "PBX_SC_IceBombAmmoUse",      1, 500, 1
-    Slider      "$PBX_JetPack_FuelUse",                      "PBX_JetPack_FuelUse",        1, 500, 1
+    Slider      "$PBX_SC_IceBombAmmoUse",                   "PBX_SC_IceBombAmmoUse",       1, 500, 1
+    Slider      "$PBX_JetPack_FuelUse",                     "PBX_JetPack_FuelUse",         1, 500, 1
     SafeCommand "$PBX_ITEMS_MENU_RESET_SETTINGS", "set PBX_SPAWN_FLAGS_ITEMS 0; resetcvar PBX_Items_ShouldCanStart; resetcvar PBX_SC_UseAmmo; resetcvar PBX_SC_FlameBelchAmmoUse; resetcvar PBX_SC_IceBombAmmoUse; resetcvar PBX_JetPack_FuelUse;"
     StaticText " "
+}
+
+ListMenu "Cacotroll"
+{
+	Font "PBBIG","red","white"
+	IfGame(Doom, Chex)
+	{
+		StaticText 80, -65, "CONGRATULATIONS!", gold
+		StaticText 50, -80, "YOU FOUND AN EASTER EGG!", gold
+		StaticText 77, -95, "HERE'S A CACOTROLL", gold
+		StaticPatchCentered 160, 50, "graphics/cacotroll.png"
+	}
+	Size Clean
 }
