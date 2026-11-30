@@ -5,6 +5,7 @@
 #include "./PBX_Spawners.zs"
 #include "./PBX_Tips.zs"
 #include "./HUD/PBX_HUD.zs"
+#include "./PBX_Projector.zs"
 
 // Big thanks to EmeraldCoastt and the BDP team for this
 #include "./MathsNMixins/Includes.zsc"

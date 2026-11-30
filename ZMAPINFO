@@ -2,11 +2,12 @@ Gameinfo
 {
 	PlayerClasses = "PBXCore_Player"
 	
-	// Core
+	// Systems
 	addeventhandlers = "PBX_Handler"
 	addeventhandlers = "PBX_PrintVersion"
 	addeventhandlers = "PBX_HUD_Handler"
 	addeventhandlers = "PBX_Cheats_Handler"
+	addeventhandlers = "PBX_Projector_Handler"
 
 	// Gameplay
 	addeventhandlers = "PBX_HitFeedback_Handler"
@@ -17,8 +18,6 @@ Gameinfo
 	// Modules
 	addeventhandlers = "PBX_ScopeHandler"
 	addeventhandlers = "ExterminatorHandler"
-	addeventhandlers = "CacoHandler"
 	addeventhandlers = "PBX_HelmetDropHandler"
 	addeventhandlers = "PBX_UpgradeBotHandler"
-	addeventhandlers = "PBX_UpgradeBotDisplay"	
 }
