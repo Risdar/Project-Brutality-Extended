@@ -12,6 +12,8 @@ PBX_ARMORS_PINK_DURATION = "Pink Armor Stun Debuff Duration";
 
 PBX_ARMORS_MENU_RESET_DURATIONS = "Reset PBX Armors Durations";
 
+PBX_ARMORS_SWAP = "Swap Armors";
+
 //////////////////////////// ARMORS ///////////////////////////////////////////////////////////////////////////////
 PBX_Armors_Red           = "UAC Spec-Ops Armor";
 
