@@ -103,10 +103,13 @@ class PBX_ArmorBase : PB_Armor abstract
     name armortoken;
     property ArmorToken : armortoken;
 
+    int dropDelay;
+
     static const name ArmorInvTokens[] = { 'RepulsorToken', 'SecondChanceToken' };
     static const name ArmorBehaviors[] = { 'ReactiveArmorBehavior', 'MagneticBehavior', 'AquaticBehavior' };
 
-    void giveArmorTokens(Actor toucher)
+    private
+    void clearArmorTokens(Actor toucher)
     {
         // Clear Tokens & Behaviors
         for (int i = 0; i < ArmorInvTokens.Size(); i++)
@@ -114,23 +117,87 @@ class PBX_ArmorBase : PB_Armor abstract
 
         for (int i = 0; i < ArmorBehaviors.Size(); i++)
             toucher.RemoveBehavior(ArmorBehaviors[i]);
+    }
 
-        if (armortoken == '') return;
+    private
+    void giveArmorTokens(Actor toucher)
+    {
+        clearArmorTokens(toucher);
+        if(armortoken == '') return;
 
         // armortoken may name either an Inventory token or a Behavior
         class<Behavior> bc = (class<Behavior>)(armortoken);
-        if (bc)
+        if(bc)
             toucher.AddBehavior(bc);
         else
             toucher.GiveInventory(armortoken, 1);
     }
 
+    // Drops the armor the player is wearing (keeping its remaining amount),
+    // then equips this one.
+    play void SwapWithDrop(Actor toucher)
+    {
+        if (!toucher || !toucher.player) return;
+
+        // Get the current armor amount
+        let curArmor = BasicArmor(toucher.FindInventory("BasicArmor"));
+        if (!curArmor || curArmor.Amount <= 0) return;
+
+        // Cast it as an inventory so pb armor is also affected
+        class<Inventory> dropCls = (class<Inventory>)(curArmor.ArmorType);
+        if (!dropCls) return;
+
+        // Save the current amount
+        int dropAmt = curArmor.Amount;
+
+        // Spawn the current armor
+        let drop = Inventory(Spawn(dropCls, toucher.pos + (0, 0, toucher.height * 0.5)));
+        if (!drop) return;
+
+        // Change the spawned armor amount
+        let dropArmor = BasicArmorPickup(drop);
+        if (dropArmor) dropArmor.SaveAmount = dropAmt;
+
+        // Only PBX armors get the pickup delay
+        let dropPBX = PBX_ArmorBase(drop);
+        if (dropPBX) dropPBX.dropDelay = TICRATE;
+
+        drop.Vel = (toucher.Vec2Angle(1.0, toucher.angle) - toucher.pos.xy, 0) * 4.0 + (0, 0, 3.0);
+        drop.Vel.xy += toucher.Vel.xy;
+
+        // Remove the equipped armor
+        // TO DO: Make the clear also remove active powerups given by armors
+        toucher.TakeInventory("BasicArmor", 0x7FFFFFFF);
+        clearArmorTokens(toucher);
+
+        // Try equipping the new armor
+        //  if it fails, reset the delay and give the old one back
+        if(CallTryPickup(toucher))
+        {
+            toucher.A_StartSound(PickupSound, CHAN_ITEM, CHANF_OVERLAP);
+        }
+        else
+        {
+            if (dropPBX) dropPBX.dropDelay = 0;
+            drop.CallTryPickup(toucher);
+        }
+    }
+
+    override void Tick()
+    {
+        Super.Tick();
+        if (dropDelay > 0) dropDelay--;
+    }
+
     override bool TryPickup(in out Actor toucher)
     {
+        if (dropDelay > 0) return false;
+
         bool pickup = Super.TryPickup(toucher);
         if (pickup)
+        {
             giveArmorTokens(toucher);
-
+        }
         return pickup;
     }
 

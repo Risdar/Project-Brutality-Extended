@@ -13,14 +13,21 @@ class PBX_Projector_Handler : EventHandler
     private Actor           mArmor;
 
 //////////////////////////// HELPERS ///////////////////////////////////////////////////////////////////////////////
-    clearscope bool CanRideCaco(Actor a)
+    private
+    clearscope bool CanRideCaco(Actor a) const
     {
-        if (!a || !(a is "PB_Cacodemon")) return false;
-        if (!a.bIsMonster || a.bFriendly || a.bCorpse || a.health <= 0) return false;
+        if(!a || !(a is "PB_Cacodemon")) return false;
+        if(!a.bIsMonster || a.bFriendly || a.bCorpse || a.health <= 0) return false;
 
         return Actor.InStateSequence(a.curstate, a.FindState("See"))
             || Actor.InStateSequence(a.curstate, a.FindState("Spawn"))
             || a.Target == NULL;
+    }
+
+    private
+    clearscope bool CheckUseButton(PlayerInfo plr) const
+    {
+        return ((plr.cmd.buttons & BT_USE) && !(plr.oldbuttons & BT_USE));
     }
 
 //////////////////////////// DRAW CACO PROMPT ///////////////////////////////////////////////////////////////////////////////
@@ -45,17 +52,17 @@ class PBX_Projector_Handler : EventHandler
 
         for(int pn = 0; pn < MAXPLAYERS; pn++)
         {
-            if (!playerInGame[pn]) continue;
+            if(!playerInGame[pn]) continue;
 
             PlayerInfo player = players[pn];
             PlayerPawn mo = player.mo;
-            if (!mo || mo.FindInventory("PBX_RideableCaco")) continue;
-            if (!(player.cmd.buttons & BT_USE)) continue;
+            if(!mo || mo.FindInventory("PBX_RideableCaco")) continue;
+            if(!CheckUseButton(player)) continue;
 
             FLineTraceData traceData;
             double viewHeight = player.viewz - mo.pos.z - mo.attackZOffset;
             bool hit = mo.LineTrace(mo.angle, CACO_GRAB_RANGE, mo.pitch, 0, viewHeight, 0, 0, traceData);
-            if (!hit) continue;
+            if(!hit) continue;
 
             Actor dacaco = traceData.HitActor;
             if (!CanRideCaco(dacaco)) continue;
@@ -85,10 +92,10 @@ class PBX_Projector_Handler : EventHandler
     
 //////////////////////////// DRAW ARMOR PROMPT ///////////////////////////////////////////////////////////////////////////////
     private
-    ui void drawArmorPrompt(RenderEvent event, string label)
+    ui void drawArmorPrompt(RenderEvent event, string label, double offset)
     {
         if(!mArmor) return;
-        DrawPrompt(event, mArmor, label);
+        DrawPrompt(event, mArmor, label, offset);
     }
 
     private
@@ -96,22 +103,42 @@ class PBX_Projector_Handler : EventHandler
     {
         mArmor = NULL;
 
+        // Prompt (console player only)
         PlayerInfo cp = players[consolePlayer];
-        if (!cp || !cp.mo) return;
-
-        PlayerPawn cmo = cp.mo;
-        FLineTraceData armorTrace;
-        double vh = cp.viewz - cmo.pos.z - cmo.attackZOffset;
-
-        if (!cmo.LineTrace(cmo.angle, cmo.userange, cmo.pitch, TRF_ALLACTORS, vh, 0, 0, armorTrace))
-            return;
-
-        let arm = PB_Armor(armorTrace.HitActor);
-        if (arm && checkArmorPickup(arm, cmo))
+        if (cp && cp.mo)
         {
-            mArmor = arm;
+            PlayerPawn cmo = cp.mo;
+            FLineTraceData armorTrace;
+            double vh = cp.viewz - cmo.pos.z - cmo.attackZOffset;
+            double range = cmo.radius + cmo.userange;
+
+            if (cmo.LineTrace(cmo.angle, range, cmo.pitch, TRF_ALLACTORS, vh, 0, 0, armorTrace))
+            {
+                let a = PB_Armor(armorTrace.HitActor);
+                if (a && checkArmorPickup(a, cmo)) mArmor = a;
+            }
         }
 
+        // Swap (every player)
+        for (int pn = 0; pn < MAXPLAYERS; pn++)
+        {
+            if (!playerInGame[pn]) continue;
+
+            PlayerInfo plr = players[pn];
+            PlayerPawn mo = plr.mo;
+            if (!mo || !CheckUseButton(plr)) continue;
+
+            FLineTraceData td;
+            double vh = plr.viewz - mo.pos.z - mo.attackZOffset;
+            double range = mo.radius + mo.userange;
+            if (!mo.LineTrace(mo.angle, range, mo.pitch, TRF_ALLACTORS, vh, 0, 0, td)) continue;
+
+            let arm = PBX_ArmorBase(td.HitActor);
+            if (arm && checkArmorPickup(arm, mo))
+            {
+                arm.SwapWithDrop(mo);
+            }
+        }
     }
     
     // Same check as the TryPickup Override
@@ -154,7 +181,7 @@ class PBX_Projector_Handler : EventHandler
     {
         if(!mInitialized) initialize();
 
-        // checkArmorPrompt();
+        checkArmorPrompt();
         checkCacoPrompt();
     }
 
@@ -163,7 +190,7 @@ class PBX_Projector_Handler : EventHandler
         if (!mInitialized || automapActive || players[consolePlayer].mo == NULL)
             return;
 
-        // drawArmorPrompt(event, "Swap Armor");
+        drawArmorPrompt(event, "Swap Armor", offset:20.0); // Hard offset for now since the armors all have identical heigh
 
         Actor target = getTarget();
         if (!target) return;
@@ -211,9 +238,10 @@ class PBX_Projector_Handler : EventHandler
     }
 
     private 
-    ui void DrawPrompt(RenderEvent event, Actor target, string label)
+    ui void DrawPrompt(RenderEvent event, Actor target, string label, double offset = 0)
     {
-        Vector2 centerPos = makeDrawPos(event, target, target.height / 2.0);
+        double ofs = offset == 0 ? target.height / 2.0 : offset;
+        Vector2 centerPos = makeDrawPos(event, target, ofs);
 
         string ky2 = string.format("[%s]", PB_HelpNotificationsHandler.PB_FormatKeybinds("+USE"));
 
@@ -224,4 +252,5 @@ class PBX_Projector_Handler : EventHandler
         screen.drawtext(mNameFont, font.CR_UNTRANSLATED, centerPos.x - int(wd/2) - 50,  centerPos.y + hg - 80,            label, DTA_ScaleX, 1.8, DTA_ScaleY, 1.8);
         screen.drawtext(mNameFont, font.CR_UNTRANSLATED, centerPos.x - int(wd2/2) - 15, (centerPos.y + hg - 80) + hg + 15, ky2,   DTA_ScaleX, 1.8, DTA_ScaleY, 1.8);
     }
+    
 }

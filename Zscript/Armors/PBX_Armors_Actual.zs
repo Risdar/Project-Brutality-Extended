@@ -426,45 +426,42 @@ class PBX_GrayArmor : PBX_ArmorBase
     Default
     {
         Inventory.AltHudIcon "DUMYA0";
-        Tag "$PBX_Armors_Gray_Tag"; 
+        Tag "$PBX_Armors_Gray_Tag";
     }
 
-    States 
-    { 
-        Spawn:
-            DUMY A 1 BRIGHT; 
-            DUMY A 1 BRIGHT; 
-            Loop; 
-    }
-
-    override bool TryPickup (in out Actor toucher)
+    States
     {
-        int rPercent        = Random(0,2);
-        int rAmount         = Random(1, GRAY_AMOUNT); 
+        Spawn:
+            DUMY A 1 BRIGHT;
+            DUMY A 1 BRIGHT;
+            Loop;
+    }
 
-        switch(rPercent)
+    override void PostBeginPlay()
+    {
+        Super.PostBeginPlay();
+
+        switch (Random(0, 2))
         {
-            case 0: rPercent = 33;
-            case 1: rPercent = 50;
-            case 2: rPercent = 70;
+            default:
+            case 0:  SavePercent = 33; break;
+            case 1:  SavePercent = 50; break;
+            case 2:  SavePercent = 70; break;
         }
-        
-        self.SavePercent    = rPercent;
-        self.SaveAmount     = rAmount; 
-        if(toucher && toucher.player)
-        {
-            toucher.A_StartSound("ARMOR",CHAN_AUTO,CHANF_OVERLAP);
-        }
-        
+
+        SaveAmount = Random(1, GRAY_AMOUNT);
+    }
+
+    override bool TryPickup(in out Actor toucher)
+    {
         bool pickedUp = Super.TryPickup(toucher);
 
-        // Just so it doesnt spam you with the log messages
-        if(pickedUp)
+        if (pickedUp && toucher && toucher.player)
         {
-            toucher.A_Log(String.Format(StringTable.Localize("$PBX_Armors_Gray"),rAmount, rPercent));
+            toucher.A_Log(String.Format(StringTable.Localize("$PBX_Armors_Gray"), SaveAmount, int(SavePercent)));
         }
-        
-        return Super.TryPickup(toucher);
+
+        return pickedUp;
     }
 }
 
