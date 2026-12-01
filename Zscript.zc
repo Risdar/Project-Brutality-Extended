@@ -2,8 +2,8 @@ Version 5.0
 
 #include "Zscript/Systems/PBX_Systems.zs"
 #include "Zscript/Weapons/PBX_Weapons.zs"
-#include "Zscript/Equipments/PBX_Equipments.zs"
-#include "Zscript/Armors/PBX_Armors.zs"
+#include "Zscript/Equipments/PBX_EquipmentBase.zs"
+#include "Zscript/Armors/PBX_ArmorBase.zs"
 #include "Zscript/Powerups/PBX_Powerups.zs"
 #include "Zscript/Items/PBX_Items.zs"
 
