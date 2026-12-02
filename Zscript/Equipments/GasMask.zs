@@ -50,7 +50,7 @@ class PBX_GasMaskToken : PBX_Equipment
     action state toggleGasMask()
     {
         invoker.mActive = !invoker.mActive;
-        A_SetInventory("PBX_Radsuit",invoker.mActive);
+        A_SetInventory("PBX_RadSuitEffects",invoker.mActive);
 
         if(invoker.mActive)
         {
@@ -81,12 +81,12 @@ class PBX_GasMaskToken : PBX_Equipment
     {
         if(EQ_GetAmount() < 1)
         {
-            invoker.mActive = false;
-            A_SetInventory("PBX_Radsuit",invoker.mActive);
+            // invoker.mActive = false;
+            A_SetInventory("PBX_RadSuitEffects",0); // Disable the effect only
             A_stopsound(GAS_MASK_CHAN);
             A_STARTSOUND("MASKOFF",GAS_MASK_CHAN);
             A_Print("$PBX_GASMASK_OUT");
-            return resolvestate("StopGasMask");
+            return resolvestate("EmptyGasMask");
         }
         return resolvestate(null);
     }
@@ -95,20 +95,20 @@ class PBX_GasMaskToken : PBX_Equipment
     {
         UseEquipment:
             TNT1 A 0 toggleGasMask();
-            TNT1 A 0 PB_ReThrow();
+            TNT1 A 0 PBX_ReThrow();
             Stop;
 
         EquipGasMask:
             GASM ABCDEFGHIJKLMNOPQRSTUVWXYZ 1;
             G4SM ABCDEFGHIJKLMN 1;
             TNT1 A 0 equipGasMask();
-            TNT1 A 0 PB_ReThrow();
+            TNT1 A 0 PBX_ReThrow();
             Stop;
 
         RemoveGasMask:
             G4SM NMLKJIHGFEDCBA 1;
             GASM ZYXWVUTSRQPONMLKJIHGFEDCBA 1;
-            TNT1 A 0 PB_ReThrow();
+            TNT1 A 0 PBX_ReThrow();
             Stop;
 
         WearingRadSuit:
@@ -137,7 +137,7 @@ class PBX_GasMaskToken : PBX_Equipment
             G4SM O 35;
             loop;
 
-        StopGasMask:
+        EmptyGasMask:
             G4SM O 35;
             loop;
             
@@ -178,7 +178,7 @@ class PBX_GasMaskAmmo : PB_Ammo
 }
 
 ////// ACTORS /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-class PBX_Radsuit : PB_PowerIronFeet  {default{Powerup.Duration -1800;}}
+class PBX_RadSuitEffects : PB_PowerIronFeet  {default{Powerup.Duration -1800;}}
 class RadSuitEffects : PB_PowerupGiver  
 {
     Default

@@ -60,10 +60,7 @@ class PBX_RideableCaco : PBX_WeaponBase
     {
 		Select:
 			TNT1 A 0 {
-                bfloatbob 	= true;
-                bfloat 		= true;
-                bnogravity 	= true;
-                bfly 		= true;
+                bfloatbob = bfloat = bnogravity = bfly = true;
 
                 // This is a modified PB_WeaponRaise
                 A_weaponoffset(0,32);
@@ -131,10 +128,7 @@ class PBX_RideableCaco : PBX_WeaponBase
         AltFire:
             TNT1 A 0 {
                 PB_SetRoll(0);
-                bfloatbob 	= false;
-                bfloat 		= false;
-                bnogravity 	= false;
-                bfly 	    = false;
+                bfloatbob = bfloat = bnogravity = bfly = false;
             }
             TNT1 A 0 A_JumpIf(CountInv("CacoHP") <= 0, "Death_Caco"); // If it died because of HP and not manual (pressing altfire)
         Execution_Cacodemon1:
@@ -242,142 +236,5 @@ class PBX_RideableCaco : PBX_WeaponBase
 			CCD3 B 6;
 			CCD3 C 0 A_SpawnItemEx ("PB_DeadCacodemon7",0,0,0,0,0,0,0,SXF_NOCHECKPOSITION,0);
             goto TakeWeapon;
-    }
-}
-
-class CacoHandler : EventHandler
-{
-    const CACO_GRAB_RANGE = 128.0;
-
-    private pb_ProjScreen   mProjection;
-    private pb_uiHack       mTranslator;
-    private transient bool  mInitialized;
-    private Font            mNameFont;
-
-    // Check if the caco is in ready/see state
-    clearscope bool CanRideCaco(Actor a)
-    {
-        if (!a || !(a is "PB_Cacodemon")) return false;
-        if (!a.bIsMonster || a.bFriendly || a.bCorpse || a.health <= 0) return false;
-
-        return Actor.InStateSequence(a.curstate, a.FindState("See"))
-            || Actor.InStateSequence(a.curstate, a.FindState("Spawn"))
-            || a.Target == NULL;
-    }
-
-    // UI
-    override void renderOverlay(RenderEvent event)
-    {
-        if(PBX_SPAWN_FLAGS_MONSTER_WEAPONS & DisablePBX_RideableCaco) return;
-        if (!mInitialized || automapActive || players[consolePlayer].mo == NULL)
-            return;
-        drawEverything(event);
-    }
-
-    private 
-    ui void drawEverything(RenderEvent event)
-    {
-        Actor target = getTarget();
-        if (CanRideCaco(target))
-            Draw(event, target);
-    }
-
-    private 
-    ui Actor getTarget()
-    {
-        PlayerInfo player = players[consolePlayer];
-        if (player.mo == NULL) return NULL;
-        return mTranslator.aimTargetWrapper(player.mo);
-    }
-
-    private 
-    ui Vector2 makeDrawPos(RenderEvent event, Actor target, double offset)
-    {
-        PlayerInfo player = players[consolePlayer];
-
-        mProjection.cacheResolution();
-        mProjection.cacheFov(player.fov);
-        mProjection.orientForRenderOverlay(event);
-        mProjection.beginProjection();
-
-        mProjection.projectWorldPos(target.pos + (0, 0, offset));
-
-        pb_Viewport viewport;
-        viewport.fromHud();
-
-        return viewport.sceneToWindow(mProjection.projectToNormal());
-    }
-
-    private 
-    ui void Draw(RenderEvent event, Actor target)
-    {
-        PlayerInfo player = players[consolePlayer];
-
-        if (player.mo.distance3D(target) > CACO_GRAB_RANGE) 
-        {
-            return;
-        }
-
-        Vector2 centerPos = makeDrawPos(event, target, target.height / 2.0);
-
-        string ky  = "$PBX_RideableCaco_Stealth";   // add this to your LANGUAGE lump
-        string ky2 = string.format("[%s]", PB_HelpNotificationsHandler.PB_FormatKeybinds("+USE"));
-
-        int wd  = mNameFont.StringWidth(ky);
-        int wd2 = mNameFont.StringWidth(ky2);
-        int hg  = mNameFont.getheight();
-
-        screen.drawtext(mNameFont, font.CR_UNTRANSLATED, centerPos.x - int(wd/2) - 50,  centerPos.y + hg - 80,            ky,  DTA_ScaleX, 1.8, DTA_ScaleY, 1.8);
-        screen.drawtext(mNameFont, font.CR_UNTRANSLATED, centerPos.x - int(wd2/2) - 15, (centerPos.y + hg - 80) + hg + 15, ky2, DTA_ScaleX, 1.8, DTA_ScaleY, 1.8);
-    }
-
-    // Play
-    override void playerEntered(PlayerEvent event)
-    {
-        if (level.mapName == "TITLEMAP")
-        {
-            destroy();
-            return;
-        }
-
-        if(PBX_SPAWN_FLAGS_MONSTER_WEAPONS & DisablePBX_RideableCaco) return;
-        if (event.playerNumber != consolePlayer) return;
-        mTranslator = NULL;
-    }
-
-    override void WorldTick()
-    {
-        if(PBX_SPAWN_FLAGS_MONSTER_WEAPONS & DisablePBX_RideableCaco) return;
-        if (!mInitialized) initialize();
-
-        for (int pn = 0; pn < MAXPLAYERS; pn++)
-        {
-            if (!playerInGame[pn]) continue;
-
-            PlayerInfo player = players[pn];
-            PlayerPawn mo = player.mo;
-            if (!mo || mo.FindInventory("PBX_RideableCaco")) continue;
-
-            if (!(player.cmd.buttons & BT_USE)) continue;
-
-            FLineTraceData traceData;
-            double viewHeight = player.viewz - mo.pos.z - mo.attackZOffset;
-            bool hit = mo.LineTrace(mo.angle, CACO_GRAB_RANGE, mo.pitch, 0, viewHeight, 0, 0, traceData);
-            if (!hit) continue;
-
-            Actor dacaco = traceData.HitActor;
-            if (!CanRideCaco(dacaco)) continue;
-
-            mo.A_GiveInventory("PBX_RideableCaco", 1);
-            dacaco.Destroy();
-        }
-    }
-
-    private 
-    void initialize()
-    {
-        mNameFont   = Font.FindFont("PBBOLD");
-        mProjection = new("pb_ProjScreen");
-        mInitialized = true;
     }
 }

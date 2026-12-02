@@ -122,7 +122,7 @@ class PBX_JetPackToken : PBX_Equipment
 			RVC1 DCBAAAA 1;
             TNT1 A 0 toggleJetpack();
 			RVC1 AAAABCD 1;
-            TNT1 A 0 PB_ReThrow();
+            TNT1 A 0 PBX_ReThrow();
             Stop;
 	}
 }

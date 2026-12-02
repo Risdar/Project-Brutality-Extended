@@ -38,7 +38,7 @@ class PBX_AcidChargeToken : PBX_ChargesBase
                 A_FireCustomMissile("ThrownAcidCharge",0,0,0,-1);
             }
 			THRO EEEEFGHI 1;
-            TNT1 A 0 PB_ReThrow();
+            TNT1 A 0 PBX_ReThrow();
             Stop;
 	}
 }

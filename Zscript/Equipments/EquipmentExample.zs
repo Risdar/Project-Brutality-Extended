@@ -47,7 +47,7 @@ class PBX_ChangeNameToken : PBX_Equipment
 				A_FireProjectile("Alerter",0,0,0,0,0,0);
 			}
 			HND1 KLMNOPQ 1 PB_SetRoll(roll-5.0);
-            TNT1 A 0 PB_ReThrow();
+            TNT1 A 0 PBX_ReThrow();
             Stop;
 	}
 }

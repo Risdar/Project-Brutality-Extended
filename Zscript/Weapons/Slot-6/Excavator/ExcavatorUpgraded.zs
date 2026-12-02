@@ -139,17 +139,13 @@ extend class PBX_Excavator
         Altfire:
             TNT1 A 0 checkAltfire();
             TNT1 A 0 A_JumpIf(getExcavatorMode() == eSawMode, "AltFire.UpgradedSaw");
-            TNT1 A 0 {invoker.burstcount = 0;}
         AltFire.UpgradedBola:
 			TNT1 A 0 PB_JumpIfNoAmmo("Reload.Upgraded",1,false);
-			EX_A JK 1 BRIGHT ;
-			TNT1 A 0 {
-                FireWeapon(true);
-                invoker.burstcount++;
-            }
+			EX_A JK 1 BRIGHT;
+			TNT1 A 0 FireWeapon(true);
 			EX_A L 1 BRIGHT A_ZoomFactor(0.97);
 			EX_A M 1 BRIGHT A_ZoomFactor(0.98);
-            TNT1 A 0 A_JumpIf(invoker.burstcount < 6, "AltFire.UpgradedBola");
+			TNT1 A 0 PB_ReFire("AltFire.UpgradedBola");
 		FinishBurst:
 			EX_A N 1 A_ZoomFactor(0.99);
 			TNT1 A 0 A_ZoomFactor(1.0);
@@ -164,8 +160,8 @@ extend class PBX_Excavator
 			EX_C STU 3;
 			TNT1 A 0 A_Startsound("excavator_sawcharge_loop",2,CHANF_LOOP);
 		SawBladeCharged:
-			EX_C U 1;
-			TNT1 A 0 A_Jumpif(PressingAltFire(),"SawBladeCharged");
+			EX_C U 1 A_WeaponOffset(random[sfx](-1,1),random[sfx](31,33));
+			TNT1 A 0 PB_ReFire("SawBladeCharged");
 		FireSawBladeCharged:
 			TNT1 A 0 A_Stopsound(2);
 			EX_C K 1 BRIGHT;
