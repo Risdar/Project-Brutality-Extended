@@ -59,7 +59,6 @@ class PBX_Excavator : PBX_WeaponBase
 //////////////////////////// VARIABLES ////////////////////////////////////////////////////////////////////////////////////
     bool isUpgraded;
     int excavatorMode;
-    int burstCount; // used in the bola mode altfire
     const MAGAZINE_SIZE = 6;
     const AMMO_TAKE_NORMAL = 2;
     const AMMO_TAKE_SAW = 5;

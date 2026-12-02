@@ -127,7 +127,7 @@ extend class PBX_Excavator
 	{
 		ExcMode tokens	= getTokens();
 
-		if(tokens <= 0)
+		if(tokens < eDrillChargeMode)
 		{
 			cleanmodetokens();
 			return resolvestate(null);
@@ -146,25 +146,42 @@ extend class PBX_Excavator
 		return resolvestate(null);
 	}
 
+	action void printMode(ExcMode m)
+	{
+		string s;
+		switch(m)
+		{
+			case eDrillChargeMode: s = "$PBX_Excavator_DrillMode";	break;
+			case eDropShotMode:    s = "$PBX_Excavator_DropMode";	break;
+			case eBolaMode:        s = "$PBX_Excavator_BolaMode";	break;
+			case eSawMode:         s = "$PBX_Excavator_SawMode";	break;
+		}
+		A_Print(s);
+	}
+
+	action state excReturnReady(StateLabel upgr = "Ready2", StateLabel normal = "Ready3")
+	{
+		if(isExcavatorUpgraded())
+			return resolvestate(upgr);
+		return resolvestate(normal);
+	}
+
 	action state handleSpecial()
 	{
-		A_Takeinventory("GoWeaponSpecialAbility",1);
+		A_TakeInventory("GoWeaponSpecialAbility",1);
 		A_ZoomFactor(1.0);
 
-		// Setup Variables
-		ExcMode mode	= getExcavatorMode();
-		ExcMode tokens	= getTokens();
+		ExcMode mode   = getExcavatorMode();
+		ExcMode tokens = getTokens();
 
-		// Handlle Close Wheel
+		// Close wheel
 		if(tokens == eCloseWheel)
 		{
 			cleanmodetokens();
-			if(isExcavatorUpgraded())
-				return resolvestate("ready2");
-			return resolvestate("Ready3");
+			return excReturnReady();
 		}
 
-		// Handle Not Upgraded
+		// No Upgrade
 		if(tokens == eNoUpgrade)
 		{
 			A_TakeInventory("EX_Select_No",1);
@@ -172,58 +189,27 @@ extend class PBX_Excavator
 			return resolvestate("Ready3");
 		}
 
-		// Handle Already Selected
+		// Already selected
 		if(tokens == mode)
 		{
-			A_print("$PBX_AlreadySelected");
+			A_Print("$PBX_AlreadySelected");
 			cleanmodetokens();
-			if(isExcavatorUpgraded())
-				return resolvestate("ready2");
-			return resolvestate("ready3");
+			return excReturnReady();
 		}
 
-		// If its from drop/drill and going to bola, just play a sound and go to Switch Animation
-		if(tokens == eBolaMode && (mode == eDropShotMode || mode == eDrillChargeMode))
-		{
-			setExcavatorMode(tokens);
-			A_Print("$PBX_Excavator_BolaMode");
-			cleanmodetokens();
-			return resolvestate("SwitchAnimation.Upgraded");
-		}
+		// Print mode
+		printMode(tokens);
 
-		// If it goes to Bola or Saw mode, go to unload
-		// the actual mode change is handled there
-		if(tokens == eBolaMode || tokens == eSawMode)
-		{
-			A_Print(tokens == eBolaMode ? "$PBX_Excavator_BolaMode" : "$PBX_Excavator_SawMode");
+		// If its to or from saw mode, play the unload animation
+		// actual mode change is handled there
+		if(tokens == eSawMode || mode == eSawMode)
 			return resolvestate("Unload.Upgraded");
-		}
-		
-		// If its in saw mode and going to drop/drill
-		// go to unload so it plays the saw to bola animation
-		if(mode == eSawMode && (tokens == eDropShotMode || tokens == eDrillChargeMode))
-		{
-			return resolvestate("Unload.Upgraded");
-		}
 
-		// Handle drop/drill mode
-		if(tokens == eDropShotMode || tokens == eDrillChargeMode)
-		{
-			setExcavatorMode(tokens);
-			A_Print(tokens == eDropShotMode ? "$PBX_Excavator_DropMode" : "$PBX_Excavator_DrillMode");
-			cleanmodetokens();
+		// Nothing special needed for the other modes
+		setExcavatorMode(tokens);
+		cleanmodetokens();
 
-			// Play a sound and early return to the upgraded switch animation if its upgraded
-			if(isExcavatorUpgraded())
-			{
-				return resolvestate("SwitchAnimation.Upgraded");
-			}
-			return resolvestate(null);
-		}
-
-		// If its not upgraded and going drop/drill, fallthrough
-		// this will go to the standard mode switch animation
-		return resolvestate(null);
+		return excReturnReady(upgr:"SwitchAnimation.Upgraded",normal:null);
 	}
 
 	action state checkAltfire()

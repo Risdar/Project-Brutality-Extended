@@ -472,7 +472,7 @@ class PBX_ChainsawEditedBase : PBX_WeaponBase abstract
             AXEZ EEF 1 PB_RotateCamera(addPitch:-1,addAngle:-2);
             AXEZ G 1 PB_RotateCamera(addPitch:-0.5,addAngle:-1);
             AXEZ HI 1;
-            TNT1 A 0 A_JumpIfInventory("PowerInfiniteAmmo", 1, "GoingToReady");
+            TNT1 A 0 A_JumpIfInventory("PBX_PowerInfiniteAmmo", 1, "GoingToReady");
             Goto SafelyRemoveWeapon;
     }
 }

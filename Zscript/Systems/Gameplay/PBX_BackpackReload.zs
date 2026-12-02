@@ -34,29 +34,30 @@ Class PBX_BackpackReloadBehavior : Behavior
 		for (Inventory item = Owner.inv; item != null; item = item.inv)
 		{
 			let wep = PB_WeaponBase(item);
-			if (!wep)
-				continue;
+			if(!wep) continue;
 
 			// Skip the weapon currently being held
-			if (wep == held)
-				continue;
+			if(wep == held) continue;
 
 			// Can it be reloaded (using ammotype2)
-			if (!isReloadable(wep))
-				continue;
+			if(!isReloadable(wep)) continue;
 
 			// Does the weapon actually have ammo
-			if (!wep.ammo1 || !wep.ammo2)
-				continue;
+			if(!wep.ammo1 || !wep.ammo2) continue;
 
 			// Does the weapon still have reserve ammo
-			if (wep.ammo1.amount < 1 && !hasInfiniteAmmo(Owner))
-				continue;
+			if(wep.ammo1.amount < 1 && !hasInfiniteAmmo(Owner)) continue;
+
+			let br = PBX_BDPBattleRifle(wep);
+			if(br)
+			{
+				if(br.ammo2.amount != 0) continue;
+			}
 
 			ReloadWeapon(wep, wep.ammo1, wep.ammo2, false);
 
 			// Dual wield
-			if (wep.akimboMode && wep.amount > 1)
+			if(wep.akimboMode && wep.amount > 1)
 			{
 				if (!wep.ammoLeft)
 					continue;
