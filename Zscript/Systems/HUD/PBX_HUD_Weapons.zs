@@ -812,6 +812,7 @@ extend class PBX_HUD_Handler
             }
 
             case 'PBX_MastermindChaingun':
+            {
                 // Draw the durability bar
                 PBX_DrawAmmoBar(
                     DRAW_SECOND_BAR,
@@ -824,17 +825,39 @@ extend class PBX_HUD_Handler
                 pbx_image   = "RMN1H0";
                 adjustPos   = (-10, 40);
                 adjustScale = 1.6;
+            }
                 break;
 
             case 'PBX_Excavator':
+            {
+                let exc = PBX_Excavator(pbWeap); 
+                if(!exc) return;
+
+                bool excUpgraded = PBX_PlayerHasInventory("Excavator_Upgraded");
+
+                string s;
+                switch(exc.excavatorMode)
+                {
+                    case PBX_Excavator.eDrillChargeMode:    s = "drilmdic"; break;
+                    case PBX_Excavator.eDropShotMode:       s = "dropmdic"; break;
+                    case PBX_Excavator.eBolaMode:           s = ""; break;
+                    case PBX_Excavator.eSawMode:            s = ""; break;
+                }
+
                 adjustPos   = (-10, 15);
+
+                pbx_image2  = s;
+                adjustPos2 = (10, excUpgraded ? -10 : 0);
+
                 adjustScale = 1.1;
                 break;
+            }
 
             case 'PBX_Paingiver':
+            {
                 let pngv = PBX_Paingiver(pbWeap); 
                 if(!pngv) return;
-
+                
                 // Show Fuel if Demonic Mode, Show Rocket if Standard Mode
                 bool enraged = pngv.enragedState;
                 
@@ -849,6 +872,7 @@ extend class PBX_HUD_Handler
                 adjustPos   = (-10, 15);
                 adjustScale = 1.3;
                 break;
+            }
 
 //////////////// SLOT 7 /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
             case 'PB_M1Plasma':
@@ -856,13 +880,15 @@ extend class PBX_HUD_Handler
                 break;
 
             case 'PB_M2Plasma':
+            {
                 bool m2Upgraded = PBX_PlayerHasInventory("HasLightningGunUpgrade");
-
+                
                 pbx_image = m2Upgraded ? "M2PRB0" : icon;
-
+                
                 adjustPos = (-10,15);
                 adjustScale = 0.9;
                 break;
+            }
 
             case 'PB_DTechRifle':
                 adjustPos = (-5, 15);

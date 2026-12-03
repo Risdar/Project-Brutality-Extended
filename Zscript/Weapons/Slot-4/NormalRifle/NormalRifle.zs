@@ -4,6 +4,7 @@
 // Metalman (Sprite Edit and New Frames)
 // Mike12 (Original Sprites)
 // Craneo (ADS Sprites)
+// New Pickup Sprites by Zacko238 and Metalman
 
 // Includes
 #include "./NormalRifle_Functions.zs"

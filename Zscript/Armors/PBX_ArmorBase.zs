@@ -1,10 +1,14 @@
 #include "./PBX_Armors.zs"
-#include "./PBX_Armors_Spawners.zs"
-#include "./PBX_Armors_Tips.zs"
 
 enum PBX_Armors_ArmorValues
 {
-    RED_PERCENT              = 90
+    GREEN_PERCENT            = 40
+    ,GREEN_AMOUNT            = 100
+    
+    ,BLUE_PERCENT            = 70
+    ,BLUE_AMOUNT             = 200
+
+    ,RED_PERCENT             = 90
     ,RED_AMOUNT              = 160
 
     ,PURPLE_PERCENT          = 90
@@ -97,6 +101,8 @@ class PBX_ArmorBase : PB_Armor abstract
     {
         PBX_ArmorBase.ArmorToken '';
         Inventory.PickupSound "ARMOR"; 
+        Radius 20;
+		Height 16;
         Scale 0.2; 
     }
 
@@ -145,55 +151,45 @@ class PBX_ArmorBase : PB_Armor abstract
     }
 
     // Drops the armor the player is wearing (keeping its remaining amount),
-    // then equips this one.
-    play void SwapWithDrop(Actor toucher)
+    // then equips this one
+    play void SwapArmor(Actor toucher)
     {
         if (!toucher || !toucher.player) return;
 
-        // Get the current armor amount
+        // Basic checks
         let curArmor = BasicArmor(toucher.FindInventory("BasicArmor"));
         if (!curArmor || curArmor.Amount <= 0) return;
 
-        // Cast it as an inventory so pb armor is also affected
-        class<Inventory> dropCls = (class<Inventory>)(curArmor.ArmorType);
+        // Check if its a pbx armor
+        class<PBX_ArmorBase> dropCls = (class<PBX_ArmorBase>)(curArmor.ArmorType);
         if (!dropCls) return;
 
-        // Save the current amount
-        int dropAmt = curArmor.Amount;
-
         // Spawn the current armor
-        let drop = Inventory(Spawn(dropCls, toucher.pos + (0, 0, toucher.height * 0.5)));
+        let drop = PBX_ArmorBase(Spawn(dropCls, toucher.pos + (0, 0, toucher.height * 0.5)));
         if (!drop) return;
 
-        // Change the spawned armor amount
-        let dropArmor = BasicArmorPickup(drop);
-        if (dropArmor) dropArmor.SaveAmount = dropAmt;
-
-        // Only PBX armors get the pickup delay
-        let dropPBX = PBX_ArmorBase(drop);
-        if (dropPBX) 
-        {
-            dropPBX.mDropDelay = TICRATE;
-            dropPBX.mAlreadyPickedUp = true; // So you only get the power once
-        }
-
-        drop.Vel = (toucher.Vec2Angle(1.0, toucher.angle) - toucher.pos.xy, 0) * 4.0 + (0, 0, 3.0);
+        // Transfer the values to the spawned armor
+        drop.SaveAmount       = curArmor.Amount;
+        drop.SavePercent      = curArmor.SavePercent;
+        drop.mDropDelay       = TICRATE; // delay is one second
+        drop.mAlreadyPickedUp = true; // so the power is only granted once
+        // Toss it forward
+        drop.Vel     = (toucher.Vec2Angle(1.0, toucher.angle) - toucher.pos.xy, 0) * 4.0 + (0, 0, 3.0);
         drop.Vel.xy += toucher.Vel.xy;
 
         // Remove the equipped armor
-        // TO DO: Make the clear also remove active powerups given by armors
         toucher.TakeInventory("BasicArmor", 0x7FFFFFFF);
         clearArmorTokens(toucher);
 
-        // Try equipping the new armor
-        // if it fails, reset the delay and give the old one back
-        if(CallTryPickup(toucher))
+        // Try equiping the new armor
+        // If it fails, give the old one back immediately
+        if (CallTryPickup(toucher))
         {
             toucher.A_StartSound(PickupSound, CHAN_ITEM, CHANF_OVERLAP);
         }
         else
         {
-            if (dropPBX) dropPBX.mDropDelay = 0;
+            drop.mDropDelay = 0;
             drop.CallTryPickup(toucher);
         }
     }

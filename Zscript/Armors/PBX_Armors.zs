@@ -1,4 +1,54 @@
-//////////////////////////// RED ////////////////////////////////////////////////////////////////////////////////////
+/////////////////////////////////////////// GREEN ////////////////////////////////////////////////////////////////////////////////////
+class PBX_GreenArmor : PBX_ArmorBase
+{
+    Default 
+    { 
+        //$Title Light Recon Armor
+		//$Category Project Brutality/Health and Armor
+		//$Sprite 4RM1A0
+        Armor.SavePercent GREEN_PERCENT; 
+        Armor.SaveAmount GREEN_AMOUNT; 
+        Inventory.PickupMessage "$PB_GREENARMOR_PICKUP"; 
+		Inventory.Icon "4RM1A0";
+        Inventory.AltHudIcon "4RM1A0";
+        Tag "$PB_GREENARMOR_TAG"; 
+    }
+
+    States 
+    { 
+        Spawn:
+            4RM1 B -1;
+            Loop;
+    }
+
+}
+
+//////////////////////////// BLUE ////////////////////////////////////////////////////////////////////////////////////
+class PBX_BlueArmor : PBX_ArmorBase
+{
+    Default 
+    { 
+        //$Title Heavy Assault Armor
+		//$Category Project Brutality/Health and Armor
+		//$Sprite 4RM2A0
+        Armor.SavePercent BLUE_PERCENT; 
+        Armor.SaveAmount BLUE_AMOUNT; 
+        Inventory.PickupMessage "$PB_BLUEARMOR_PICKUP"; 
+		Inventory.Icon "4RM2A0";
+        Inventory.AltHudIcon "4RM2A0";
+        Tag "$PB_BLUEARMOR_TAG"; 
+    }
+
+    States 
+    { 
+        Spawn:
+			4RM2 B -1;
+			stop;
+    }
+
+}
+
+///////////// RED ////////////////////////////////////////////////////////////////////////////////////
 class PBX_RedArmor : PBX_ArmorBase
 {
     Default 

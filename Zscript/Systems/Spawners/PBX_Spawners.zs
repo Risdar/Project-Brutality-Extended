@@ -1,3 +1,9 @@
+#include "./PBX_Spawners_Armors.zs"
+#include "./PBX_Spawners_Equipments.zs"
+#include "./PBX_Spawners_Items.zs"
+#include "./PBX_Spawners_Weapons.zs"
+#include "./PBX_Spawners_Powerups.zs"
+
 //////////////////////////// INJECTOR ////////////////////////////////////////////////////////////////////////////////////
 class PBX_Injector : PBInjector
 {
@@ -59,14 +65,19 @@ extend class PBX_Handler
 			PBX_ReplaceWeapons(e);
 		}
 
+		if(PBX_MODULE_ARMORS)
+		{
+			PBX_ReplaceArmors(e);
+		}
+
 		if(PBX_CVAR_SMARTSCAV)
 		{
 			spawnSmartScav(e);
 		}
     }
 
-	// When something is spawned, for example
-	// when a zombie drop an smg and you want to replace that
+	// When something is spawned, 
+	// for example, when a zombie drop an smg and you want to replace that
     override void WorldThingSpawned(WorldEvent e)
     {
 		if(PBX_MODULE_WEAPONS) 

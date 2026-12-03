@@ -18,23 +18,18 @@ extend class PBX_Injector
         {
             handler.InjectSpawn('PB_PackSpawnerT1', 'PBX_RepairKit', 255, 1);
             handler.InjectSpawn('PB_PackSpawnerT2', 'PBX_RepairKit', 255, 1);
-            handler.InjectSpawn('PB_PackSpawnerT3', 'PBX_RepairKit', 255, 1);
-            handler.InjectSpawn('PB_PackSpawnerT4', 'PBX_RepairKit', 255, 1);
         }
 
         if(!CheckFlag(itemsFlag,DisableShoulderCannon) && !PBX_COMPAT_GLORYKILL)
         {
             handler.InjectSpawn('PB_PackSpawnerT2', 'PBX_ShoulderCannon', 255, 1);
             handler.InjectSpawn('PB_PackSpawnerT3', 'PBX_ShoulderCannon', 255, 1);
-            handler.InjectSpawn('PB_PackSpawnerT4', 'PBX_ShoulderCannon', 255, 1);
         }
 
         if(!CheckFlag(itemsFlag,DisableUpgradeBot))
         {
-            // handler.InjectSpawn('PB_UpgradeSpawnerT1', 'PBX_UpgradeBot', 255, 1);
             handler.InjectSpawn('PB_UpgradeSpawnerT2', 'PBX_UpgradeBot', 255, 1);
             handler.InjectSpawn('PB_UpgradeSpawnerT3', 'PBX_UpgradeBot', 255, 1);
-            // handler.InjectSpawn('PB_UpgradeSpawnerT4', 'PBX_UpgradeBot', 255, 1);
         }
     }
 }

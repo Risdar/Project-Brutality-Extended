@@ -1,6 +1,3 @@
-#include "./PBX_Powerups_Spawners.zs"
-#include "./PBX_Powerups_Tips.zs"
-
 #include "./PowerupSpheres.zs" // Powerup Spheres
 #include "./AuraSpheres.zs" // Aura Spheres
 #include "./TaintedSpheres.zs" // Tainted Spheres
@@ -24,7 +21,7 @@ enum PBX_Powerups_Values
     ,MINISPHERE_HP      = 50
     ,MINISPHERE_MAX     = 200
     ,MINIARMOR_SV       = 60
-    ,MINIARMOR_AMT       = 50
+    ,MINIARMOR_AMT      = 50
 
     ,REDSOUL_HP   		= 150
     ,REDSOUL_MAX   		= 200

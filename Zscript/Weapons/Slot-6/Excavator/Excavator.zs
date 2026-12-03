@@ -58,7 +58,7 @@ class PBX_Excavator : PBX_WeaponBase
 	
 //////////////////////////// VARIABLES ////////////////////////////////////////////////////////////////////////////////////
     bool isUpgraded;
-    int excavatorMode;
+    ExcMode excavatorMode;
     const MAGAZINE_SIZE = 6;
     const AMMO_TAKE_NORMAL = 2;
     const AMMO_TAKE_SAW = 5;
