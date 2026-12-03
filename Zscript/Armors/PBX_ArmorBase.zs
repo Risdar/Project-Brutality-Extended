@@ -1,6 +1,4 @@
 #include "./PBX_Armors.zs"
-#include "./PBX_Armors_Spawners.zs"
-#include "./PBX_Armors_Tips.zs"
 
 enum PBX_Armors_ArmorValues
 {

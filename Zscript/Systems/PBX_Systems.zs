@@ -2,7 +2,7 @@
 #include "./PBX_Lightning.zs" //Lightning Library by jekyllgrim
 #include "./PBX_BeamZ.zs" // BEAMZ by Lewis3k
 
-#include "./PBX_Spawners.zs"
+#include "./Spawners/PBX_Spawners.zs"
 #include "./PBX_Tips.zs"
 #include "./HUD/PBX_HUD.zs"
 #include "./PBX_Projector.zs"
