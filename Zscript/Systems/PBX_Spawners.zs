@@ -59,6 +59,11 @@ extend class PBX_Handler
 			PBX_ReplaceWeapons(e);
 		}
 
+		if(PBX_MODULE_ARMORS)
+		{
+			PBX_ReplaceArmors(e);
+		}
+
 		if(PBX_CVAR_SMARTSCAV)
 		{
 			spawnSmartScav(e);

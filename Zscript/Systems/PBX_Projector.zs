@@ -138,7 +138,7 @@ class PBX_Projector_Handler : EventHandler
             let arm = PBX_ArmorBase(td.HitActor);
             if (arm && checkArmorPickup(arm, mo))
             {
-                arm.SwapWithDrop(mo);
+                arm.SwapArmor(mo);
             }
         }
     }
@@ -190,7 +190,7 @@ class PBX_Projector_Handler : EventHandler
         if (!mInitialized || automapActive || players[consolePlayer].mo == NULL)
             return;
 
-        drawArmorPrompt(event, "$PBX_ARMORS_SWAP", offset:30.0); // Hard offset for now since the armors all have identical heigh
+        drawArmorPrompt(event, "$PBX_ARMORS_SWAP", offset:25.0); // Hard offset for now since the armors all have identical heigh
 
         Actor target = getTarget(); if (!target) return;
 

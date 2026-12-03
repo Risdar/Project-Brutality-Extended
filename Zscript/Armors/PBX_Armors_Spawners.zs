@@ -126,3 +126,16 @@ extend class PBX_Injector
 		}
     }
 }
+
+extend class PBX_Handler
+{
+	private
+	void PBX_ReplaceArmors(ReplaceEvent e)
+	{
+		switch(e.Replacee.GetClassName())
+        {
+            case 'PB_GreenArmor':  e.Replacement  = "PBX_GreenArmor";  break;
+            case 'PB_BlueArmor':   e.Replacement  = "PBX_BlueArmor";   break;
+        }
+	}
+}

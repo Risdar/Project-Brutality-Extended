@@ -138,7 +138,7 @@ class PBX_NeoHMG : PBX_WeaponBase
 				}
 
 				// So you can still fire even when the shield is up
-				if (PressingFire() && PressingAltfire() && CountInv(invoker.ammotype2) > 0)
+				if(PressingFire() && PressingAltfire() && CountInv(invoker.ammotype2) > 0)
 					return resolvestate("Fire");
 				return A_DoPBWeaponAction(); 
 			}
