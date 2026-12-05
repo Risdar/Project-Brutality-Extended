@@ -1,4 +1,4 @@
-enum PBX_Armory_ArmorSpawns
+enum PBX_Armors_SpawnFlags
 {
 	DisableRed			= 1 << 0
 	,DisablePurple		= 1 << 1
@@ -23,82 +23,80 @@ extend class PBX_Injector
     private
     void injectArmors(PB_EventHandler handler)
     {
-        name armorsFlag = "PBX_SPAWN_FLAGS_ARMORS";
-
         // Red 0
-        if(!CheckFlag(armorsFlag,DisableRed))
+        if(!CheckFlag(FLAG_ARMORS,DisableRed))
 		{
 			handler.InjectSpawn('PB_BlueSpawnerT2', 'PBX_RedArmor', 255, 1);
 			handler.InjectSpawn('PB_BlueSpawnerT3', 'PBX_RedArmor', 255, 1);
 		}
 
 		// Purple 1
-        if(!CheckFlag(armorsFlag,DisablePurple))
+        if(!CheckFlag(FLAG_ARMORS,DisablePurple))
 		{
 			handler.InjectSpawn('PB_GreenSpawnerT3', 'PBX_PurpleArmor', 255, 1);
 			handler.InjectSpawn('PB_GreenSpawnerT4', 'PBX_PurpleArmor', 255, 1);
 		}
 
 		// White 2
-        if(!CheckFlag(armorsFlag,DisableWhite))
+        if(!CheckFlag(FLAG_ARMORS,DisableWhite))
 		{
 			handler.InjectSpawn('PB_BlueSpawnerT1', 'PBX_WhiteArmor', 255, 1);
 		}
 
 		// Orange 3
-        if(!CheckFlag(armorsFlag,DisableOrange))
+        if(!CheckFlag(FLAG_ARMORS,DisableOrange))
 		{
 			handler.InjectSpawn('PB_BlueSpawnerT1', 'PBX_OrangeArmor', 255, 1);
 		}
 
 		// Yellow 4
-        if(!CheckFlag(armorsFlag,DisableYellow))
+        if(!CheckFlag(FLAG_ARMORS,DisableYellow))
 		{
 			handler.InjectSpawn('PB_GreenSpawnerT2', 'PBX_YellowArmor', 255, 1);
 			handler.InjectSpawn('PB_GreenSpawnerT3', 'PBX_YellowArmor', 255, 1);
 		}
 
 		// Black 5
-        if(!CheckFlag(armorsFlag,DisableBlack))
+        if(!CheckFlag(FLAG_ARMORS,DisableBlack))
 		{
 			handler.InjectSpawn('PB_BlueSpawnerT1', 'PBX_BlackArmor', 255, 1);
 			handler.InjectSpawn('PB_BlueSpawnerT2', 'PBX_BlackArmor', 255, 1);
 		}
 		
 		// Demon 6
-        if(!CheckFlag(armorsFlag,DisableDemon))
+        if(!CheckFlag(FLAG_ARMORS,DisableDemon))
 		{
 			handler.InjectSpawn('PB_BlueSpawnerT3', 'PBX_DemonArmor', 255, 1);
 			handler.InjectSpawn('PB_BlueSpawnerT4', 'PBX_DemonArmor', 255, 1);
 		}
 
 		// Cyan 7
-        if(!CheckFlag(armorsFlag,DisableCyan))
+        if(!CheckFlag(FLAG_ARMORS,DisableCyan))
 		{
 			handler.InjectSpawn('PB_BlueSpawnerT3', 'PBX_CyanArmor', 255, 1);
 			handler.InjectSpawn('PB_BlueSpawnerT4', 'PBX_CyanArmor', 255, 1);
 		}
 
 		// Dark Purple 8
-        if(!CheckFlag(armorsFlag,DisableDarkPurple))
+        if(!CheckFlag(FLAG_ARMORS,DisableDarkPurple))
 		{
 			handler.InjectSpawn('PB_GreenSpawnerT4', 'PBX_DarkPurpleArmor', 255, 1);
 		}
 
 		// Dark Red 9
-        if(!CheckFlag(armorsFlag,DisableDarkRed))
+        if(!CheckFlag(FLAG_ARMORS,DisableDarkRed))
 		{
 			handler.InjectSpawn('PB_BlueSpawnerT4', 'PBX_DarkRedArmor', 255, 1);
 		}
 		
 		// Gold 10
-        if(!CheckFlag(armorsFlag,DisableGold))
+        if(!CheckFlag(FLAG_ARMORS,DisableGold))
 		{
 			handler.InjectSpawn('PB_GreenSpawnerT4', 'PBX_GoldArmor', 255, 1);
 		}
 
 		// Gray 11
-        if(!CheckFlag(armorsFlag,DisableGray))
+        if(!CheckFlag(FLAG_ARMORS,DisableGray))
 		{
 			handler.InjectSpawn('PB_GreenSpawnerT1', 'PBX_GrayArmor', 255, 1);
 			handler.InjectSpawn('PB_GreenSpawnerT2', 'PBX_GrayArmor', 255, 1);
@@ -107,20 +105,20 @@ extend class PBX_Injector
 		}
 
 		// Light Blue 12
-        if(!CheckFlag(armorsFlag,DisableLightBlue))
+        if(!CheckFlag(FLAG_ARMORS,DisableLightBlue))
 		{
 			handler.InjectSpawn('PB_GreenSpawnerT2', 'PBX_LightBlueArmor', 255, 1);
 			handler.InjectSpawn('PB_GreenSpawnerT3', 'PBX_LightBlueArmor', 255, 1);
 		}
 
 		// Light Green 13
-        if(!CheckFlag(armorsFlag,DisableLightGreen))
+        if(!CheckFlag(FLAG_ARMORS,DisableLightGreen))
 		{
 			handler.InjectSpawn('PB_BlueSpawnerT4', 'PBX_LightGreenArmor', 255, 1);
 		}
 
 		// Pink 14
-        if(!CheckFlag(armorsFlag,DisablePink))
+        if(!CheckFlag(FLAG_ARMORS,DisablePink))
 		{
 			handler.InjectSpawn('PB_BlueSpawnerT2', 'PBX_PinkArmor', 255, 1);
 		}

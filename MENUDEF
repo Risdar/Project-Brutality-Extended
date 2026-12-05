@@ -45,9 +45,6 @@ OptionMenu "PBX_General_Menu"
 	Class "PB_OptionMenu"
     Position	-48
     StaticText	"--------- Project Brutality Extended Settings ---------", red
-    Submenu "$PBX_MENU_HUD", "PBX_Hud_Menu"
-    Submenu "$PBX_MENU_GAMEPLAY", "PBX_Gameplay_Menu"
-    StaticText " "
     Option  "$PBXCORE_DEBUG_MODE", "PBX_DEBUG", "OnOff"
 	Option  "$PBXCORE_PRINT_VERSION", "PBX_SHOW_VERSION", "OnOff"
     Option  "$PBXCORE_ENABLE_TOOLTIP", "PBX_SEND_TIP", "OnOff"
@@ -63,6 +60,9 @@ OptionMenu "PBX_General_Menu"
     Option  "$PBX_MODULE_ITEMS", "PBX_MODULE_ITEMS", "OnOff"
     StaticText " "
     StaticText	"--------- Configure Modules ---------", cyan
+    Submenu "$PBX_MENU_PRESETS", "PBX_Preset_Menu"
+    Submenu "$PBX_MENU_HUD", "PBX_Hud_Menu"
+    Submenu "$PBX_MENU_GAMEPLAY", "PBX_Gameplay_Menu"
     Submenu "$PBX_MENU_WEAPONS", "PBX_Weapons_Menu"
     Submenu "$PBX_MENU_ARMORS", "PBX_Armors_Menu"
     Submenu "$PBX_MENU_POWERUPS", "PBX_Powerups_Menu"
@@ -74,7 +74,23 @@ OptionMenu "PBX_General_Menu"
 	Submenu		"Health/Armor",	"AddonHealthArmorSpawns"
 	Submenu		"Ammunition",	"AddonAmmoSpawns"
 	Submenu		"Powerups",	"AddonPowerupSpawns"
+    StaticText " "
+    StaticText "$PBX_VERSION",cyan
     Submenu "", "Cacotroll"
+}
+
+//////////////// PRESETS MENU /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+OptionMenu "PBX_Preset_Menu"
+{
+    Title "$PBX_MENU_PRESETS"
+	Class "PB_OptionMenu"
+    Position	-48
+    StaticText	"--------- Presets ---------", 1
+    SpawnPreset "$PBX_PRESET_ENABLE_ALL", "EnableAll", "$PBX_DESC_ENABLE_ALL"
+    SpawnPreset "$PBX_PRESET_DISABLE_ALL", "DisableAll", "$PBX_DESC_DISABLE_ALL"
+    StaticText " "
+    SpawnPreset "$PBX_PRESET_PBPLUS", "PBPlus", "$PBX_DESC_PBPLUS"
+    StaticText " "
 }
 
 //////////////// HUD MENU /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -117,7 +133,6 @@ OptionMenu "PBX_Hud_Menu"
     SafeCommand  "$PBXCORE_WEAPONMODEHUD_RESET", "resetcvar PBX_CVAR_HUD_WEAPON_MODE_HUD_X; resetcvar PBX_CVAR_HUD_WEAPON_MODE_HUD_Y; resetcvar PBX_CVAR_HUD_WEAPON_MODE_HUD_SCALE; resetcvar PBX_CVAR_HUD_WEAPON_MODE_HUD_ALPHA; resetcvar PBX_CVAR_HUD_WEAPON_MODE_HUD_BOX_W; resetcvar PBX_CVAR_HUD_WEAPON_MODE_HUD_BOX_H"
     SafeCommand  "$PBXCORE_ARMORHUD_RESET", "resetcvar PBX_CVAR_HUD_ARMOR_X; resetcvar PBX_CVAR_HUD_ARMOR_Y; resetcvar PBX_CVAR_HUD_ARMOR_SCALE; resetcvar PBX_CVAR_HUD_ARMOR_ALPHA; resetcvar PBX_CVAR_HUD_ARMOR_BOX_W; resetcvar PBX_CVAR_HUD_ARMOR_BOX_H"
     StaticText " "
-    StaticText "$PBX_VERSION",cyan
 }
 
 //////////////// GAMEPLAY MENU /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

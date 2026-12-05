@@ -10,6 +10,7 @@ PBXCORE_PRINT_VERSION = "Print PBX Versions";
 PBXCORE_ENABLE_TOOLTIP = "Enable Tooltips";
 TIP_PBX_SEND_TIP = "Enable tooltips, this the Master Override for all tooltips in PBX. If this is disabled, no tooltips will be shown.";
 
+
 PBX_MENU_RESET_PBTOOLTIPS = "Reset PB Tool Tips";
 PBX_MENU_RESET_PBXTOOLTIPS = "Reset PBX Tool Tips";
 
@@ -26,6 +27,8 @@ PBX_MENU_WEAPONS = "\cg☠\c- Weapons Settings";
 PBX_MENU_ARMORS = "\cd⛨\c- Armors Settings";
 PBX_MENU_POWERUPS = "\cx⚙\c- Powerups Settings";
 PBX_MENU_ITEMS = "\ci⟁\c- Items Settings";
+
+PBX_MENU_PRESETS = "\co✦\c- Presets";
 
 //////////////////////////// WEAPONS MENU ///////////////////////////////////////////////////////////////////////////////
 PBX_MENU_ENABLE_KEEPWEAPONS = "Keep Unupgraded Weapons";
