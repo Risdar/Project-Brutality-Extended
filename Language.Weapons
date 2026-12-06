@@ -87,7 +87,10 @@ PBX_PSG_PICKUP                      = "Commander Pump Shotgun (Slot 3)";
 PBX_PSG_TAG                         = "UAC PS-19 Pump Shotgun";
 OB_WEAP_PSG                         = "%k Opened %o with a Pump Shotgun.";
 
-PBX_PSG_Tip1                        = "Firing while \cdZoomed In\c- will fire sticky bombs instead";
+PBX_PSG_NOROCKETS                   = "Not Enough Explosive Ammo";
+PBX_PSG_COOLDOWN                    = "In Cooldown...";
+
+PBX_PSG_Tip1                        = "Firing while \cdZoomed In\c- will fire sticky bombs";
 
 // CSSG 
 PBX_CSSG_PICKUP                     = "Commander Super Shotgun (Slot 3)";
