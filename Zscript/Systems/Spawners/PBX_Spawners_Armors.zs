@@ -1,23 +1,3 @@
-enum PBX_Armors_SpawnFlags
-{
-	DisableRed			= 1 << 0
-	,DisablePurple		= 1 << 1
-	,DisableWhite		= 1 << 2
-	,DisableOrange		= 1 << 3
-	,DisableYellow		= 1 << 4
-	,DisableBlack		= 1 << 5
-	,DisableDemon		= 1 << 6
-	,DisableCyan		= 1 << 7
-	,DisableDarkPurple	= 1 << 8
-	,DisableDarkRed		= 1 << 9
-	,DisableGold		= 1 << 10
-	,DisableGray		= 1 << 11
-	,DisableLightBlue	= 1 << 12
-	,DisableLightGreen	= 1 << 13
-	,DisablePink		= 1 << 14
-	,DisableHelmetDrop	= 1 << 15
-}
-
 extend class PBX_Injector
 {
     private

@@ -1,37 +1,3 @@
-enum PBX_Powerups_SpawnFlags
-{
-	DisableMegaBerserk			 = 1 << 0
-	,DisableSuperSphere			 = 1 << 1
-	,DisableUltraSphere			 = 1 << 2
-	,DisableHyperSphere			 = 1 << 3
-	,DisableMiniSphere			 = 1 << 4
-
-	,DisableBlackBlur			 = 1 << 5
-	,DisableDeflectSphere        = 1 << 6
-	,DisableElectricAura         = 1 << 7
-	,DisableGoldInvul            = 1 << 8
-	,DisableLegendSPhere         = 1 << 9
-	,DisableLifestealOrb         = 1 << 10
-	,DisableTerrorSphere         = 1 << 11
-	,DisableAmmoSphere           = 1 << 12
-	,DisableGuardSphere          = 1 << 13
-	,DisableRegenSphere          = 1 << 14
-	,DisableTimeSphere           = 1 << 15
-
-	,DisableRedSoul              = 1 << 16
-	,DisableDarkMega             = 1 << 17
-
-	,DisableHaste                = 1 << 18
-	,DisableQuadDamage           = 1 << 19
-
-	,DisableFrostAura            = 1 << 20
-	,DisableFireAura             = 1 << 21
-
-	,DisableFlightSphere         = 1 << 22
-
-	,DisableAdrenaline           = 1 << 23
-}
-
 extend class PBX_Injector
 {
 //////////////////////////// POWERUPS ///////////////////////////////////////////////////////////////////////////////

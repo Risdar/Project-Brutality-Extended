@@ -1,12 +1,3 @@
-enum PBX_Items_SpawnFlags
-{
-	DisableRepairKit			= 1 << 0
-	,DisableShoulderCannon      = 1 << 1
-	,DisableUpgradeBot          = 1 << 3
-	,DisableSmartScav           = 1 << 4
-
-}
-
 extend class PBX_Injector
 {
     private

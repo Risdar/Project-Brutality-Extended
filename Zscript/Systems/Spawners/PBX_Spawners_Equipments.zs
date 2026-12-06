@@ -1,16 +1,3 @@
-enum PBX_Equipments_SpawnFlags
-{
-	DisableEQ_IncendiaryGrenade		= 1 << 0
-	,DisableEQ_SmokeGrenade			= 1 << 1
-	,DisableEQ_MedPack				= 1 << 2
-	,DisableEQ_Charges				= 1 << 3
-	,DisableEQ_Tripmine				= 1 << 4
-	,DisableEQ_ChaosGrenade			= 1 << 5
-	,DisableEQ_JetPack				= 1 << 6
-	,DisableEQ_VoidGrenade			= 1 << 7
-	,DisableEQ_GasMask				= 1 << 8
-}
-
 extend class PBX_Injector
 {
 //////////////////////////// EQUIPMENTS ////////////////////////////////////////////////////////////////////////////////////
