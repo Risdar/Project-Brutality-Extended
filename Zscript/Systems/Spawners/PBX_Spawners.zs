@@ -24,13 +24,13 @@ enum PBX_Weapons_OthersSpawnFlags
 	,DisablePBX_MetalSniperUpgrade			= 1 << 1
 	,DisablePBX_LeverActionUpgrade			= 1 << 2
 	,DisablePBX_CrossbowBallistaUpgrade		= 1 << 3
-	,DisablePBX_UACBackpack					= 1 << 4 // Assault Rifle + Commander's PSG
+	// ,DisablePBX_UACBackpack					= 1 << 4 // Assault Rifle + Commander's PSG
 	,DisablePBX_ExcavatorUpgrade			= 1 << 5
 	,DisablePBX_DemonExtArtifacts			= 1 << 6
 	,DisablePBX_SGLEdit					    = 1 << 7
 	,DisablePBX_LMGEdit					    = 1 << 8  
-	,DisablePBX_Shotvolver					= 1 << 10 // Spawns alongside explosive shells upgrade  
-	,DisablePBX_SpecOpsPack					= 1 << 11
+	// ,DisablePBX_Shotvolver					= 1 << 10 // Spawns alongside explosive shells upgrade  
+	// ,DisablePBX_SpecOpsPack					= 1 << 11
 	,DisablePBX_RevDeagEdit					= 1 << 12
 	,DisablePBX_ChainsawEdit				= 1 << 13
 
@@ -46,6 +46,15 @@ enum PBX_Weapons_OthersSpawnFlags
 	,DisablePBX_HexaShotgun					= 1 << 2 
 	,DisablePBX_MiniShotgun					= 1 << 3  
 	,DisablePBX_RipperChaingun				= 1 << 4  
+
+////// Weapons Cache /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+	,DisablePBX_AssaultRifle			    = 1 << 0
+	,DisablePBX_PSG			    			= 1 << 1
+	,DisablePBX_SPAS12			    		= 1 << 2
+	,DisablePBX_44PDW			    		= 1 << 3
+	,DisablePBX_MP5			    			= 1 << 4
+	,DisablePBX_Shotvolver			    	= 1 << 5
+
 }
 
 enum PBX_Weapons_SpawnFLags
@@ -204,9 +213,10 @@ extend class PBX_Handler
 	// When player spawns/world is loaded
 	override void WorldLoaded(WorldEvent e)
 	{
-		if(PBX_MODULE_EQUIPMENTS && PBX_CVAR_SECRET_WEAPONS)
+		if(PBX_MODULE_EQUIPMENTS)
 		{
-			PBX_SpawnSecretWeapons();
+			if(PBX_CVAR_SECRET_WEAPONS) PBX_SpawnSecretWeapons();
+			if(PBX_CVAR_WEAPONS_CACHE) PBX_SpawnWeaponsCache();
 		}
 	}
 

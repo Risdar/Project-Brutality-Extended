@@ -1,7 +1,6 @@
 // Pump Shotgun 
 // From Project Survival made by ThePopeOfDope
 // Modified sprites from Carrots Vanilla Project made by IAmCarrotMaster, edited by ThePopeOfDope
-// Tripmine from Brutal Doom Platinum by EmeraldCoasttt and the BDP Team
 
 // Actual Weapon
 class PBX_ProSurvPSG : PBX_WeaponBase

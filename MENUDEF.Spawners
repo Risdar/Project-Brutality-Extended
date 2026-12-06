@@ -123,9 +123,13 @@ AddOptionMenu "AddonWeaponSpawns" after "BFGT4"
     FlagOption    "$PBX_WEAPONS_SPIDERCG",       "PBX_SPAWN_FLAGS_MONSTER_WEAPONS",    "OffOn", 1, "PBX_MODULE_WEAPONS"
     FlagOption    "$PBX_WEAPONS_GRABCACO",       "PBX_SPAWN_FLAGS_MONSTER_WEAPONS",    "OffOn", 2, "PBX_MODULE_WEAPONS"
     StaticText " "
-    StaticText	"--------- Others ---------", 1
-    FlagOption    "$PBX_WEAPONS_SPECOPSPACK",               "PBX_SPAWN_FLAGS_BACKPACK",    "OffOn", 11, "PBX_MODULE_WEAPONS"
-    FlagOption    "$PBX_WEAPONS_UAC_COMMANDER_BACKPACK",    "PBX_SPAWN_FLAGS_BACKPACK",    "OffOn", 4, "PBX_MODULE_WEAPONS"
+    StaticText	"--------- Weapons Cache ---------", 1
+    FlagOption    "$PBX_WEAPONS_ASSAULTRIFLE",  "PBX_SPAWN_FLAGS_WEAPONS_CACHE",    "OffOn", 0, "PBX_MODULE_WEAPONS"
+    FlagOption    "$PBX_WEAPONS_PSG",           "PBX_SPAWN_FLAGS_WEAPONS_CACHE",    "OffOn", 1, "PBX_MODULE_WEAPONS"
+    FlagOption    "$PBX_WEAPONS_SPAS12",        "PBX_SPAWN_FLAGS_WEAPONS_CACHE",    "OffOn", 2, "PBX_MODULE_WEAPONS"
+    FlagOption    "$PBX_WEAPONS_44PDW",         "PBX_SPAWN_FLAGS_WEAPONS_CACHE",    "OffOn", 3, "PBX_MODULE_WEAPONS"
+    FlagOption    "$PBX_WEAPONS_MP5",           "PBX_SPAWN_FLAGS_WEAPONS_CACHE",    "OffOn", 4, "PBX_MODULE_WEAPONS"
+    FlagOption    "$PBX_WEAPONS_SHOTVOLVER",    "PBX_SPAWN_FLAGS_WEAPONS_CACHE",    "OffOn", 5, "PBX_MODULE_WEAPONS"
 }
 
 // BACKPACK /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -163,13 +167,11 @@ AddOptionMenu "AddonPowerupSpawns" after "SUITT1"
     FlagOption    "$PBX_EQUIPMENTS_GasMask",                    "PBX_SPAWN_FLAGS_EQUIPMENTS",    "OffOn", 8, "PBX_MODULE_EQUIPMENTS"
 }
 
-
 // SHELLBOX /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 // TIER 3
 AddOptionMenu "AddonAmmoSpawns" after "SBOXT3"
 {
     FlagOption    "$PBX_WEAPONS_CSSG_UPGRADES",                  "PBX_SPAWN_FLAGS_BACKPACK",    "OffOn", 0, "PBX_MODULE_WEAPONS"
-    FlagOption    "$PBX_WEAPONS_Shotvolver",                     "PBX_SPAWN_FLAGS_BACKPACK",    "OffOn", 10, "PBX_MODULE_WEAPONS"
 }
 
 // SINGLE ROCKETS /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

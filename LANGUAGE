@@ -34,7 +34,6 @@ PBX_MENU_PRESETS = "\co✦\c- Presets";
 PBX_MENU_ENABLE_KEEPWEAPONS = "Keep Unupgraded Weapons";
 TIP_PBX_CVAR_KEEP_WEAPONS = "Keep unupgraded weapons (PBX Weapons Only)";
 
-PBX_MENU_RESET_SPAWNERS = "Reset PBX Weapons Spawners";
 PBX_MENU_ASSAULT_RIFLE_START = "Start with the BDP Rifle";
 TIP_PBX_CVAR_ASSAULT_RIFLE_START   = "Start the game with the Platinum Rifle";
 
@@ -46,8 +45,13 @@ TIP_PBX_CVAR_LASER_SIGHT_BEAM = "Draw the Beam for Laser Sights, may impact perf
 
 //////////////////////////// SECRET WEAPONS ///////////////////////////////////////////////////////////////////////////////
 PBX_MENU_SECRET_WEAPONS = "Enable Secret Weapons";
-PBX_MENU_SECRET_WEAPONS_SPAWN_CHANCE = "Secret weapon spawn chance";
+PBX_MENU_SECRET_WEAPONS_SPAWN_CHANCE = "Secret weapon spawn chance (Default is 5)";
 TIP_PBX_CVAR_SECRET_WEAPONS_SPAWN_CHANCE = "How frequent should the secret weapons spawn (In Percent)";
+
+//////////////////////////// WEAPONS CACHE ///////////////////////////////////////////////////////////////////////////////
+PBX_MENU_WEAPONS_CACHE = "Enable Weapons Cache";
+PBX_MENU_WEAPONS_CACHE_SPAWN_CHANCE = "Weapons Cache spawn chance (Default is 25)";
+TIP_PBX_CVAR_SECRET_WEAPONS_SPAWN_CHANCE = "How frequent should Weapons Caches spawn (In Percent)";
 
 //////////////////////////// WEAPON DURATIONS ///////////////////////////////////////////////////////////////////////////////
 PBX_MENU_COOLDOWN_MEATHOOK = "CSSG's Meathook Cooldown";

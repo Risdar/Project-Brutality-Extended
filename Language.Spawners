@@ -46,20 +46,22 @@ PBX_WEAPONS_CYBERRL = "Cyberdemon drop their Weapon";
 PBX_WEAPONS_SPIDERCG = "Spider Mastermind drop their Weapon";
 PBX_WEAPONS_GRABCACO = "You can grab unsuspecting Cacodemons";
 
-PBX_WEAPONS_SPECOPSPACK = "Z-Spec Ops Sometimes drop a backpack";
-
-PBX_WEAPONS_UAC_COMMANDER_BACKPACK = "Enable UAC Commander's Backpack";
-
 PBX_WEAPONS_LEVER_ACTION_UPGRADE = "Enable Lever Action Rifle Upgrade"; 
 PBX_WEAPONS_CROSSBOW_BALLISTA_UPGRADE = "Enable Crossbow Ballista Upgrade";
 PBX_WEAPONS_METAL_SNIPER_UPGRADE = "Enable Metal Sniper Upgrade";
-PBX_WEAPONS_SGL_EDIT        = "Enable SGL Upgrade";
-PBX_WEAPONS_LMG_EDIT        = "Enable LMG Upgrade";
+PBX_WEAPONS_SGL_EDIT = "Enable SGL Upgrade";
+PBX_WEAPONS_LMG_EDIT = "Enable LMG Upgrade";
 
 PBX_WEAPONS_EXCAVATOR_UPGRADE = "Enable Excavator Upgrade";
 
 PBX_WEAPONS_CSSG_UPGRADES = "Enable CSSG Upgrades";
-PBX_WEAPONS_Shotvolver = "Enable Shotgun Revolver";
+
+PBX_WEAPONS_ASSAULTRIFLE = "Enable Assault Rifle";
+PBX_WEAPONS_PSG = "Enable Pump Shotgun";
+PBX_WEAPONS_SPAS12 = "Enable SPAS-12";
+PBX_WEAPONS_44PDW = "Enable .44 PDW";
+PBX_WEAPONS_MP5 = "Enable MP5";
+PBX_WEAPONS_SHOTVOLVER = "Enable Shotgun Revolver";
 
 //////////////////////////// EQUIPMENTS ///////////////////////////////////////////////////////////////////////////////
 PBX_EQUIPMENTS_IncenGrenade = "Enable Incendiary Grenades";

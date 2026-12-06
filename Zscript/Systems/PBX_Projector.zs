@@ -163,6 +163,24 @@ class PBX_Projector_Handler : EventHandler
         return (defenseDelta < 0) || (amountDelta < (arm.SaveAmount * 0.2));
     }
 
+//////////////////////////// DRAW UPGRADE BOT PROMPT ///////////////////////////////////////////////////////////////////////////////
+    private
+    ui void drawWeaponsCachePrompt(RenderEvent event, Actor target, double distance, string label, PlayerInfo player, double offset)
+    {
+        if(!(target is "PBX_ClosedCrate") || !player || !player.mo) return;
+        double range = player.mo.radius + player.mo.userange;
+        if (distance > range || target.bCorpse || distance == 0) return;
+
+        DrawPrompt(event, target, label, offset);
+
+        if (PBX_SEND_TIP)
+        {
+            Array<String> tips;
+            tips.Push("$PBX_WeaponsCache_Tip");
+            PBX_Handler.SendTipArrayIfNeeded(tips, WEAPON_HELPTEXT, PBX_TIP_WEAPONSCACHE);
+        }
+    }
+
 //////////////////////////// EVENTS ///////////////////////////////////////////////////////////////////////////////
     override void playerEntered(PlayerEvent event)
     {
@@ -199,6 +217,7 @@ class PBX_Projector_Handler : EventHandler
 
         drawUpgradeBotPrompt(event, target, distance, "$UPGRADEBOT_DISPLAY", player);
         drawCacoPrompt(event, target, distance, "$PBX_RideableCaco_Stealth");
+        drawWeaponsCachePrompt(event, target, distance, "$PBX_WeaponsCache_Open", player, offset:25.0);
     }
 
 //////////////////////////// INIT ///////////////////////////////////////////////////////////////////////////////

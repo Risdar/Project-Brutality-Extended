@@ -494,6 +494,8 @@ PBX_MonsterWeapon1                  = "Every Monster Weapon has durability. You 
 
 PBX_SecretWeaponSpawned             = "A Strong Weapon is Somewhere in this Level!";
 
+PBX_WeaponsCache_Open               = "Open Weapons Cache";
+PBX_WeaponsCache_Tip                = "Weapons Caches randomly spawns 2 weapons";
 // These are already in PB
 /* PB_FIREMODE_SEMI = "Firemode: \cfSemi-Auto";
 PB_FIREMODE_BURST = "Firemode: \ciBurst";
