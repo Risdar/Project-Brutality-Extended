@@ -35,7 +35,7 @@ class PBX_LaserChargeToken : PBX_ChargesBase
 			TNT1 A 0 {
                 A_StartSound("charge/place/remote",CHAN_AUTO);
                 EQ_TakeAmmo();
-                A_FireCustomMissile("ThrownLaserCharge",0,0,0,-1);
+                A_FireCustomMissile("PBX_ThrownLaserCharge",0,0,0,-1);
             }
 			THRO EEEEFGHI 1;
             TNT1 A 0 PBX_ReThrow();
@@ -75,6 +75,94 @@ class PBX_LaserChargeAmmo : PB_Ammo
 }
 
 ////// ACTORS /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+class PBX_ThrownLaserCharge : PBX_ThrownChargeBase
+{
+    States 
+    {
+        Spawn:
+            TNT1 A 0 NoDelay {
+                if(waterlevel > 1) {A_SpawnItem ("RocketSmokeTrail52"); }
+                A_SpawnItemEx ("RedFlareSmall",0,0,0,0,0,0,0,SXF_NOCHECKPOSITION,0);
+            }
+            LSRC S 1 Bright;
+            Loop;
+
+        Active:
+            TNT1 A 0 A_PlaySound ("charge/beep/laser");
+            TNT1 A 0 A_SpawnItemEx ("RedFlareSmall",0,0,0,0,0,0,0,SXF_NOCHECKPOSITION,0);
+            LSRC S 6 Bright;
+            TNT1 A 0 A_SpawnItemEx ("RedFlareSmall",0,0,0,0,0,0,0,SXF_NOCHECKPOSITION,0);
+            TNT1 A 0 A_PlaySound ("charge/beep/laser");
+            LSRC S 6 Bright;
+            TNT1 A 0 A_PlaySound ("charge/beep/laser");
+            TNT1 A 0 A_SpawnItemEx ("RedFlareSmall",0,0,0,0,0,0,0,SXF_NOCHECKPOSITION,0);
+            LSRC S 6 Bright;
+            LSRC S 4 ;
+            TNT1 A 0 A_NoBlocking;
+            TNT1 A 0 A_ChangeFLag ("SHOOTABLE", 0);
+            TNT1 A 0 A_SpawnItemEx ("PBX_LaserChargeAmmo",0,0,0,0,0,0,0,SXF_NOCHECKPOSITION,0);
+            TNT1 A 0;
+            Stop;
+
+        Bounce:
+            TNT1 A 0 {
+                mStickyCounter = 0;
+                A_NoGravity();
+                A_ScaleVelocity(0);
+                A_ChangeFlag("NOBLOCKMAP",0);
+                A_ChangeFlag("SHOOTABLE",1);
+            }
+        Stuck:
+            LSRC S 41 BRIGHT {
+                //A_Fire(22);
+                if(mStuckEnemy) {
+                    if(AAPTR_TRACER) 
+                        A_Warp(AAPTR_TRACER,0,0,20,0,WARPF_NOCHECKPOSITION);
+                    else 
+                        A_Fall();
+                }
+            }
+            TNT1 A 0 {
+                A_SpawnItem("RedFlareSmall",0,0);
+                A_PlaySound("charge/beep/laser", 4);
+                mStickyCounter++;
+            }
+            TNT1 A 0 {
+                if(mStickyCounter < 10)
+                    return resolvestate("stuck");
+                if(mStickyCounter > 10)
+                    return resolvestate("death");
+                return resolvestate(null);
+            }
+            Loop;
+
+        XDeath:
+        Bounce.Creature:
+            LSRC S 1 {
+                A_Changeflag("THRUACTORS", 1);
+                A_Changeflag("Solid", 1);
+                mStuckEnemy = true;
+                A_Stop;
+            }
+            LSRC S 1 {
+                A_Changeflag("THRUACTORS", 0);
+                A_Changeflag("Solid", 0);
+            }
+            Goto Stuck;
+
+        Death:
+            TNT1 A 0 A_ChangeFlag ("NOCLIP", 1);
+            TNT1 A 0 A_Changeflag("NOBLOCKMAP", 1);
+            TNT1 A 0 A_Changeflag("SOLID", 0);
+            TNT1 A 0 A_ChangeFlag ("FLOORCLIP", 0);
+            TNT1 A 0 A_Changeflag("THRUACTORS", 1);
+            TNT1 A 0 A_PlaySound("charge/activate/laser");
+            LSRC S 10 BRIGHT;
+            TNT1 A 0 A_SpawnItemEx("LaserChargeShot",0,0,0,0,0,0,0,SXF_NOCHECKPOSITION);
+            Stop;	
+    }
+}
+
 Class LaserChargeShot : actor 
 {
     Default
@@ -189,149 +277,5 @@ Class LaserChargeShot : actor
             }
             TNT1 A 20;
             Stop; 
-    }
-}
-
-class ThrownLaserCharge : SwitchableDecoration
-{
-    Default
-    {	
-        Radius 5;
-        Height 5;
-        speed 24;
-        Damage 0;
-        Health 2;
-        DamageType "Explosive";
-        +MISSILE;
-        +USESPECIAL;
-        +NOBLOOD;
-        -EXPLODEONWATER;
-        -NOEXTREMEDEATH;
-        +BLOODSPLATTER;
-        +EXTREMEDEATH;
-        +FORCEXYBILLBOARD;
-        +CANBOUNCEWATER;
-        +DONTBOUNCEONSHOOTABLES;
-        +USEBOUNCESTATE;
-        +BOUNCEONWALLS;
-        +BOUNCEONFLOORS;
-        +BOUNCEONCEILINGS;
-        +MOVEWITHSECTOR;
-        +DONTSPLASH;
-        +HITTRACER;
-        Bouncetype "Doom";
-        BounceFactor 0.0;
-        BounceCount 300;
-        Scale .45;
-        Gravity 0.7;
-        Decal "Scorch";
-        SeeSound "weapon/grenade";
-        BounceSound "weapon/grenade";
-        DeathSound "Explosion";
-        Obituary "$OB_MPROCKET";
-        Damagetype "ExplosiveImpact";
-        DeathSound "";
-        damagefactor "Kick", 0;
-        damagefactor "ExtremePunches", 0;
-        damagefactor "Melee", 0;
-        damagefactor "Trample", 0;
-        Activation THINGSPEC_Activate | THINGSPEC_ThingTargets | THINGSPEC_NoDeathSpecial;
-    }
-
-	int mStickyCounter;
-	bool mStuckEnemy;
-
-    override void Tick()
-    {
-        Super.Tick();
-        if(IsFrozen()) return;
-        
-        if(target.FindInventory("RemoteChargeDetonator"))
-            SetStateLabel("Death");
-    }
-
-    States 
-    {
-        Spawn:
-            TNT1 A 0 NoDelay {
-                if(waterlevel > 1) {A_SpawnItem ("RocketSmokeTrail52"); }
-                A_SpawnItemEx ("RedFlareSmall",0,0,0,0,0,0,0,SXF_NOCHECKPOSITION,0);
-            }
-            LSRC S 1 Bright;
-            Loop;
-
-        Active:
-            TNT1 A 0 A_PlaySound ("charge/beep/laser");
-            TNT1 A 0 A_SpawnItemEx ("RedFlareSmall",0,0,0,0,0,0,0,SXF_NOCHECKPOSITION,0);
-            LSRC S 6 Bright;
-            TNT1 A 0 A_SpawnItemEx ("RedFlareSmall",0,0,0,0,0,0,0,SXF_NOCHECKPOSITION,0);
-            TNT1 A 0 A_PlaySound ("charge/beep/laser");
-            LSRC S 6 Bright;
-            TNT1 A 0 A_PlaySound ("charge/beep/laser");
-            TNT1 A 0 A_SpawnItemEx ("RedFlareSmall",0,0,0,0,0,0,0,SXF_NOCHECKPOSITION,0);
-            LSRC S 6 Bright;
-            LSRC S 4 ;
-            TNT1 A 0 A_NoBlocking;
-            TNT1 A 0 A_ChangeFLag ("SHOOTABLE", 0);
-            TNT1 A 0 A_SpawnItemEx ("PBX_LaserChargeAmmo",0,0,0,0,0,0,0,SXF_NOCHECKPOSITION,0);
-            TNT1 A 0;
-            Stop;
-
-        Bounce:
-            TNT1 A 0 {
-                mStickyCounter = 0;
-                A_NoGravity();
-                A_ScaleVelocity(0);
-                A_ChangeFlag("NOBLOCKMAP",0);
-                A_ChangeFlag("SHOOTABLE",1);
-            }
-        Stuck:
-            LSRC S 41 BRIGHT {
-                //A_Fire(22);
-                if(mStuckEnemy) {
-                    if(AAPTR_TRACER) 
-                        A_Warp(AAPTR_TRACER,0,0,20,0,WARPF_NOCHECKPOSITION);
-                    else 
-                        A_Fall();
-                }
-            }
-            TNT1 A 0 {
-                A_SpawnItem("RedFlareSmall",0,0);
-                A_PlaySound("charge/beep/laser", 4);
-                mStickyCounter++;
-            }
-            TNT1 A 0 {
-                if(mStickyCounter < 10)
-                    return resolvestate("stuck");
-                if(mStickyCounter > 10)
-                    return resolvestate("death");
-                return resolvestate(null);
-            }
-            Loop;
-
-        XDeath:
-        Bounce.Creature:
-            LSRC S 1 {
-                A_Changeflag("THRUACTORS", 1);
-                A_Changeflag("Solid", 1);
-                mStuckEnemy = true;
-                A_Stop;
-            }
-            LSRC S 1 {
-                A_Changeflag("THRUACTORS", 0);
-                A_Changeflag("Solid", 0);
-            }
-            Goto Stuck;
-
-        Death:
-            TNT1 A 0 A_ChangeFlag ("NOCLIP", 1);
-            TNT1 A 0 A_Changeflag("NOBLOCKMAP", 1);
-            TNT1 A 0 A_Changeflag("SOLID", 0);
-            TNT1 A 0 A_ChangeFlag ("FLOORCLIP", 0);
-            TNT1 A 0 A_Changeflag("THRUACTORS", 1);
-            TNT1 A 0 A_PlaySound("charge/activate/laser");
-            LSRC S 10 BRIGHT;
-            TNT1 A 0 A_SpawnItemEx("LaserChargeShot",0,0,0,0,0,0,0,SXF_NOCHECKPOSITION);
-            Stop;	
     }
 }

@@ -87,3 +87,63 @@ class PBX_ChargesPack : CustomInventory
     }
 }
 
+////// ACTORS /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+class PBX_ThrownChargeBase : SwitchableDecoration
+{
+	Default
+	{
+		Radius 5;
+        Height 5;
+        speed 24;
+        Damage 0;
+        Health 2;
+        +MISSILE;
+        +USESPECIAL;
+        +NOBLOOD;
+        -EXPLODEONWATER;
+        -NOEXTREMEDEATH;
+        +BLOODSPLATTER;
+        +EXTREMEDEATH;
+        +FORCEXYBILLBOARD;
+        +CANBOUNCEWATER;
+        +DONTBOUNCEONSHOOTABLES;
+        +USEBOUNCESTATE;
+        +BOUNCEONWALLS;
+        +BOUNCEONFLOORS;
+        +BOUNCEONCEILINGS;
+        +MOVEWITHSECTOR;
+        +DONTSPLASH;
+        +HITTRACER;
+        Bouncetype "Doom";
+        BounceFactor 0.0;
+        BounceCount 300;
+        Scale .45;
+        Gravity 0.7;
+        Decal "Scorch";
+        SeeSound "weapon/grenade";
+        BounceSound "weapon/grenade";
+        DeathSound "Explosion";
+        Obituary "$OB_MPROCKET";
+        Damagetype "ExplosiveImpact";
+        DeathSound "";
+        damagefactor "Kick", 0;
+        damagefactor "ExtremePunches", 0;
+        damagefactor "Melee", 0;
+        damagefactor "Trample", 0;
+        Activation THINGSPEC_Activate | THINGSPEC_ThingTargets | THINGSPEC_NoDeathSpecial;
+	}
+
+	int mStickyCounter;
+	bool mStuckEnemy;
+
+	override void Tick()
+    {
+        Super.Tick();
+        if(IsFrozen()) return;
+        
+        if(target && target.player && target.FindInventory("RemoteChargeDetonator"))
+		{
+			SetStateLabel("Death");
+		}
+    }
+}

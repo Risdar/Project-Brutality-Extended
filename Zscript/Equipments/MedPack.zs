@@ -78,7 +78,7 @@ class PBX_MedPackAmmo : PB_Ammo
 		Inventory.MaxAmount 100;
 		Inventory.PickupSound "BACKPCK";
 		Inventory.Icon "SYRIN0";
-		Ammo.BackpackAmount 100;
+		Ammo.BackpackAmount 0;
 		Ammo.BackpackMaxAmount 100;
 	}
 	

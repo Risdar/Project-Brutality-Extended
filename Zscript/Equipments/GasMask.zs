@@ -155,7 +155,7 @@ class PBX_GasMaskAmmo : PB_Ammo
 		Inventory.MaxAmount 60;
 		Inventory.PickupSound "misc/radsuit_PickUp";
 		Inventory.Icon "G4SMP0";
-		Ammo.BackpackAmount 60;
+		Ammo.BackpackAmount 0;
 		Ammo.BackpackMaxAmount 60;
 	}
 	

@@ -35,7 +35,7 @@ class PBX_AcidChargeToken : PBX_ChargesBase
 			TNT1 A 0 {
                 A_StartSound("charge/place/remote",CHAN_AUTO);
                 EQ_TakeAmmo();
-                A_FireCustomMissile("ThrownAcidCharge",0,0,0,-1);
+                A_FireCustomMissile("PBX_ThrownAcidCharge",0,0,0,-1);
             }
 			THRO EEEEFGHI 1;
             TNT1 A 0 PBX_ReThrow();
@@ -75,64 +75,8 @@ class PBX_AcidChargeAmmo : PB_Ammo
 }
 
 ////// ACTORS /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-class ThrownAcidCharge : SwitchableDecoration
+class PBX_ThrownAcidCharge : PBX_ThrownChargeBase
 {	
-    Default
-    {
-        Radius 5;
-        Height 5;
-        speed 24;
-        Damage 0;
-        Health 2;
-        DamageType "Explosive";
-        +MISSILE;
-        +USESPECIAL;
-        +NOBLOOD;
-        -EXPLODEONWATER;
-        -NOEXTREMEDEATH;
-        +BLOODSPLATTER;
-        +EXTREMEDEATH;
-        +FORCEXYBILLBOARD;
-        +CANBOUNCEWATER;
-        +DONTBOUNCEONSHOOTABLES;
-        +USEBOUNCESTATE;
-        +BOUNCEONWALLS;
-        +BOUNCEONFLOORS;
-        +BOUNCEONCEILINGS;
-        +MOVEWITHSECTOR;
-        +DONTSPLASH;
-        +HITTRACER;
-        Bouncetype "Doom";
-        BounceFactor 0.0;
-        BounceCount 300;
-        Scale .45;
-        Gravity 0.7;
-        Decal "Scorch";
-        SeeSound "weapon/grenade";
-        BounceSound "weapon/grenade";
-        DeathSound "Explosion";
-        Obituary "$OB_MPROCKET";
-        Damagetype "ExplosiveImpact";
-        DeathSound "";
-        damagefactor "Kick", 0;
-        damagefactor "ExtremePunches", 0;
-        damagefactor "Melee", 0;
-        damagefactor "Trample", 0;
-        Activation THINGSPEC_Activate | THINGSPEC_ThingTargets | THINGSPEC_NoDeathSpecial;
-    }
-
-	int mStickyCounter;
-	bool mStuckEnemy;
-
-    override void Tick()
-    {
-        Super.Tick();
-        if(IsFrozen()) return;
-        
-        if(target.FindInventory("RemoteChargeDetonator"))
-            SetStateLabel("Death");
-    }
-		
     States 
     {
         Spawn:
