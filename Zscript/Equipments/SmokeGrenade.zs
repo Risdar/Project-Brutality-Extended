@@ -66,7 +66,7 @@ class PBX_SmokeGrenadeAmmo : PB_Ammo
 		Inventory.MaxAmount 10;
 		Inventory.PickupSound "GRNPIN";
 		Inventory.Icon "STNDA0";
-		Ammo.BackpackAmount 1;
+		Ammo.BackpackAmount 0;
 		Ammo.BackpackMaxAmount 15;
 	}
 	

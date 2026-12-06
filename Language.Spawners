@@ -1,6 +1,19 @@
 [enu default]
+//////////////////////////// PRESETS ///////////////////////////////////////////////////////////////////////////////
+PBX_PRESET_ENABLE_ALL = "Enable All";
+PBX_DESC_ENABLE_ALL = "Enable Gameplay Changes, Weapons, Equipments, Armors, Items, and Powerups";
+
+PBX_PRESET_DISABLE_ALL = "Disable All";
+PBX_DESC_DISABLE_ALL = "Disable Gameplay Changes, Weapons, Equipments, Armors, Items, and Powerups";
+
+PBX_PRESET_PBPLUS = "Project Brutality Plus";
+PBX_DESC_PBPLUS = "Enables Gameplay Changes and Weapon Edits, the rest is disabled";
+
 //////////////////////////// WEAPONS ///////////////////////////////////////////////////////////////////////////////
+PBX_WEAPONS_CHAINSAW_EDIT = "Enable Chainsaw Edit";
+
 PBX_WEAPONS_PLASMA_BLASTER = "Enable Plasma Blaster";
+PBX_WEAPONS_REVOLVER_DEAGLE_EDIT = "Enable Revolver and Deagle Edit";
 PBX_WEAPONS_LEVER_ACTION_RIFLE = "Enable Lever Action Rifle";
 PBX_WEAPONS_CROSSBOW_BALLISTA = "Enable Crossbow Ballista";
 

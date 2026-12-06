@@ -1,9 +1,18 @@
+// CHAINSAW /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+// TIER 1
+AddOptionMenu "AddonWeaponSpawns" after "SAWT1"
+{
+    // SLOT 1
+    FlagOption    "$PBX_WEAPONS_CHAINSAW_EDIT",   "PBX_SPAWN_FLAGS_BACKPACK",   "OffOn", 13, "PBX_MODULE_WEAPONS"
+}
+
 // SHOTGUN /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 // TIER 1
 AddOptionMenu "AddonWeaponSpawns" after "SHOT1"
 {
     // SLOT 2
     FlagOption    "$PBX_WEAPONS_LEVER_ACTION_RIFLE",     "PBX_SPAWN_FLAGS_SHOTGUN",    "OffOn", 0, "PBX_MODULE_WEAPONS"
+    FlagOption    "$PBX_WEAPONS_REVOLVER_DEAGLE_EDIT",   "PBX_SPAWN_FLAGS_BACKPACK",   "OffOn", 12, "PBX_MODULE_WEAPONS"
     // SLOT 4
     FlagOption    "$PBX_WEAPONS_CROSSBOW_BALLISTA",      "PBX_SPAWN_FLAGS_SHOTGUN",    "OffOn", 3, "PBX_MODULE_WEAPONS"
 }
