@@ -1,7 +1,6 @@
 // Pump Shotgun 
 // From Project Survival made by ThePopeOfDope
 // Modified sprites from Carrots Vanilla Project made by IAmCarrotMaster, edited by ThePopeOfDope
-// Tripmine from Brutal Doom Platinum by EmeraldCoasttt and the BDP Team
 
 // Actual Weapon
 class PBX_ProSurvPSG : PBX_WeaponBase
@@ -32,14 +31,9 @@ class PBX_ProSurvPSG : PBX_WeaponBase
     }
 
 	const MAGAZINE_SIZE = 9;
+	const GRENADE_ALT_COOLDOWN = 4; // In seconds
 
-	enum psgSpecials
-	{
-		CLOSE_WHEEL
-		,TOGGLE_LASER
-		,SELECT_ADS
-		,SELECT_STICKYBOMB
-	}
+	int mCooldown;
 
 	mixin PBX_LaserSight;
 
@@ -54,6 +48,51 @@ class PBX_ProSurvPSG : PBX_WeaponBase
     {
 		PBX_SpawnLaserSight(GREEN_DOT);
     }
+
+	override void DoEffect() 
+	{
+		super.DoEffect();
+        if (level.isFrozen()) return;
+        if(!owner || !owner.player || !owner.player.readyweapon) return;
+
+        // So it always recharge even when not selected
+        if(mCooldown > 0 && level.time % TICRATE == 0)
+        {
+            mCooldown--;
+            if(mCooldown == 0)
+            {
+                owner.A_StartSound("weapons/spas12/pump", CHAN_WEAPON, pitch:1.4);
+            }
+        }
+    }
+
+	action state SG_ReadyStickyBomb()
+	{
+		int ammoToCheck = CountInv("PB_RocketAmmo");
+
+		if(PressingFire() && (invoker.mCooldown != 0 || ammoToCheck < 1))
+		{
+			A_StartSound("weapons/empty", CHAN_AUTO);
+			A_Print(ammoToCheck < 1 ? "$PBX_PSG_NOROCKETS" : "$PBX_PSG_COOLDOWN");
+			return A_DoPBWeaponAction(WRF_ALLOWRELOAD | WRF_NOFIRE | WRF_NOPRIMARY);
+		}
+
+		if(PB_GetAimMode())
+		{
+			if(!PressingAltfire() || JustReleased(BT_ALTATTACK))
+				return ResolveState("ZoomOut");
+			if(PressingFire() && PressingAltfire())
+				return ResolveState("Fire2");
+			return A_DoPBWeaponAction(WRF_ALLOWRELOAD | WRF_NOSECONDARY);
+		}
+
+		if(PressingFire() && PressingAltfire())
+			return ResolveState("Fire2");
+		if(PressingFire())
+			return ResolveState("Fire2");
+
+		return A_DoPBWeaponAction(WRF_ALLOWRELOAD);
+	}
 
 	action void SG_Fire(int tic)
 	{
@@ -71,23 +110,32 @@ class PBX_ProSurvPSG : PBX_WeaponBase
 		{
 			case 1:
 				PB_SetRoll(0);
-				if (ads) A_SetCrosshair(-1);
-
-				PB_FireBullets("PB_12GAPellet", 12, 1.5, 0, 0, 1.5);
+				if(ads) 
+				{
+					A_SetCrosshair(-1);
+					PBX_FireBullets("PBX_PSGGrenade", 1, 0, 0, 0, 3);
+					A_Takeinventory("PB_RocketAmmo",1); // So it doesnt mess with the reloading system
+					A_StartSound("weapons/firegrenade", CHAN_WEAPON, pitch:frandom(0.95, 1.05));
+					invoker.mCooldown = GRENADE_ALT_COOLDOWN;
+				}
+				else
+				{
+					PBX_FireBullets("PB_12GAPellet", 12, 1.5, 0, 0, 1.5);
+					PB_TakeAmmo(invoker.ammo2.getClassName(),1,0);
+					A_StartSound("weapons/sg", CHAN_WEAPON, pitch:frandom(0.95, 1.05));
+					A_SetInventory("CantDoAction", 1);
+					PB_SetChamberEmpty(true);
+				}
 
 				A_FireProjectile("ShotgunWad", random(-2,2), 0, random(-2,2), wadOfsY, FPF_NOAUTOAIM, random(-2,2));
 				PB_LowAmmoSoundWarning("shotgun");
-				PB_TakeAmmo(invoker.ammo2.getClassName(),1,0);
 				A_AlertMonsters();
-				A_StartSound("weapons/sg", CHAN_WEAPON, pitch:frandom(0.95, 1.05));
 				PB_IncrementHeat();
 				PB_FireOffset();
 				A_FireCustomMissile("YellowFlareSpawn", 0, 0, 0, 0);
 				_SpawnMuzzleSparksSG(0, 0, -4);
 				PB_MuzzleFlashEffects(0, 0, -4);
 				PB_DynamicTail("shotgun", "shotgun");
-				A_SetInventory("CantDoAction", 1);
-				PB_SetChamberEmpty(true);
 				A_GunFlash();
 				A_ZoomFactor(zoomA);
 				PB_WeaponRecoil(recoilX, recoilY);
@@ -105,14 +153,13 @@ class PBX_ProSurvPSG : PBX_WeaponBase
 			// Pump
 			case 4:
 				A_ZoomFactor(zoomC);
-				if(ads) A_SetCrosshair(-1);
+				if(!ads) PB_SetReloading(true);
                 A_StartSound("Ironsights",CHAN_AUTO);
-				PB_SetReloading(true);
 				break;
 
 			case 5:
 				PB_SpawnCasing("ShotgunCasing",15,-5,26,0,3,3);
-				if(!PB_GetMagEmpty()) PB_SetChamberEmpty(false);
+				if(!PB_GetMagEmpty() && !ads) PB_SetChamberEmpty(false);
 				break;
 		}
 	}
@@ -260,7 +307,7 @@ class PBX_ProSurvPSG : PBX_WeaponBase
 		ReadytoFire2:
             ASS1 E 1 {
 				PB_CoolDownBarrel(0,-2,6);
-				return PB_ReadyFire(ads:true);
+				return SG_ReadyStickyBomb();
 			}
             Loop;
 
@@ -314,29 +361,18 @@ class PBX_ProSurvPSG : PBX_WeaponBase
 				A_SetCrosshair(-1);
 			}
 		Fire2Actual:
-			TNT1 A 0 		PB_jumpIfNoAmmo();
 			ASX1 A 1 BRIGHT SG_Fire(1);
 			ASX1 B 1 BRIGHT SG_Fire(2);
 			ASX1 C 2;
 			ASX1 D 2;
-			TNT1 A 0 A_JumpIf(invoker.ammo2.amount <= 0,"Ready3");
 		Pump2:
             TNT1 A 0 		SG_Fire(4);
             ASS2 A 5;
             TNT1 A 0 		A_StartSound("weapons/spas12/pumpback",CHAN_WEAPON,CHANF_OVERLAP);
             ASS2 BCD 1;
             TNT1 A 0 		SG_Fire(5);
-            ASS2 DDDDCBAAA 1 {
-				if(JustPressed(BT_ATTACK) && invoker.ammo2.amount > 0) return ResolveState("Fire2");
-                return ResolveState(null);
-			}
+            ASS2 DDDDCBAAA 1;
             TNT1 A 0 		A_StartSound("weapons/spas12/pumpforward",CHAN_WEAPON,CHANF_OVERLAP);
-			TNT1 A 0 {
-				A_SetInventory("CantDoAction",0);
-				return PB_ReadyFire(ads:true);
-			}
-            // TNT1 A 0 PB_ReadyFire(ads:true);
-			// TNT1 A 0 PB_jumpIfNoAmmo();
             Goto Ready2;
 
         AltFire:

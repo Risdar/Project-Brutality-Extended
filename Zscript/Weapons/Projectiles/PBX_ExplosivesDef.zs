@@ -32,8 +32,6 @@ class ExcavatorBola : PB_ProjectileAlt
 		Damagetype "ExplosiveImpact";
 		DeathSound "";
 	}
-	int user_stickycounter;
-	int user_stuckEnemy;
 
 	States
 	{
@@ -112,7 +110,6 @@ class ExcavatorBola : PB_ProjectileAlt
 			// TNT1 A 0 A_SpawnItem ("BigRicoChet", 0, -30);
 			TNT1 A 0 A_SpawnItemEx ("DetectFloorCrater",0,0,0,0,0,0,0,SXF_NOCHECKPOSITION,0);
 			TNT1 A 0 A_SpawnItemEx ("DetectCeilCrater",0,0,0,0,0,0,0,SXF_NOCHECKPOSITION,0);
-			// TNT1 A 0 A_SpawnItemEx ("UnderwaterExplosion",0,0,0,0,0,0,0,SXF_NOCHECKPOSITION,0);
 			TNT1 A 0 A_SpawnItemEx ("ExplosionFlareSpawner",0,0,0,0,0,0,0,SXF_NOCHECKPOSITION,0);
 			TNT1 A 0 A_SpawnItemEx ("NewGroundExplosionSmoke",0,0,0,0,0,0,0,SXF_NOCHECKPOSITION,0);
 			TNT1 AAAA 0 A_CustomMissile ("FireworkSFXType2", 0, 0, random (0, 360), 2, random (30, 60));
@@ -161,8 +158,8 @@ class ExcavatorGrenade  : PB_ProjectileAlt
 		Damagetype "ExplosiveImpact";
 		DeathSound "";
 	}
-	int user_stickycounter;
-	int user_stuckEnemy;
+	int mStickyCounter;
+	bool mStuckEnemy;
 
 	States
 	{
@@ -179,14 +176,14 @@ class ExcavatorGrenade  : PB_ProjectileAlt
 		Death:
 		Crash:
 			TNT1 A 0 {
-				user_stickycounter = 0;
+				mStickyCounter = 0;
 				A_NoGravity();
 				A_ScaleVelocity(0);
 			}
 		Stuck:
 			TNT1 A 0 A_Playsound ("RAILR1");
 			GRNP AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA 1 BRIGHT Light("SGL_STICKY") {
-				if(user_stuckEnemy == 1) {
+				if(mStuckEnemy) {
 
 					if(AAPTR_TRACER) {
 						A_Warp(AAPTR_TRACER,0,0,20,0,WARPF_NOCHECKPOSITION);
@@ -200,11 +197,11 @@ class ExcavatorGrenade  : PB_ProjectileAlt
 		}
 			TNT1 A 0 {
 				A_SpawnItem("RedFlareSmall",0,0);
-				user_stickycounter++;
+				mStickyCounter++;
 			}
-			TNT1 A 0 A_JumpIf(user_stickycounter < 1, "Stuck");
+			TNT1 A 0 A_JumpIf(mStickyCounter < 1, "Stuck");
 			TNT1 A 0 A_PlaySound("StunGrenadeDetonate", 6);
-			TNT1 A 0 A_JumpIf(user_stickycounter > 1, "Detonate");
+			TNT1 A 0 A_JumpIf(mStickyCounter > 1, "Detonate");
 			GoTo Detonate;
 	
 		XDeath:
@@ -212,7 +209,7 @@ class ExcavatorGrenade  : PB_ProjectileAlt
 			GRNP A 1 {
 				A_Changeflag("THRUACTORS", 1);
 				A_Changeflag("Solid", 1);
-				user_stuckEnemy = 1;
+				mStuckEnemy = true;
 				A_Stop();
 			}
 			GRNP A 1 {
@@ -1309,4 +1306,157 @@ class ZS_HitpuffSmoke : actor
             SMOK ABCDEFGHIJKLMNOPQ 1;
             Stop;
 	}
+}
+
+//////////////////////////// PSG ////////////////////////////////////////////////////////////////////////////////////
+// Modified grenade code
+// Originally from Abyssal Crown by Lycarina
+class PBX_PSGGrenade : PB_FragGrenade
+{
+    Actor stuckActor;
+    Vector3 stuckOffset;
+    int fuseTimer;
+    bool isStuck;
+    bool exploded;
+
+    Default
+    {
+        Radius 4;
+        Height 4;
+        Speed 42;
+        Damage 0; 
+        DamageType "ExplosiveImpact"; 
+        Gravity 0.3;
+        Projectile;
+        +MISSILE;
+        -NOGRAVITY; 
+    }
+
+    // override void PostBeginPlay()
+    // {
+    //     Super.PostBeginPlay();
+        
+    //     if (Target)
+    //     {
+    //         let tracker = StickyCooldownTracker(Target.FindInventory("StickyCooldownTracker"));
+    //         if (tracker)
+    //         {
+    //             tracker.stickyCooldownTimer = tracker.STICKY_COOLDOWN_TIME;
+    //         }
+    //     }
+    // }
+
+    override bool CanCollideWith(Actor other, bool passive)
+    {
+        if (other == Target)
+        {
+            return false;
+        }
+        return Super.CanCollideWith(other, passive);
+    }
+
+    override int SpecialMissileHit(Actor victim)
+    {
+        if (victim && victim.bSHOOTABLE && victim != Target && !isStuck && !exploded)
+        {
+            stuckActor = victim;
+            stuckOffset = Pos - victim.Pos;
+            bMISSILE = false;
+            bNOGRAVITY = true;
+            Vel = (0, 0, 0);
+            isStuck = true;
+            
+            A_PlaySound("sticky/timer", CHAN_AUTO);
+            A_PlaySound("sticky/timer", CHAN_AUTO);
+            SetStateLabel("StickToTarget");
+            return 0;
+        }
+        return -1;
+    }
+
+    override void Tick()
+    {
+        Super.Tick();
+
+        if (exploded || !isStuck)
+        {
+            return;
+        }
+
+        if (stuckActor)
+        {
+            if (stuckActor.Health > 0)
+            {
+                SetOrigin(stuckActor.Pos + stuckOffset, true);
+            }
+            else
+            {
+                exploded = true;
+                SetStateLabel("ExplodeNow");
+                return;
+            }
+        }
+
+        // A_CustomMissile("SmallFlameTrails3", 2, 0, random(70, 110), 2, random(0, 360));
+
+        fuseTimer++;
+        if (fuseTimer >= 15) 
+        {
+            exploded = true;
+            SetStateLabel("ExplodeNow");
+        }
+    }
+
+    States
+    {
+		Spawn:
+			GRNP A 1 Bright A_SpawnItem("RocketFlare", 0, 0);
+			// TNT1 A 0 A_CustomMissile("SmallFlameTrails3", 2, 0, random(160, 210), 2, random(-30, 30));
+			Loop;
+
+		StickToTarget:
+			GRNP A 1 Bright;
+			Wait; 
+
+		Death:
+			TNT1 A 0 {
+				bMISSILE = false;
+				bNOGRAVITY = true;
+				Vel = (0, 0, 0);
+				isStuck = true;
+			}
+			GRNP A 0 A_PlaySound("sticky/timer", CHAN_AUTO);
+			GRNP A 0 A_PlaySound("sticky/timer", CHAN_AUTO);
+			GRNP A 1 Bright;
+			Wait; 
+
+		ExplodeNow:
+			EXPL A 0 {
+				exploded = true; 
+			}
+			TNT1 A 0 A_StopSound(6);
+			TNT1 A 0 A_StartSound("Explosion",4);
+			EXPL AAA 0 A_Spawnprojectile ("BigNeoSmoke", 0, 0, random (0, 360), 2, random (0, 360));
+			TNT1 AAA 0 A_Spawnprojectile ("ExplosionSmoke", 22, 0, random (0, 360), 2, random (0, 360));
+			TNT1 A 0 A_SpawnItemEx ("ExplosionFlareSpawner",0,0,0,0,0,0,0,SXF_NOCHECKPOSITION,0);
+			TNT1 A 0 A_SpawnItemEx ("DetectFloorCrater",0,0,0,0,0,0,0,SXF_NOCHECKPOSITION,0);
+			TNT1 A 0 A_SpawnItemEx ("DetectCeilCrater",0,0,0,0,0,0,0,SXF_NOCHECKPOSITION,0);
+			TNT1 A 0 A_SpawnItemEx ("StickyExplosion",0,0,-2,0,0,0,0,SXF_NOCHECKPOSITION,0);
+			TNT1 A 0 A_SpawnItemEx ("NewRocketExploFX", 0, 0, 0);
+			TNT1 AAAAAAAAA 0 A_Spawnprojectile ("ExplosionParticleHeavy", 0, 0, random (0, 360), 2, random (0, 360));
+			TNT1 AAAAAAAAA 0 A_Spawnprojectile ("ExplosionParticleVeryFast", 0, 0, random (0, 360), 2, random (0, 360));
+			XXXX A 0 A_Spawnprojectile ("ExplosionQuake", 1, 0, random (0, 360), 2, random (0, 160));
+			TNT1 AAAAAAAAA 0 A_Spawnprojectile ("MediumExplosionFlames", 0, 0, random (0, 360), 2, random (0, 360));
+			TNT1 A 0 A_StartSound("excavator/explode", 1);
+			TNT1 A 0 A_StartSound("FAREXPL",3);
+			EXPL AAA 0 A_Spawnprojectile ("ExplosionSmoke", 0, 0, random (0, 360), 2, random (0, 360));
+			TNT1 A 0 {
+				for(int i = 0; i < 20; i++)
+				{
+					A_SpawnProjectile("PB_Shrapnel", 0, 0, random (0, 360), 2, random (-90, 90));
+				}
+			}
+			TNT1 A 0 Destroy();
+			Stop;
+    }
 }

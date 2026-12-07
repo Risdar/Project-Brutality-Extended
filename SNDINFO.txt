@@ -11,6 +11,9 @@ $include "sndinfo/SNDINFO.slot9"
 
 // General
 meleeweapon/break "SOUNDS/Weapons/General/metalpipe.ogg"
+BOXOPEN1 BOXOPEN1
+BOXOPEN2 BOXOPEN2
+$random lootbox/open { BOXOPEN1 BOXOPEN2 }
 
 // Lightning
 lightnin/loop	"sounds/Lightning/lightning_loop.ogg"

@@ -142,7 +142,7 @@ extend class PBX_Excavator
         AltFire.UpgradedBola:
 			TNT1 A 0 PB_JumpIfNoAmmo("Reload.Upgraded",1,false);
 			EX_A JK 1 BRIGHT;
-			TNT1 A 0 FireWeapon(true);
+			TNT1 A 0 FireWeapon(altfire:true);
 			EX_A L 1 BRIGHT A_ZoomFactor(0.97);
 			EX_A M 1 BRIGHT A_ZoomFactor(0.98);
 			TNT1 A 0 PB_ReFire("AltFire.UpgradedBola");
@@ -165,7 +165,7 @@ extend class PBX_Excavator
 		FireSawBladeCharged:
 			TNT1 A 0 A_Stopsound(2);
 			EX_C K 1 BRIGHT;
-            TNT1 A 0 FireWeapon(true);
+			TNT1 A 0 FireWeapon(altfire:true);
 			EX_C L 1 BRIGHT A_ZoomFactor(0.97);
 			EX_C M 1 A_ZoomFactor(0.98);
 			EX_C N 1 A_ZoomFactor(0.99);

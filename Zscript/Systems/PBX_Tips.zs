@@ -56,6 +56,7 @@ enum PBX_WeaponTipFlags
     // SLOT 9
     ,PBX_TIP_DEMONEXT            = 1 << 9
     // OTHERS
+    ,PBX_TIP_WEAPONSCACHE        = 1 << 27
     ,PBX_TIP_COIN                = 1 << 28
     ,PBX_TIP_SCROLLZOOM          = 1 << 29
     ,PBX_TIP_MONSTERWEAPON       = 1 << 30

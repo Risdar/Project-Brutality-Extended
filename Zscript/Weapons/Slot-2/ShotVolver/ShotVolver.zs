@@ -30,6 +30,15 @@ class PBX_Shotvolver : PBX_WeaponBase
     const CHAMBER_AMOUNT = 6;
     
 //////////////////////////// OVERRIDES ////////////////////////////////////////////////////////////////////////////////////
+    override void AttachToOwner(Actor other)
+    {
+        if(!other || !other.player) return;
+
+        if(!other.FindInventory("ExplosiveShellsUpgrade"))
+        {
+            other.A_Giveinventory("ExplosiveShellsUpgrade",1);
+        }
+    }
     
 //////////////////////////// FUNCTIONS ////////////////////////////////////////////////////////////////////////////////////
     private
@@ -68,7 +77,7 @@ class PBX_Shotvolver : PBX_WeaponBase
     {
 //////////////////////////// SETUP ////////////////////////////////////////////////////////////////////////////////////
         Spawn:
-            REVP A -1;
+            REVP B -1;
             Stop;
 
         WeaponRespect:

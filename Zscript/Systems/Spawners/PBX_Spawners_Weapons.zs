@@ -115,12 +115,6 @@ extend class PBX_Injector
 	private
 	void injectUpgrades(PB_EventHandler handler)
 	{
-		// UAC Backpack
-		if(!CheckFlag(FLAG_BACKPACK, DisablePBX_UACBackpack))
-		{
-			handler.InjectSpawn('PB_PackSpawnerT1', 'PBX_CommandPack', 255, 1);
-		}
-
 		// CSSG Upgrades
 		if(!CheckFlag(FLAG_BACKPACK, DisablePBX_CSSGUpgrades))
 		{
@@ -181,39 +175,56 @@ extend class PBX_Injector
 //////////////////////////// HANDLER ////////////////////////////////////////////////////////////////////////////////////
 extend class PBX_Handler
 {
+//////////////////////////// WORLD LOADED ////////////////////////////////////////////////////////////////////////////////////
+	// TO DO: Maybe use BDP's secret spawned code instead?
 	bool mSecretWeaponSpawned;
+	bool mWeaponsCacheSpawned;
 
-	// World Loaded
-    private
+	private 
 	void PBX_SpawnSecretWeapons()
 	{
-		// Only do it once
-		if(mSecretWeaponSpawned) return;
-
-		int mSpawnChance = random(1,100);
-		if(mSpawnChance > PBX_CVAR_SECRET_WEAPONS_SPAWN_CHANCE) //5% chance of spawning by default
-		{
-			PBXCore_Debug.PrintInt("PBX_SecretWeapon_Spawner not Spawned!, got %d",mSpawnChance);
-			return;
-		}
-
-		for (int i = 0; i < level.Sectors.Size(); ++i)
-		{
-			if(mSecretWeaponSpawned) return;
-			
-			Sector CurrSec = level.Sectors[i];
-			vector3 SpawnPos = (CurrSec.centerspot.x, CurrSec.centerspot.y, CurrSec.floorplane.ZAtPoint(CurrSec.centerspot));
-			
-			if (CurrSec.IsSecret() && !mSecretWeaponSpawned)
-			{
-				Actor.Spawn("PBX_SecretWeapon_Spawner", SpawnPos);
-                PBXCore_Debug.Print("PBX_SecretWeapon_Spawner Spawned!");
-				mSecretWeaponSpawned = true;
-			}			
-		}
+		if(mSecretWeaponSpawned) return; // Only do it once
+		mSecretWeaponSpawned = PBX_SpawnInRandomSecret("PBX_SecretWeapon_Spawner", PBX_CVAR_SECRET_WEAPONS_SPAWN_CHANCE, "Secret Weapon");
 	}
 
-	// Check Replacement
+	private 
+	void PBX_SpawnWeaponsCache()
+	{
+		if(mWeaponsCacheSpawned) return; // Only do it once
+		mWeaponsCacheSpawned = PBX_SpawnInRandomSecret("PBX_WeaponsCache", PBX_CVAR_WEAPONS_CACHE_SPAWN_CHANCE, "Weapons Cache");
+	}
+
+	// Returns true only if something was actually spawned.
+	private 
+	bool PBX_SpawnInRandomSecret(class<Actor> mType, int mChance, string mLabel)
+	{
+		int mRoll = random(1, 100);
+		if (mRoll > mChance)
+		{
+			PBXCore_Debug.Print(String.Format("%s not spawned, got %d", mLabel, mRoll));
+			return false;
+		}
+
+		Array<Sector> mSecrets;
+		for (int i = 0; i < level.Sectors.Size(); ++i)
+		{
+			if (level.Sectors[i].IsSecret())
+			{
+				mSecrets.Push(level.Sectors[i]);
+			}
+		}
+		if (mSecrets.Size() == 0) return false; // If there's no secrets, return false
+
+		Sector mSec = mSecrets[random(0, mSecrets.Size() - 1)];
+		vector2 mCenter = mSec.centerspot;
+		vector3 mPos = (mCenter.x, mCenter.y, mSec.floorplane.ZAtPoint(mCenter));
+
+		Actor.Spawn(mType, mPos);
+		PBXCore_Debug.Print(String.Format("%s spawned!", mLabel));
+		return true;
+	}
+
+//////////////////////////// CHECK REPLACEMENT ////////////////////////////////////////////////////////////////////////////////////
     private
     void PBX_ReplaceWeapons(ReplaceEvent e)
     {
@@ -258,7 +269,7 @@ extend class PBX_Handler
         }
     }
 
-	// World Thing Spawned
+//////////////////////////// WORLD THING SPAWNED ////////////////////////////////////////////////////////////////////////////////////
     private
     void PBX_ReplaceSpawnedWeapons(WorldEvent e)
     {
@@ -283,25 +294,13 @@ extend class PBX_Handler
 				}
 				break;
 
-			case 'PB_SMG':
-				if(!(PBX_SPAWN_FLAGS_BACKPACK & DisablePBX_SpecOpsPack) && random(1,10) == 1) // 10% chance of spawning when a zspecops died
-				{
-					act.Spawn("PBX_SpecOpsPack",act.pos);
-            		act.Destroy();
-				}
-				break;
-
-			case 'ExplosiveShellsUpgrade':
-				if(!(PBX_SPAWN_FLAGS_BACKPACK & DisablePBX_Shotvolver) && random(0,1) == 1) // 50% chance of spawning alongside the explosive upgrade
-				{
-					act.Spawn("PBX_Shotvolver",act.pos);
-				}
-				break;
+			// To Do: Edited SMG
+			// case 'PB_SMG':
+			// 	break;
 
 		}
     }
-
-	// World Thing Died
+//////////////////////////// WORLD THING DIED ////////////////////////////////////////////////////////////////////////////////////
     private
     void PBX_MonsterDropWeapons(WorldEvent e)
     {
@@ -328,7 +327,7 @@ extend class PBX_Handler
 					PBXCore_Debug.PrintString("Spawning MastermindCG from %s", mMonsterName);
                    	actor.spawn("PBX_MastermindChaingun", mActor.pos);
 					// Since the demolisher has two chainguns
-					if(mMonsterName == 'PB_Demolisher' || mMonsterName== 'PB_DemolisherGK')
+					if(mMonsterName == 'PB_Demolisher' || mMonsterName == 'PB_DemolisherGK')
                    		actor.spawn("PBX_MastermindChaingun", mActor.pos);
                 } 
                 break;
@@ -337,6 +336,141 @@ extend class PBX_Handler
     }
 }
 
+//////////////////////////// WEAPONS CACHE ////////////////////////////////////////////////////////////////////////////////////
+class PBX_WeaponsCache : switchabledecoration
+{
+	Default
+	{
+		height 19;
+		radius 20;
+		+noblood;
+		+shootable;
+		+ismonster;
+		+NEVERTARGET;
+		+LOOKALLAROUND;
+		-thruactors;
+		+solid;
+		+slidesonwalls;
+		+FloorClip;
+		+usespecial;
+		mass 1000;
+		Painchance "kick", 255;
+		Health 700;
+		DamageFactor "Stealth", 0.0;
+		DamageFactor "Use", 0.0;
+		damagefactor "headkick", 0.0; 
+		DamageFactor "bleedingarmor", 0.0; 
+		DamageFactor "bleeding", 0.0;
+		damagefactor "CrushedBodies", 0.0;
+		damagefactor "Melee", 0.2;
+		damagefactor "Kick", 0.2;
+		damagefactor "Extremepunches", 0.6;
+		damagefactor "Chainsaw", 1.5;
+		damagefactor "Chaincut", 1.5;
+		damagefactor "Saw", 1.5;
+		damagefactor "Cut", 1.5;
+		damagefactor "shotgun", 2.5;
+		damagefactor "ssg", 2.5;
+		damagefactor "bullet", 2.0;
+		damagefactor "ExplosiveImpact", 4.0;
+		Activation THINGSPEC_switch | THINGSPEC_NoDeathSpecial ;
+		Scale 0.6;
+		TAG "$PBX_WeaponsCache_Tag";
+	}
+
+	private
+	void OpenCache()
+	{
+		bShootable  = false;
+		bIsMonster  = false;
+		bSolid      = false;
+		bCorpse		= true;
+		bThruActors = true;
+		bPushable   = true;
+		A_SetSize(30, 17);
+		A_SetScale(0.6);
+	}
+
+	States
+	{
+		Spawn:
+			TNT1 A 1 NoDelay A_SetAngle(random(180, -180));
+		Stay:
+			CHCL A 1;
+			loop;
+
+		Pain.Kick:
+			CHCL A 1 A_FaceTarget;
+			CHCL A 0 ThrustThing(angle*256/360+128, 2, 0, 0);
+			goto Open;
+
+		Pain.Melee:
+		Pain.Cut:
+		Inactive:
+		Active:
+			CHCL A 1 A_FaceTarget;
+		Open:
+			CHCL A 0 OpenCache();
+			CHCL A 1 A_StartSound("lootbox/open");
+			CHOP A 1;
+			CHOP A 1 A_SpawnItemEx("PBX_WeaponCache_Spawner", xvel:2, yvel:-2, zvel:7);
+			CHOP A 5;
+			CHOP A 1 A_SpawnItemEx("PBX_WeaponCache_Spawner", xvel:2, yvel:-2, zvel:7);
+		Rest:
+			CHOP A 1;
+			loop;
+
+		Death:
+		Death.ExplosiveImpact:
+		Death.Stomp:
+		Death.Trample:
+		Death.Crush:
+		Death.CrushedBodies:
+			CHCL A 0 {
+				A_Print("$PBX_WeaponsCache_Destroyed");
+				bSolid    = false;
+				bPushable = true;
+				A_SetScale(0.85);
+			}
+			CHDD ABCDEF 4;
+			CHDD F -1;
+			Stop;
+	}
+}
+
+class PBX_WeaponCache_Spawner : PB_WeaponSpawner
+{
+	Default
+	{
+		DropItem 'PBX_NormalRifle', 255, 1;
+		DropItem 'PBX_ProSurvPSG', 255, 1;
+		DropItem 'PBX_SPAS12', 255, 1;
+		DropItem 'PBX_44PDW', 255, 1;
+		DropItem 'PBX_MP5', 255, 1;
+		DropItem 'PBX_Shotvolver', 255, 1;
+	}
+
+	override bool HandleSpawnExceptions(name toSpawn)
+	{
+		if(toSpawn == "PBX_NormalRifle" && (PBX_SPAWN_FLAGS_WEAPONS_CACHE & DisablePBX_AssaultRifle))
+			return false;
+		if(toSpawn == "PBX_ProSurvPSG" && (PBX_SPAWN_FLAGS_WEAPONS_CACHE & DisablePBX_PSG))
+			return false;
+		if(toSpawn == "PBX_SPAS12" && (PBX_SPAWN_FLAGS_WEAPONS_CACHE & DisablePBX_SPAS12))
+			return false;
+		if(toSpawn == "PBX_44PDW" && (PBX_SPAWN_FLAGS_WEAPONS_CACHE & DisablePBX_44PDW))
+			return false;
+		if(toSpawn == "PBX_MP5" && (PBX_SPAWN_FLAGS_WEAPONS_CACHE & DisablePBX_MP5))
+			return false;
+		if(toSpawn == "PBX_Shotvolver" && (PBX_SPAWN_FLAGS_WEAPONS_CACHE & DisablePBX_Shotvolver))
+			return false;
+		return true;
+	}
+
+}
+
+
+//////////////////////////// SECRET WEAPONS ////////////////////////////////////////////////////////////////////////////////////
 class PBX_SecretWeapon_Spawner : PB_WeaponSpawner
 {
 	Default
@@ -368,114 +502,4 @@ class PBX_SecretWeapon_Spawner : PB_WeaponSpawner
 		console.printf(StringTable.Localize("$PBX_SecretWeaponSpawned"));
 		super.PostBeginPlay();
 	}
-}
-
-class PBX_CommandPack : CustomInventory
-{
-    Default
-    {
-        Inventory.Amount 1;
-        Inventory.PickupMessage "$PBX_CommandPack_Pickup";
-		Inventory.PickupSound "CLIPIN";
-		Tag "$PBX_CommandPack_Tag";
-        +Inventory.AlwaysPickUp;
-        +FLOORCLIP;
-        +DONTGIB;
-    }
-
-    States
-    {
-        Spawn:
-            XPCK A -1;
-            Stop; 
-
-        Pickup:
-            TNT1 A 0 {
-				A_GiveInventory("PB_Backpack",1);
-				A_GiveInventory("PBX_NormalRifle",1);
-				A_GiveInventory("PBX_ProSurvPSG",1);
-				A_GiveInventory("PB_RocketAmmo",20);
-			}
-            Stop;
-    }
-}
-
-// Edited sprites from TSF
-class PBX_SpecOpsPack : CustomInventory
-{
-    Default
-    {
-        Inventory.Amount 1;
-        Inventory.PickupMessage "$PBX_SpecOpsPack_Pickup";
-		Inventory.PickupSound "CLIPIN";
-		Tag "$PBX_SpecOpsPack_Tag";
-        +Inventory.AlwaysPickUp;
-        +FLOORCLIP;
-        +DONTGIB;
-    }
-
-	enum SpecType
-	{
-		SPAS12_MP5 = 1
-		,PDW_SPAS12
-		,PDW_MP5
-	}
-
-	int mType;
-
-	override void PostBeginPlay()
-	{
-		super.PostBeginPlay();
-		mType = random(SPAS12_MP5,PDW_MP5);
-	}
-
-	override string PickupMessage()
-	{
-		return String.Format("%s (%s)", StringTable.Localize(pickupMsg), StringTable.Localize(pickupMsg..mType));
-	}
-
-	private
-	action state doPickup()
-	{
-		switch(invoker.mType)
-		{
-			case SPAS12_MP5: 	return resolvestate("Pickup1");
-			case PDW_SPAS12: 	return resolvestate("Pickup2");
-			case PDW_MP5: 		return resolvestate("Pickup3");
-		}
-		return resolvestate(null);
-	}
-
-    States
-    {
-        Spawn:
-            XPCK "#" -1 NoDelay { frame = invoker.mType; }
-            Stop; 
-
-        Pickup:
-			TNT1 A 0 A_GiveInventory("PB_Backpack",1);
-			TNT1 A 0 doPickup();
-            Stop;
-
-		Pickup1:
-            TNT1 A 0 {
-				A_GiveInventory("PBX_SPAS12",1);
-				A_GiveInventory("PBX_MP5",1);
-			}
-			Stop;
-
-		Pickup2:
-            TNT1 A 0 {
-				A_GiveInventory("PBX_SPAS12",1);
-				A_GiveInventory("PBX_44PDW",1);
-			}
-            Stop;
-
-		Pickup3:
-            TNT1 A 0 {
-				A_GiveInventory("PBX_44PDW",1);
-				A_GiveInventory("PBX_MP5",1);
-			}
-            Stop;
-    }
 }

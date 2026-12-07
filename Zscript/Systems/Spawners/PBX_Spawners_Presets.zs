@@ -36,9 +36,15 @@ class PBX_SpawnPresets
 		int flags = enable ? ALL_ENABLED : ALL_DISABLED;
 
 		SetWeapons(flags);
+		SetBool('PBX_CVAR_SECRET_WEAPONS',   enable);
+		SetBool('PBX_CVAR_WEAPONS_CACHE',    enable);
+
 		SetInt('PBX_SPAWN_FLAGS_EQUIPMENTS', flags);
+
 		SetInt('PBX_SPAWN_FLAGS_ARMORS',     flags);
+
 		SetInt('PBX_SPAWN_FLAGS_POWERUPS',   flags);
+		
 		SetInt('PBX_SPAWN_FLAGS_ITEMS',      flags);
 
 		SetModules(enable);
@@ -59,6 +65,7 @@ class PBX_SpawnPresets
 		SetInt('PBX_SPAWN_FLAGS_SECRET_WEAPONS',   flags);
 		SetInt('PBX_SPAWN_FLAGS_MONSTER_WEAPONS',  flags);
 		SetInt('PBX_SPAWN_FLAGS_BACKPACK',         flags);
+		SetInt('PBX_SPAWN_FLAGS_WEAPONS_CACHE',    flags);
 	}
 
 	private 

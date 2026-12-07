@@ -35,6 +35,7 @@ server int PBX_SPAWN_FLAGS_PLASMA = 0;
 server int PBX_SPAWN_FLAGS_BFG = 0;
 server int PBX_SPAWN_FLAGS_SECRET_WEAPONS = 0;
 server int PBX_SPAWN_FLAGS_MONSTER_WEAPONS = 0;
+server int PBX_SPAWN_FLAGS_WEAPONS_CACHE = 0;
 server int PBX_SPAWN_FLAGS_BACKPACK = 0;
 server int PBX_SPAWN_FLAGS_EQUIPMENTS = 0;
 server int PBX_SPAWN_FLAGS_ARMORS = 0;
@@ -123,10 +124,15 @@ server color OuchFlash_Bleed 		= "ff0000";
 //////////////// WEAPONS /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 server bool PBX_CVAR_ASSAULT_RIFLE_START = false;
 server bool PBX_CVAR_CROSSBOW_START = false;
+
 server bool PBX_CVAR_SECRET_WEAPONS = true;
+server int PBX_CVAR_SECRET_WEAPONS_SPAWN_CHANCE = 5;
+
+server bool PBX_CVAR_WEAPONS_CACHE = true;
+server int PBX_CVAR_WEAPONS_CACHE_SPAWN_CHANCE = 25;
+
 server bool PBX_CVAR_KEEP_WEAPONS = false;
 server bool PBX_CVAR_LASER_SIGHT_BEAM = true;
-server int PBX_CVAR_SECRET_WEAPONS_SPAWN_CHANCE = 5;
 
 // Cooldowns
 server int PBX_COOLDOWN_MEATHOOK = 3;

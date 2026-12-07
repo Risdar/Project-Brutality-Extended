@@ -87,7 +87,10 @@ PBX_PSG_PICKUP                      = "Commander Pump Shotgun (Slot 3)";
 PBX_PSG_TAG                         = "UAC PS-19 Pump Shotgun";
 OB_WEAP_PSG                         = "%k Opened %o with a Pump Shotgun.";
 
-PBX_PSG_Tip1                        = "Firing while \cdZoomed In\c- will fire sticky bombs instead";
+PBX_PSG_NOROCKETS                   = "Not Enough Explosive Ammo";
+PBX_PSG_COOLDOWN                    = "In Cooldown...";
+
+PBX_PSG_Tip1                        = "Firing while \cdZoomed In\c- will fire sticky bombs";
 
 // CSSG 
 PBX_CSSG_PICKUP                     = "Commander Super Shotgun (Slot 3)";
@@ -490,6 +493,11 @@ PBX_ScrollZoom_Tip2                 = "You can also manually adjust the zoom usi
 PBX_MonsterWeapon1                  = "Every Monster Weapon has durability. You can restore some weapon's durability by picking up the same weapon type again.";
 
 PBX_SecretWeaponSpawned             = "A Strong Weapon is Somewhere in this Level!";
+
+PBX_WeaponsCache_Tag                = "Weapons Cache";
+PBX_WeaponsCache_Open               = "Open Weapons Cache";
+PBX_WeaponsCache_Tip                = "Weapons Caches randomly spawns 2 weapons";
+PBX_WeaponsCache_Destroyed          = "\cg The crate was completely destroyed along with its content!\c-";
 
 // These are already in PB
 /* PB_FIREMODE_SEMI = "Firemode: \cfSemi-Auto";
