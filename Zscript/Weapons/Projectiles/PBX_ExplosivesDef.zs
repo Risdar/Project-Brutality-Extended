@@ -1311,6 +1311,7 @@ class ZS_HitpuffSmoke : actor
 //////////////////////////// PSG ////////////////////////////////////////////////////////////////////////////////////
 // Modified grenade code
 // Originally from Abyssal Crown by Lycarina
+// TO DO: Use PB's effects
 class PBX_PSGGrenade : PB_FragGrenade
 {
     Actor stuckActor;
