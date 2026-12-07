@@ -256,6 +256,8 @@ Class PBX_Cheats_Handler : Eventhandler
 			pm.giveinventory("PBX_PowerElectAura",1);
 			pm.giveinventory("PBX_PowerFrostAura",1);
 			pm.giveinventory("PBX_PowerFireAura",1);
+
+			console.printf("[PBX] Gave all powerups");
 		}
 	}
 }

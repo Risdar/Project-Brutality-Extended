@@ -944,7 +944,7 @@ extend class PBX_HUD_Handler
 
             case 'PBX_TeslaGun':
                 adjustPos   = (-10, 15);
-                adjustScale = 2.0;
+                adjustScale = 1.5;
                 break;
 
             case 'PBX_FreezeRifle':

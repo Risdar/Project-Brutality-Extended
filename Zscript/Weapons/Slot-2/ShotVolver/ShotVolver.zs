@@ -32,6 +32,7 @@ class PBX_Shotvolver : PBX_WeaponBase
 //////////////////////////// OVERRIDES ////////////////////////////////////////////////////////////////////////////////////
     override void AttachToOwner(Actor other)
     {
+        super.AttachToOwner(other);
         if(!other || !other.player) return;
 
         if(!other.FindInventory("ExplosiveShellsUpgrade"))
