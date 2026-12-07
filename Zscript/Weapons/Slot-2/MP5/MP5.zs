@@ -118,6 +118,14 @@ class PBX_MP5 : PBX_WeaponBase
     }
 
     private
+    action state MP5_Cooldown()
+    {
+        if (getFireMode() == SELECT_FULLAUTO)
+            return A_DoPBWeaponAction();
+        return A_DoPBWeaponAction(WRF_ALLOWRELOAD | WRF_NOFIRE | WRF_NOPRIMARY);
+    }
+
+    private
     action void fireweapon()
     {
         bool ads        = PB_GetZoom();
@@ -353,7 +361,7 @@ class PBX_MP5 : PBX_WeaponBase
         FireEnd:
 			TNT1 A 0 setBurstCount(0);
 			XIMA C 1 bright MP5_Refire();
-			CONT AAA 1 A_DoPBWeaponAction();
+			CONT AAA 1 MP5_Cooldown();
 			TNT1 A 0 { invoker.mSemiClear = false; }
             goto Ready3;
 
@@ -373,7 +381,7 @@ class PBX_MP5 : PBX_WeaponBase
         Fire2End:
 			TNT1 A 0 setBurstCount(0);
 			ISSA J 1 bright MP5_Refire();
-			ISSA FFF 1 A_DoPBWeaponAction();
+			ISSA FFF 1 MP5_Cooldown();
 			TNT1 A 0 { invoker.mSemiClear = false; }
             goto Ready2;
   

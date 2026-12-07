@@ -1,5 +1,3 @@
-// TO DO: Improve the armor prompt
-
 // Modified from PB's execution handler
 class PBX_Projector_Handler : EventHandler
 {

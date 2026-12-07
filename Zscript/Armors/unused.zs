@@ -34,7 +34,6 @@
         drop.Vel.xy += toucher.Vel.xy;
 
         // Remove the equipped armor
-        // TO DO: Make the clear also remove active powerups given by armors
         toucher.TakeInventory("BasicArmor", 0x7FFFFFFF);
         clearArmorTokens(toucher);
 
