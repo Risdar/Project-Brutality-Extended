@@ -109,6 +109,7 @@ class PBX_ProSurvPSG : PBX_WeaponBase
 		switch(tic)
 		{
 			case 1:
+				PB_LowAmmoSoundWarning("shotgun");
 				PB_SetRoll(0);
 				if(ads) 
 				{
@@ -128,7 +129,6 @@ class PBX_ProSurvPSG : PBX_WeaponBase
 				}
 
 				A_FireProjectile("ShotgunWad", random(-2,2), 0, random(-2,2), wadOfsY, FPF_NOAUTOAIM, random(-2,2));
-				PB_LowAmmoSoundWarning("shotgun");
 				A_AlertMonsters();
 				PB_IncrementHeat();
 				PB_FireOffset();
