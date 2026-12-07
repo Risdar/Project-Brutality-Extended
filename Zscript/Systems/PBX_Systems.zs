@@ -92,6 +92,7 @@ class PBX_Handler : EventHandler
 
 }
 
+// TO DO: Seems like this doesnt work anymore lol, gotta fix it later
 class PBX_PrintVersion : StaticEventHandler
 {
     bool hasPrintedVersion;

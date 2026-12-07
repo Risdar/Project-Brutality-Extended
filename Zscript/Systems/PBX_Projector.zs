@@ -167,7 +167,7 @@ class PBX_Projector_Handler : EventHandler
     private
     ui void drawWeaponsCachePrompt(RenderEvent event, Actor target, double distance, string label, PlayerInfo player, double offset)
     {
-        if(!(target is "PBX_ClosedCrate") || !player || !player.mo) return;
+        if(!(target is "PBX_WeaponsCache") || !player || !player.mo) return;
         double range = player.mo.radius + player.mo.userange;
         if (distance > range || target.bCorpse || distance == 0) return;
 

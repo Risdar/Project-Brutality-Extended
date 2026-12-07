@@ -175,69 +175,56 @@ extend class PBX_Injector
 //////////////////////////// HANDLER ////////////////////////////////////////////////////////////////////////////////////
 extend class PBX_Handler
 {
+//////////////////////////// WORLD LOADED ////////////////////////////////////////////////////////////////////////////////////
+	// TO DO: Maybe use BDP's secret spawned code instead?
 	bool mSecretWeaponSpawned;
-
-	// World Loaded
-    private
-	void PBX_SpawnSecretWeapons()
-	{
-		// Only do it once
-		if(mSecretWeaponSpawned) return;
-
-		int mSpawnChance = random(1,100);
-		if(mSpawnChance > PBX_CVAR_SECRET_WEAPONS_SPAWN_CHANCE) // 5% chance of spawning by default
-		{
-			PBXCore_Debug.PrintInt("Secrets not Spawned!, got %d",mSpawnChance);
-			return;
-		}
-
-		for (int i = 0; i < level.Sectors.Size(); ++i)
-		{
-			if(mSecretWeaponSpawned) return;
-			
-			Sector CurrSec = level.Sectors[i];
-			vector3 SpawnPos = (CurrSec.centerspot.x, CurrSec.centerspot.y, CurrSec.floorplane.ZAtPoint(CurrSec.centerspot));
-			
-			if (CurrSec.IsSecret() && !mSecretWeaponSpawned)
-			{
-				Actor.Spawn("PBX_SecretWeapon_Spawner", SpawnPos);
-                PBXCore_Debug.Print("Secret Spawned!");
-				mSecretWeaponSpawned = true;
-			}			
-		}
-	}
-
 	bool mWeaponsCacheSpawned;
 
-	private
-	void PBX_SpawnWeaponsCache()
+	private 
+	void PBX_SpawnSecretWeapons()
 	{
-		// Only do it once
-		if(mWeaponsCacheSpawned) return;
-
-		int mSpawnChance = random(1,100);
-		if(mSpawnChance > PBX_CVAR_WEAPONS_CACHE_SPAWN_CHANCE) // 25% chance of spawning by default
-		{
-			PBXCore_Debug.PrintInt("Secrets not Spawned!, got %d",mSpawnChance);
-			return;
-		}
-
-		for (int i = 0; i < level.Sectors.Size(); ++i)
-		{
-			if(mWeaponsCacheSpawned) return;
-			
-			Sector CurrSec = level.Sectors[i];
-			vector3 SpawnPos = (CurrSec.centerspot.x, CurrSec.centerspot.y, CurrSec.floorplane.ZAtPoint(CurrSec.centerspot));
-			
-			if (CurrSec.IsSecret() && !mWeaponsCacheSpawned)
-			{
-				Actor.Spawn("PBX_ClosedCrate", SpawnPos);
-				mWeaponsCacheSpawned = true;
-			}			
-		}
+		if(mSecretWeaponSpawned) return; // Only do it once
+		mSecretWeaponSpawned = PBX_SpawnInRandomSecret("PBX_SecretWeapon_Spawner", PBX_CVAR_SECRET_WEAPONS_SPAWN_CHANCE, "Secret Weapon");
 	}
 
-	// Check Replacement
+	private 
+	void PBX_SpawnWeaponsCache()
+	{
+		if(mWeaponsCacheSpawned) return; // Only do it once
+		mWeaponsCacheSpawned = PBX_SpawnInRandomSecret("PBX_WeaponsCache", PBX_CVAR_WEAPONS_CACHE_SPAWN_CHANCE, "Weapons Cache");
+	}
+
+	// Returns true only if something was actually spawned.
+	private 
+	bool PBX_SpawnInRandomSecret(class<Actor> mType, int mChance, string mLabel)
+	{
+		int mRoll = random(1, 100);
+		if (mRoll > mChance)
+		{
+			PBXCore_Debug.Print(String.Format("%s not spawned, got %d", mLabel, mRoll));
+			return false;
+		}
+
+		Array<Sector> mSecrets;
+		for (int i = 0; i < level.Sectors.Size(); ++i)
+		{
+			if (level.Sectors[i].IsSecret())
+			{
+				mSecrets.Push(level.Sectors[i]);
+			}
+		}
+		if (mSecrets.Size() == 0) return false; // If there's no secrets, return false
+
+		Sector mSec = mSecrets[random(0, mSecrets.Size() - 1)];
+		vector2 mCenter = mSec.centerspot;
+		vector3 mPos = (mCenter.x, mCenter.y, mSec.floorplane.ZAtPoint(mCenter));
+
+		Actor.Spawn(mType, mPos);
+		PBXCore_Debug.Print(String.Format("%s spawned!", mLabel));
+		return true;
+	}
+
+//////////////////////////// CHECK REPLACEMENT ////////////////////////////////////////////////////////////////////////////////////
     private
     void PBX_ReplaceWeapons(ReplaceEvent e)
     {
@@ -282,7 +269,7 @@ extend class PBX_Handler
         }
     }
 
-	// World Thing Spawned
+//////////////////////////// WORLD THING SPAWNED ////////////////////////////////////////////////////////////////////////////////////
     private
     void PBX_ReplaceSpawnedWeapons(WorldEvent e)
     {
@@ -313,8 +300,7 @@ extend class PBX_Handler
 
 		}
     }
-
-	// World Thing Died
+//////////////////////////// WORLD THING DIED ////////////////////////////////////////////////////////////////////////////////////
     private
     void PBX_MonsterDropWeapons(WorldEvent e)
     {
@@ -350,8 +336,8 @@ extend class PBX_Handler
     }
 }
 
-//////////////////////////// CRATES ////////////////////////////////////////////////////////////////////////////////////
-class PBX_ClosedCrate : switchabledecoration
+//////////////////////////// WEAPONS CACHE ////////////////////////////////////////////////////////////////////////////////////
+class PBX_WeaponsCache : switchabledecoration
 {
 	Default
 	{
@@ -389,92 +375,66 @@ class PBX_ClosedCrate : switchabledecoration
 		damagefactor "ExplosiveImpact", 4.0;
 		Activation THINGSPEC_switch | THINGSPEC_NoDeathSpecial ;
 		Scale 0.6;
-		TAG "Supply Crate";
+		TAG "$PBX_WeaponsCache_Tag";
+	}
+
+	private
+	void OpenCache()
+	{
+		bShootable  = false;
+		bIsMonster  = false;
+		bSolid      = false;
+		bCorpse		= true;
+		bThruActors = true;
+		bPushable   = true;
+		A_SetSize(30, 17);
+		A_SetScale(0.6);
 	}
 
 	States
 	{
 		Spawn:
-			TNT1 A 1 NoDelay A_SetAngle(random(180,-180));
+			TNT1 A 1 NoDelay A_SetAngle(random(180, -180));
 		Stay:
 			CHCL A 1;
 			loop;
-			
+
 		Pain.Kick:
 			CHCL A 1 A_FaceTarget;
-			"####" "#" 0 ThrustThing(angle*256/360+128, 2, 0, 0);
+			CHCL A 0 ThrustThing(angle*256/360+128, 2, 0, 0);
 			goto Open;
 
+		Pain.Melee:
+		Pain.Cut:
 		Inactive:
 		Active:
-			CHCL A 1 ;
-			"####" "#" 0 A_FaceTarget;
-		Open:
-			"####" "#" 0 A_SpawnItem("PBX_OpenCrate", 0);
-			Stop;
-			
-		Death:
-		DEATH.EXPLOSIVEIMPACT:
-		death.stomp:
-		death.trample:
-		death.crush:
-		death.crushedbodies:
-			"####" "#" 0 A_print("\cg The crate was completely destroyed along with its content!");
-			"####" "#" 0 A_SpawnItem("PBX_DestroyedCrate", 0);
-			Stop;
-	}
-}
-	
-class PBX_OpenCrate : actor
-{
-	Default
-	{
-		+FloorClip;
-		+LOOKALLAROUND;
-		+slidesonwalls;
-		+thruactors;
-		+pushable;
-		height 17;
-		radius 30;
-		Scale 0.6;
-	}
-  
-	States
-	{
-		Spawn:
-		See:
-			CHCL A 1 A_Playsound("lootbox/open");
 			CHCL A 1 A_FaceTarget;
-		Survivalbox:
+		Open:
+			CHCL A 0 OpenCache();
+			CHCL A 1 A_StartSound("lootbox/open");
 			CHOP A 1;
-			CHOP A 1 A_SpawnItemEx("PBX_WeaponCache_Spawner",xvel:2,yvel:-2,zvel:7);
+			CHOP A 1 A_SpawnItemEx("PBX_WeaponCache_Spawner", xvel:2, yvel:-2, zvel:7);
 			CHOP A 5;
-			CHOP A 1 A_SpawnItemEx("PBX_WeaponCache_Spawner",xvel:2,yvel:-2,zvel:7);
+			CHOP A 1 A_SpawnItemEx("PBX_WeaponCache_Spawner", xvel:2, yvel:-2, zvel:7);
 		Rest:
 			CHOP A 1;
 			loop;
-  	}
-}
 
-class PBX_DestroyedCrate : actor
-{
-	Default
-	{
-		+FloorClip;
-		+pushable;
-		Scale 0.85;
-	}
-
-	States
-	{
-		Spawn:
-			CHCL A 1;
+		Death:
+		Death.ExplosiveImpact:
+		Death.Stomp:
+		Death.Trample:
+		Death.Crush:
+		Death.CrushedBodies:
+			CHCL A 0 {
+				A_Print("$PBX_WeaponsCache_Destroyed");
+				bSolid    = false;
+				bPushable = true;
+				A_SetScale(0.85);
+			}
 			CHDD ABCDEF 4;
-		Rest:
-			CHDD F 0;
-			CHDD F 1 A_print("\cM The crate was completely destroyed along with its content!");
 			CHDD F -1;
-			stop;
+			Stop;
 	}
 }
 
