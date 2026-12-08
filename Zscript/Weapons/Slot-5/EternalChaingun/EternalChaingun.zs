@@ -156,7 +156,7 @@ class PBX_EternalMinigun : PBX_WeaponBase
             TNT1 A 0 {
                 A_StopSound(CHAN_6);
                 A_StopSound(CHAN_5);
-                A_StartSound("CHAINSPI", CHAN_5, CHANF_LOOPING);
+                A_StartSound("CHAINSPI", CHAN_5, CHANF_LOOPING,volume:0.8);
             }
 			CHGG ABCDABCD 1;
 		Hold:
@@ -235,7 +235,7 @@ class PBX_EternalMinigun : PBX_WeaponBase
                 A_StopSound(CHAN_5);
                 A_StopSound(CHAN_6);
                 A_StopSound(CHAN_WEAPON);
-                A_StartSound("DTHDLRSP", CHAN_5,CHANF_OVERLAP);
+                A_StartSound("DTHDLRSP", CHAN_5);
                 A_StartSound("weapon/EternalChaingun/Stop");
             }
             CHNG ABCDABCD 1;
