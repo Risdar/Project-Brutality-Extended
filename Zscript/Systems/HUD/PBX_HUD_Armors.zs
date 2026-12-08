@@ -61,7 +61,7 @@ extend class PBX_HUD_Handler
                 switch(armorType)
                 {
                     case 'PBX_SuperArmor': case 'PBX_HyperArmor': case 'PBX_MiniArmor':
-                    case 'PB_GreenArmor':  case 'PB_BlueArmor':   case 'PB_ArmorBonus':
+                    case 'PBX_GreenArmor':  case 'PBX_BlueArmor':   case 'PB_ArmorBonus':
                         pbx_armor_truescale *= 5.0;
                         break;
                     
