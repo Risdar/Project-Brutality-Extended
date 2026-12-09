@@ -1311,7 +1311,6 @@ class ZS_HitpuffSmoke : actor
 //////////////////////////// PSG ////////////////////////////////////////////////////////////////////////////////////
 // Modified grenade code
 // Originally from Abyssal Crown by Lycarina
-// TO DO: Use PB's effects
 class PBX_PSGGrenade : PB_FragGrenade
 {
     Actor stuckActor;
@@ -1333,20 +1332,6 @@ class PBX_PSGGrenade : PB_FragGrenade
         -NOGRAVITY; 
     }
 
-    // override void PostBeginPlay()
-    // {
-    //     Super.PostBeginPlay();
-        
-    //     if (Target)
-    //     {
-    //         let tracker = StickyCooldownTracker(Target.FindInventory("StickyCooldownTracker"));
-    //         if (tracker)
-    //         {
-    //             tracker.stickyCooldownTimer = tracker.STICKY_COOLDOWN_TIME;
-    //         }
-    //     }
-    // }
-
     override bool CanCollideWith(Actor other, bool passive)
     {
         if (other == Target)
@@ -1358,7 +1343,7 @@ class PBX_PSGGrenade : PB_FragGrenade
 
     override int SpecialMissileHit(Actor victim)
     {
-        if (victim && victim.bSHOOTABLE && victim != Target && !isStuck && !exploded)
+        if(victim && victim.bSHOOTABLE && victim != Target && !isStuck && !exploded)
         {
             stuckActor = victim;
             stuckOffset = Pos - victim.Pos;
@@ -1398,8 +1383,6 @@ class PBX_PSGGrenade : PB_FragGrenade
             }
         }
 
-        // A_CustomMissile("SmallFlameTrails3", 2, 0, random(70, 110), 2, random(0, 360));
-
         fuseTimer++;
         if (fuseTimer >= 15) 
         {
@@ -1411,12 +1394,16 @@ class PBX_PSGGrenade : PB_FragGrenade
     States
     {
 		Spawn:
-			GRNP A 1 Bright A_SpawnItem("RocketFlare", 0, 0);
-			// TNT1 A 0 A_CustomMissile("SmallFlameTrails3", 2, 0, random(160, 210), 2, random(-30, 30));
+			TNT1 A 0 {
+				if(waterlevel > 1) 
+					spawnGrenadeTrailSmoke();
+				spawnGrenadeFlare("LENRA0");
+			}
+			GRNP A 1 Bright Light("SGL_STICKY");
 			Loop;
 
 		StickToTarget:
-			GRNP A 1 Bright;
+			GRNP A 1 Bright Light("SGL_STICKY");
 			Wait; 
 
 		Death:
@@ -1428,7 +1415,7 @@ class PBX_PSGGrenade : PB_FragGrenade
 			}
 			GRNP A 0 A_PlaySound("sticky/timer", CHAN_AUTO);
 			GRNP A 0 A_PlaySound("sticky/timer", CHAN_AUTO);
-			GRNP A 1 Bright;
+			GRNP A 1 Bright Light("SGL_STICKY");
 			Wait; 
 
 		ExplodeNow:

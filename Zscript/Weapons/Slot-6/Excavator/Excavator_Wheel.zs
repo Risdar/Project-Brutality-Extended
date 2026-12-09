@@ -13,7 +13,6 @@ Class ExcavatorWheel : wheelinfocontainer
 			return;
 		
 		PBX_InitializeWheel(spw,requester,scale:(0.6,0.6));
-		mDisabled = PBX_SPAWN_FLAGS_BACKPACK & DisablePBX_ExcavatorUpgrade;
 
 		if(PBX_CheckInv("Excavator_Upgraded")) 
 		{

@@ -9,7 +9,6 @@
 class LA_Select_No : inventory {default{inventory.maxamount 1;}}
 class LA_Select_Marlin : inventory {default{inventory.maxamount 1;}}
 class LA_Select_Magnum : inventory {default{inventory.maxamount 1;}}
-class LA_Select_Coin : inventory {default{inventory.maxamount 1;}}
 class LA_Upgraded : inventory {default{inventory.maxamount 1;}}
 
 class PBX_Prosurv_LeverAction : PBX_WeaponBase
@@ -73,7 +72,6 @@ class PBX_Prosurv_LeverAction : PBX_WeaponBase
         ,CLOSE_WHEEL
 		,SELECT_MARLIN
 		,SELECT_MAGNUM
-		,SELECT_COIN
 		,TOGGLE_LASER_SIGHT
 	}
 	
@@ -431,19 +429,6 @@ class PBX_Prosurv_LeverAction : PBX_WeaponBase
 		Weaponspecial:
 			TNT1 A 0 PB_PreHandleLAWheel();
 			goto Ready3;
-
-		CoinToss:
-			// 13 Frames
-            COIN E 1;
-            COIN F 1 A_FireProjectile("PBX_Coin",0,false,0, -6, FPF_NOAUTOAIM, -10);
-        CoinTossFinish:
-            COIN G 3;
-            COIN HIJK 2;
-            Stop;
-
-        CoinTossFail:
-            COIN L 2;
-            Goto CoinTossFinish;
 
 		WeaponSwitch:
 			LVRA VWXYZZ 1;

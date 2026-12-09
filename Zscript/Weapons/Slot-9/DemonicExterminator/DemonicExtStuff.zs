@@ -27,7 +27,7 @@ class ExterminatorHandler : EventHandler
 	bool mArtifactSpawned;
     override void WorldLoaded(WorldEvent e)
 	{
-		if(mArtifactSpawned || (PBX_SPAWN_FLAGS_BACKPACK & DisablePBX_DemonExtArtifacts) || !mShouldSpawnArtifact) 
+		if(mArtifactSpawned || !mShouldSpawnArtifact) 
         {
             PBXCore_Debug.Print("Artifact NOT Spawned!");
             return;

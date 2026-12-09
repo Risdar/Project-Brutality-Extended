@@ -20,14 +20,14 @@ const FLAG_POWERUPS = "PBX_SPAWN_FLAGS_POWERUPS";
 enum PBX_Weapons_OthersSpawnFlags
 {
 ////// Backpacks / Upgrades / Others /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-	DisablePBX_CSSGUpgrades			        = 1 << 0 // Actually spawns on the ShellBox spawner
-	,DisablePBX_MetalSniperUpgrade			= 1 << 1
-	,DisablePBX_LeverActionUpgrade			= 1 << 2
-	,DisablePBX_CrossbowBallistaUpgrade		= 1 << 3
+	// DisablePBX_CSSGUpgrades			        = 1 << 0 // Actually spawns on the ShellBox spawner
+	// ,DisablePBX_MetalSniperUpgrade			= 1 << 1
+	// ,DisablePBX_LeverActionUpgrade			= 1 << 2
+	// ,DisablePBX_CrossbowBallistaUpgrade		= 1 << 3
 	// ,DisablePBX_UACBackpack					= 1 << 4 // Assault Rifle + Commander's PSG
-	,DisablePBX_ExcavatorUpgrade			= 1 << 5
-	,DisablePBX_DemonExtArtifacts			= 1 << 6
-	,DisablePBX_SGLEdit					    = 1 << 7
+	// ,DisablePBX_ExcavatorUpgrade			= 1 << 5
+	// ,DisablePBX_DemonExtArtifacts			= 1 << 6
+	DisablePBX_SGLEdit					    = 1 << 7
 	,DisablePBX_LMGEdit					    = 1 << 8  
 	// ,DisablePBX_Shotvolver					= 1 << 10 // Spawns alongside explosive shells upgrade  
 	// ,DisablePBX_SpecOpsPack					= 1 << 11
@@ -54,6 +54,7 @@ enum PBX_Weapons_OthersSpawnFlags
 	,DisablePBX_SPAS12			    		= 1 << 2
 	,DisablePBX_44PDW			    		= 1 << 3
 	,DisablePBX_MP5			    			= 1 << 4
+	,DisablePB_MP40			    			= 1 << 4
 
 }
 
@@ -174,7 +175,6 @@ class PBX_Injector : PBInjector
 		if(PBX_MODULE_WEAPONS)
 		{
 			injectWeapons(handler);
-			injectUpgrades(handler);
 		}
 
 		if(PBX_MODULE_EQUIPMENTS)

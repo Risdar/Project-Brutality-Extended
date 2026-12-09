@@ -62,8 +62,7 @@ extend class PBX_Excavator
 	action int isExcavatorUpgraded()
 	{
 		bool hasUpgraded = countinv("Excavator_Upgraded") > 0;
-		bool isDisabled = (PBX_SPAWN_FLAGS_BACKPACK & DisablePBX_ExcavatorUpgrade);
-		return hasUpgraded || isDisabled || invoker.isUpgraded;
+		return hasUpgraded || invoker.isUpgraded;
 	}
 
 	action ExcMode getTokens() 

@@ -37,7 +37,6 @@ extend class PBX_Prosurv_LeverAction
 		A_SetInventory("LA_Select_No", 0);
 		A_SetInventory("LA_Select_Marlin", 0);
 		A_SetInventory("LA_Select_Magnum", 0);
-		A_SetInventory("LA_Select_Coin", 0);
 		A_SetInventory("PBX_Toggle_Laser" ,0);
 		A_SetInventory("PBX_CloseWheel", 0);
 	}
@@ -52,8 +51,6 @@ extend class PBX_Prosurv_LeverAction
 			return SELECT_MARLIN;
 		else if (FindInventory("LA_Select_Magnum"))
 			return SELECT_MAGNUM;
-		else if (FindInventory("LA_Select_Coin"))
-			return SELECT_COIN;
 		else if(FindInventory("PBX_Toggle_Laser"))
 			return TOGGLE_LASER_SIGHT;
 		else if (FindInventory("PBX_CloseWheel"))
@@ -178,21 +175,6 @@ extend class PBX_Prosurv_LeverAction
 				}
 				return resolvestate("Unload");
 
-			case SELECT_COIN:
-				clearLAModeTokens();
-				Array<String> tips;
-				tips.Push("$PBX_DisableUpgrade");
-				PBX_Handler.SendTipArrayIfNeeded(tips, WEAPON_UPGRADE_HELPTEXT, PBX_TIP_COIN);
-
-				if(invoker.mCoinCooldown > 0)
-				{
-					A_Print("$PBX_Coin_NotReady");
-					return resolvestate("Ready3");
-				}
-				A_Overlay(COIN_LAYER,"CoinToss");
-				A_OverlayFlags(COIN_LAYER,PSPF_FLIP|PSPF_MIRROR,true);
-				return resolvestate("WeaponSwitch");
-				
 		}
 	
 		clearLAModeTokens();

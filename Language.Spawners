@@ -14,17 +14,17 @@ PBX_WEAPONS_CHAINSAW_EDIT = "Enable Chainsaw Edit";
 
 PBX_WEAPONS_PLASMA_BLASTER = "Enable Plasma Blaster";
 PBX_WEAPONS_REVOLVER_DEAGLE_EDIT = "Enable Revolver and Deagle Edit";
-PBX_WEAPONS_LEVER_ACTION_RIFLE = "Enable Lever Action Rifle";
+PBX_WEAPONS_LEVER_ACTION_RIFLE = "Enable Lever Action Rifle and its Upgrade";
 PBX_WEAPONS_CROSSBOW_BALLISTA = "Enable Crossbow Ballista";
 
-PBX_WEAPONS_CSSG = "Enable Commander SuperShotgun";
+PBX_WEAPONS_CSSG = "Enable Commander SuperShotgun and its Upgrades";
 PBX_WEAPONS_BATTLE_RIFLE = "Enable Battle Rifle";
-PBX_WEAPONS_METAL_SNIPER = "Enable Metal Sniper";
-PBX_WEAPONS_XM21 = "Enable Sniper Spec-Ops Pack";
+PBX_WEAPONS_METAL_SNIPER = "Enable Metal Sniper and its Upgrade";
+PBX_WEAPONS_XM21 = "Enable the XM21 Sniper Rifle";
 PBX_WEAPONS_NEOHMG = "Enable Neo HMG";
 PBX_WEAPONS_SUPERNAILGUN = "Enable Super Nailgun";
 
-PBX_WEAPONS_EXCAVATOR = "Enable Excavator";
+PBX_WEAPONS_EXCAVATOR = "Enable Excavator and its Upgrade";
 PBX_WEAPONS_PAINGIVER = "Enable Paingiver";
 
 PBX_WEAPONS_CRYOSG = "Enable Plasma Shotgun"; 
@@ -34,34 +34,27 @@ PBX_WEAPONS_CRYOASG = "Enable Plasma Auto Shotgun";
 PBX_WEAPONS_FREEZE_RIFLE = "Enable Freeze Rifle"; 
 
 PBX_WEAPONS_DEMONIC_EXTERMINATOR = "Enable Demonic Exterminator";
-PBX_WEAPONS_DEMONEXT_ARTIFACT = "Enable Demonic Exterminator Artifacts";
 
 PBX_WEAPONS_ETERNAL_CHAINGUN = "Enable Eternal Chaingun";
 PBX_WEAPONS_NUKE_LAUNCHER = "Enable Nuke Launcher";
 PBX_WEAPONS_HEXA_SHOTGUN = "Enable Hexa Shotgun";
 PBX_WEAPONS_MINI_SHOTGUN = "Enable Mini Shotgun";
 PBX_WEAPONS_RIPPER_CHAINGUN = "Enable Ripper Chaingun";
+PBX_WEAPONS_SHOTVOLVER = "Enable Shotgun Revolver";
 
 PBX_WEAPONS_CYBERRL = "Cyberdemon drop their Weapon";
 PBX_WEAPONS_SPIDERCG = "Spider Mastermind drop their Weapon";
 PBX_WEAPONS_GRABCACO = "You can grab unsuspecting Cacodemons";
 
-PBX_WEAPONS_LEVER_ACTION_UPGRADE = "Enable Lever Action Rifle Upgrade"; 
-PBX_WEAPONS_CROSSBOW_BALLISTA_UPGRADE = "Enable Crossbow Ballista Upgrade";
-PBX_WEAPONS_METAL_SNIPER_UPGRADE = "Enable Metal Sniper Upgrade";
 PBX_WEAPONS_SGL_EDIT = "Enable SGL Upgrade";
 PBX_WEAPONS_LMG_EDIT = "Enable LMG Upgrade";
-
-PBX_WEAPONS_EXCAVATOR_UPGRADE = "Enable Excavator Upgrade";
-
-PBX_WEAPONS_CSSG_UPGRADES = "Enable CSSG Upgrades";
 
 PBX_WEAPONS_ASSAULTRIFLE = "Enable Assault Rifle";
 PBX_WEAPONS_PSG = "Enable Pump Shotgun";
 PBX_WEAPONS_SPAS12 = "Enable SPAS-12";
 PBX_WEAPONS_44PDW = "Enable .44 PDW";
 PBX_WEAPONS_MP5 = "Enable MP5";
-PBX_WEAPONS_SHOTVOLVER = "Enable Shotgun Revolver";
+PBX_WEAPONS_MP40 = "MP-40 Spawns in Weapons Caches";
 
 //////////////////////////// EQUIPMENTS ///////////////////////////////////////////////////////////////////////////////
 PBX_EQUIPMENTS_IncenGrenade = "Enable Incendiary Grenades";

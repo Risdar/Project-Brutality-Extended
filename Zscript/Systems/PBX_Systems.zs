@@ -223,7 +223,6 @@ Class PBX_Cheats_Handler : Eventhandler
             // Weapon Edits
 			pm.giveinventory("SGL_Upgrade",1);
 			pm.giveinventory("LMG_Upgrade",1);
-			pm.giveinventory("PBX_ChainsawEdited",1);
 
 			console.printf("[PBX] Gave all weapon upgrades");
 		}

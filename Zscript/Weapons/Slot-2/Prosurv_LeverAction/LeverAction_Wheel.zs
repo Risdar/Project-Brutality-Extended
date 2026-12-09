@@ -4,7 +4,7 @@ Class LeverActionWheel : wheelinfocontainer
 	
 	override int GetSPCount(actor requester)
 	{
-		return 5; // Close Wheel (1) + Laser Sight (1) + Ammo Types (2) + Coin (1)
+		return 4; // Close Wheel (1) + Laser Sight (1) + Ammo Types (2)
 	}
 	
 	override void GetSpecials(in out array <PB_SpecialWheel_Mode> spw, actor requester)
@@ -13,7 +13,6 @@ Class LeverActionWheel : wheelinfocontainer
 			return;
 			
 		PBX_InitializeWheel(spw,requester,scale:(0.5,0.5));
-		mDisabled = PBX_SPAWN_FLAGS_BACKPACK & DisablePBX_LeverActionUpgrade;
 
 		// Magnum
 		PBX_AddWheel(spw,     img:"LeverAction/Magnum",	  alias:"$PBX_LeverAction_Magnum_WW", token:"LA_Select_Magnum");
@@ -24,9 +23,6 @@ Class LeverActionWheel : wheelinfocontainer
 		else
 			PBX_AddWheel(spw, img:"LeverAction/NoMarlin", alias:"$PBX_AmmoNotAvailable",   token:"LA_Select_No");
 
-		// Coin
-		PBX_AddWheel(spw, img:"LeverAction/CoinToss", 	  alias:"$PBX_Coin_Toss",   	   token:"LA_Select_Coin");
-	
 		// Laser
 		PBX_LaserWheel(spw,"LeverAction",laserWheelScale:(0.5,0.5));
 	}
