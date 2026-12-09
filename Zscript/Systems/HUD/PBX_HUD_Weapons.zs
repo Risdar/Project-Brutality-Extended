@@ -523,6 +523,8 @@ extend class PBX_HUD_Handler
                 pbx_image   = laserOn ? IMAGE_DIRECTORY.."ProsurvPSG/LaserOn.png" : IMAGE_DIRECTORY.."ProsurvPSG/LaserOff.png";
                 adjustPos   = laserOn ? (13, -9) : (-5, -7);
                 adjustScale = laserOn ? 0.8 : 1.1;
+
+                pbx_image2  = psg.SG_InCooldown() ? "psggrenn" : "psggrenr";
                 break;
             }
 

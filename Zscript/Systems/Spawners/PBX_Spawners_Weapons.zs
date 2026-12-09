@@ -18,12 +18,18 @@ extend class PBX_Injector
 			handler.InjectSpawn('PB_ShotSpawnerT1', 'PBX_Prosurv_LeverAction', 255, 1);
 			handler.InjectSpawn('PB_ShotSpawnerT2', 'PBX_Prosurv_LeverAction', 255, 1);
 			handler.InjectSpawn('PB_ShotSpawnerT3', 'PBX_Prosurv_LeverAction', 255, 1);
+
+			handler.InjectSpawn('PB_ShotSpawnerT3', 'LeverAction_Upgrade', 255, 1);
+			handler.InjectSpawn('PB_UpgradeSpawnerT3', 'LeverAction_Upgrade', 255, 1);
 		}
 		// Crossbow Ballista
 		if(!CheckFlag(FLAG_SHOTGUN, DisablePBX_CrossbowBallista))
 		{
 			handler.InjectSpawn('PB_ShotSpawnerT1', 'PBX_Prosurv_Ballista', 255, 1);
 			handler.InjectSpawn('PB_ShotSpawnerT2', 'PBX_Prosurv_Ballista', 255, 1);
+
+			handler.InjectSpawn('PB_ShotSpawnerT2', 'PBX_DemonicBallistaUpgrade', 255, 1);
+			handler.InjectSpawn('PB_UpgradeSpawnerT2', 'PBX_DemonicBallistaUpgrade', 255, 1);
 		}
 
 //////////////////////////// SSG ////////////////////////////////////////////////////////////////////////////////////
@@ -32,6 +38,14 @@ extend class PBX_Injector
 		{
 			handler.InjectSpawn('PB_SSGSpawnerT3', 'PBX_CSSG', 255, 1);
 			handler.InjectSpawn('PB_SSGSpawnerT4', 'PBX_CSSG', 255, 1);
+
+			handler.InjectSpawn('PB_ShellboxSpawnerT3', 'WPShellsUpgrade', 255, 1);
+			handler.InjectSpawn('PB_ShellboxSpawnerT3', 'SubZeroShellsUpgrade', 255, 1);
+			handler.InjectSpawn('PB_ShellboxSpawnerT3', 'DanmakuShellsUpgrade', 255, 1);
+			handler.InjectSpawn('PB_ShellboxSpawnerT3', 'ExplosiveShellsUpgrade', 255, 1);
+			handler.InjectSpawn('PB_ShellboxSpawnerT4', 'AcidShellsUpgradePickup', 255, 1);
+			handler.InjectSpawn('PB_ShellboxSpawnerT4', 'DoomShellsUpgrade', 255, 1);
+			handler.InjectSpawn('PB_ShellboxSpawnerT4', 'HellFireShellsUpgrade', 255, 1);
 		}
 
 //////////////////////////// CHAINGUN ////////////////////////////////////////////////////////////////////////////////////
@@ -45,6 +59,9 @@ extend class PBX_Injector
 		if(!CheckFlag(FLAG_CHAINGUN, DisablePBX_MetalSniper))
 		{
 			handler.InjectSpawn('PB_MGSpawnerT3', 'PBX_MetalSniper', 255, 1);
+
+			handler.InjectSpawn('PB_UpgradeSpawnerT4', 'MetalSniper_Upgrade', 255, 1);
+			handler.InjectSpawn('PB_MGSpawnerT4', 'MetalSniper_Upgrade', 255, 1);
 		}
 		// XM21
 		if(!CheckFlag(FLAG_CHAINGUN, DisablePBX_XM21))
@@ -62,6 +79,12 @@ extend class PBX_Injector
 		{
 			handler.InjectSpawn('PB_MGSpawnerT4', 'PBX_SuperNailgun', 255, 1);
 		}
+		// LMG Upgrade
+		if(!CheckFlag(FLAG_BACKPACK, DisablePBX_LMGEdit))
+		{
+			handler.InjectSpawn('PB_UpgradeSpawnerT3', 'LMG_Upgrade', 255, 1);
+			handler.InjectSpawn('PB_MGSpawnerT3', 'LMG_Upgrade', 255, 1);
+		}
 
 //////////////////////////// ROCKETLAUNCHER ////////////////////////////////////////////////////////////////////////////////////
 		// Excavator
@@ -69,11 +92,20 @@ extend class PBX_Injector
 		{
 			handler.InjectSpawn('PB_RLSpawnerT3', 'PBX_Excavator', 255, 1);
 			handler.InjectSpawn('PB_RLSpawnerT4', 'PBX_Excavator', 255, 1);
+
+			handler.InjectSpawn('PB_RLSpawnerT3', 'PBX_ExcavatorUpgrade', 255, 1);
+			handler.InjectSpawn('PB_UpgradeSpawnerT3', 'PBX_ExcavatorUpgrade', 255, 1);
 		}
 		// Paingiver
 		if(!CheckFlag(FLAG_ROCKET_LAUNCHER, DisablePBX_Paingiver))
 		{
 			handler.InjectSpawn('PB_RLSpawnerT4', 'PBX_Paingiver', 255, 1);
+		}
+		// SGL Upgrade
+		if(!CheckFlag(FLAG_BACKPACK, DisablePBX_SGLEdit))
+		{
+			handler.InjectSpawn('PB_UpgradeSpawnerT3', 'SGL_Upgrade', 255, 1);
+			handler.InjectSpawn('PB_RLSpawnerT3', 'SGL_Upgrade', 255, 1);
 		}
 
 //////////////////////////// PLASMARIFLE ////////////////////////////////////////////////////////////////////////////////////
@@ -108,65 +140,6 @@ extend class PBX_Injector
 		if(!CheckFlag(FLAG_BFG, DisablePBX_DemonExt))
 		{
 			handler.InjectSpawn("PB_BFGSpawnerT1","PBX_DemonExt",255,1);
-		}
-	}
-
-//////////////////////////// UPGRADES ////////////////////////////////////////////////////////////////////////////////////
-	private
-	void injectUpgrades(PB_EventHandler handler)
-	{
-		// CSSG Upgrades
-		if(!CheckFlag(FLAG_BACKPACK, DisablePBX_CSSGUpgrades))
-		{
-			handler.InjectSpawn('PB_ShellboxSpawnerT3', 'WPShellsUpgrade', 255, 1);
-			handler.InjectSpawn('PB_ShellboxSpawnerT3', 'SubZeroShellsUpgrade', 255, 1);
-			handler.InjectSpawn('PB_ShellboxSpawnerT3', 'DanmakuShellsUpgrade', 255, 1);
-			handler.InjectSpawn('PB_ShellboxSpawnerT3', 'ExplosiveShellsUpgrade', 255, 1);
-			handler.InjectSpawn('PB_ShellboxSpawnerT4', 'AcidShellsUpgradePickup', 255, 1);
-			handler.InjectSpawn('PB_ShellboxSpawnerT4', 'DoomShellsUpgrade', 255, 1);
-			handler.InjectSpawn('PB_ShellboxSpawnerT4', 'HellFireShellsUpgrade', 255, 1);
-		}
-
-		// Metal Sniper Upgrade
-		if(!CheckFlag(FLAG_BACKPACK, DisablePBX_MetalSniperUpgrade))
-		{
-			handler.InjectSpawn('PB_UpgradeSpawnerT4', 'MetalSniper_Upgrade', 255, 1);
-			handler.InjectSpawn('PB_MGSpawnerT4', 'MetalSniper_Upgrade', 255, 1);
-		}
-
-		// Lever Action Upgrade
-		if(!CheckFlag(FLAG_BACKPACK, DisablePBX_LeverActionUpgrade))
-		{
-			handler.InjectSpawn('PB_ShotSpawnerT3', 'LeverAction_Upgrade', 255, 1);
-			handler.InjectSpawn('PB_UpgradeSpawnerT3', 'LeverAction_Upgrade', 255, 1);
-		}
-
-		// Crossbow Ballista Upgrades
-		if(!CheckFlag(FLAG_BACKPACK, DisablePBX_CrossbowBallistaUpgrade))
-		{
-			handler.InjectSpawn('PB_ShotSpawnerT2', 'PBX_DemonicBallistaUpgrade', 255, 1);
-			handler.InjectSpawn('PB_UpgradeSpawnerT2', 'PBX_DemonicBallistaUpgrade', 255, 1);
-		}
-
-		// Excavator Upgrade
-		if(!CheckFlag(FLAG_BACKPACK, DisablePBX_ExcavatorUpgrade))
-		{
-			handler.InjectSpawn('PB_RLSpawnerT3', 'PBX_ExcavatorUpgrade', 255, 1);
-			handler.InjectSpawn('PB_UpgradeSpawnerT3', 'PBX_ExcavatorUpgrade', 255, 1);
-		}
-
-		// SGL Upgrade
-		if(!CheckFlag(FLAG_BACKPACK, DisablePBX_SGLEdit))
-		{
-			handler.InjectSpawn('PB_UpgradeSpawnerT3', 'SGL_Upgrade', 255, 1);
-			handler.InjectSpawn('PB_RLSpawnerT3', 'SGL_Upgrade', 255, 1);
-		}
-
-		// LMG Upgrade
-		if(!CheckFlag(FLAG_BACKPACK, DisablePBX_LMGEdit))
-		{
-			handler.InjectSpawn('PB_UpgradeSpawnerT3', 'LMG_Upgrade', 255, 1);
-			handler.InjectSpawn('PB_MGSpawnerT3', 'LMG_Upgrade', 255, 1);
 		}
 	}
 
@@ -447,7 +420,7 @@ class PBX_WeaponCache_Spawner : PB_WeaponSpawner
 		DropItem 'PBX_SPAS12', 255, 1;
 		DropItem 'PBX_44PDW', 255, 1;
 		DropItem 'PBX_MP5', 255, 1;
-		DropItem 'PBX_Shotvolver', 255, 1;
+		DropItem 'PB_MP40', 255, 1;
 	}
 
 	override bool HandleSpawnExceptions(name toSpawn)
@@ -462,7 +435,7 @@ class PBX_WeaponCache_Spawner : PB_WeaponSpawner
 			return false;
 		if(toSpawn == "PBX_MP5" && (PBX_SPAWN_FLAGS_WEAPONS_CACHE & DisablePBX_MP5))
 			return false;
-		if(toSpawn == "PBX_Shotvolver" && (PBX_SPAWN_FLAGS_WEAPONS_CACHE & DisablePBX_Shotvolver))
+		if(toSpawn == "PB_MP40" && (PBX_SPAWN_FLAGS_WEAPONS_CACHE & DisablePB_MP40))
 			return false;
 		return true;
 	}
@@ -480,6 +453,7 @@ class PBX_SecretWeapon_Spawner : PB_WeaponSpawner
 		DropItem 'PBX_MiniShotgun', 255, 1;
 		DropItem 'PBX_EternalMinigun', 255, 1;
 		DropItem 'PBX_RipperChaingun', 255, 1;
+		DropItem 'PBX_Shotvolver', 255, 1;
 	}
 
 	override bool HandleSpawnExceptions(name toSpawn)
@@ -493,6 +467,8 @@ class PBX_SecretWeapon_Spawner : PB_WeaponSpawner
 		if(toSpawn == "PBX_EternalMinigun" && (PBX_SPAWN_FLAGS_SECRET_WEAPONS & DisablePBX_EternalChaingun))
 			return false;
 		if(toSpawn == "PBX_RipperChaingun" && (PBX_SPAWN_FLAGS_SECRET_WEAPONS & DisablePBX_RipperChaingun))
+			return false;
+		if(toSpawn == "PBX_Shotvolver" && (PBX_SPAWN_FLAGS_SECRET_WEAPONS & DisablePBX_Shotvolver))
 			return false;
 		return true;
 	}

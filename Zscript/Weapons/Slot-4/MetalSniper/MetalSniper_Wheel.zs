@@ -13,7 +13,6 @@ Class MetalSniperWheel : wheelinfocontainer
 			return;
 
 		PBX_InitializeWheel(spw,requester,scale:(0.7, 0.7));
-		mDisabled = PBX_SPAWN_FLAGS_BACKPACK & DisablePBX_MetalSniperUpgrade;
 		
 		// Laser
 		PBX_LaserWheel(spw,"MetalSniper");

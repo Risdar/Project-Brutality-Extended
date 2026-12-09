@@ -10,7 +10,6 @@ mixin class PBX_GenericSpecialWheel
 {
     private PBX_WeaponBase mWeap; // Weapon pointer (Needs to be casted again for specific weapon vars)
     private actor mRequester;     // Player pointer
-    private bool mDisabled;       // For upgrades if they're disabled
     private vector2 mIconScale;   // Icon scale
 
     // Bundles the close wheel, laser, scope mode, and nvg
@@ -45,8 +44,7 @@ mixin class PBX_GenericSpecialWheel
 
     bool PBX_CheckInv(name inv, bool checkDisabled = true)
     {
-        bool hasInv = mRequester && mRequester.CountInv(inv) > 0;
-        return hasInv || (checkDisabled && mDisabled);
+        return mRequester && mRequester.CountInv(inv) > 0;
     }
 
     void PBX_CloseWheel(in out array <PB_SpecialWheel_Mode> spw)

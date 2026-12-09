@@ -103,7 +103,6 @@ AddOptionMenu "AddonWeaponSpawns" after "BFGT1"
 {
     // SLOT 9
     FlagOption    "$PBX_WEAPONS_DEMONIC_EXTERMINATOR",          "PBX_SPAWN_FLAGS_BFG",    "OffOn", 0, "PBX_MODULE_WEAPONS"
-    FlagOption    "$PBX_WEAPONS_DEMONEXT_ARTIFACT",             "PBX_SPAWN_FLAGS_BACKPACK",    "OffOn", 6, "PBX_MODULE_WEAPONS"
 }
 
 // This is a pretty hacky way to do this lol
@@ -117,6 +116,7 @@ AddOptionMenu "AddonWeaponSpawns" after "BFGT4"
     FlagOption    "$PBX_WEAPONS_HEXA_SHOTGUN",       "PBX_SPAWN_FLAGS_SECRET_WEAPONS",    "OffOn", 2, "PBX_MODULE_WEAPONS" 
     FlagOption    "$PBX_WEAPONS_MINI_SHOTGUN",       "PBX_SPAWN_FLAGS_SECRET_WEAPONS",    "OffOn", 3, "PBX_MODULE_WEAPONS" 
     FlagOption    "$PBX_WEAPONS_RIPPER_CHAINGUN",    "PBX_SPAWN_FLAGS_SECRET_WEAPONS",    "OffOn", 4, "PBX_MODULE_WEAPONS" 
+    FlagOption    "$PBX_WEAPONS_SHOTVOLVER",         "PBX_SPAWN_FLAGS_SECRET_WEAPONS",    "OffOn", 5, "PBX_MODULE_WEAPONS"
     StaticText " "
     StaticText	"--------- Monster Weapons ---------", 1
     FlagOption    "$PBX_WEAPONS_CYBERRL",        "PBX_SPAWN_FLAGS_MONSTER_WEAPONS",    "OffOn", 0, "PBX_MODULE_WEAPONS"
@@ -129,7 +129,7 @@ AddOptionMenu "AddonWeaponSpawns" after "BFGT4"
     FlagOption    "$PBX_WEAPONS_SPAS12",        "PBX_SPAWN_FLAGS_WEAPONS_CACHE",    "OffOn", 2, "PBX_MODULE_WEAPONS"
     FlagOption    "$PBX_WEAPONS_44PDW",         "PBX_SPAWN_FLAGS_WEAPONS_CACHE",    "OffOn", 3, "PBX_MODULE_WEAPONS"
     FlagOption    "$PBX_WEAPONS_MP5",           "PBX_SPAWN_FLAGS_WEAPONS_CACHE",    "OffOn", 4, "PBX_MODULE_WEAPONS"
-    FlagOption    "$PBX_WEAPONS_SHOTVOLVER",    "PBX_SPAWN_FLAGS_WEAPONS_CACHE",    "OffOn", 5, "PBX_MODULE_WEAPONS"
+    FlagOption    "$PBX_WEAPONS_MP40",          "PBX_SPAWN_FLAGS_WEAPONS_CACHE",    "OffOn", 5, "PBX_MODULE_WEAPONS"
 }
 
 // BACKPACK /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -152,9 +152,6 @@ AddOptionMenu "AddonAmmoSpawns" after "PACKT2"
 // TIER 3
 AddOptionMenu "AddonAmmoSpawns" after "PACKT3"
 {
-    FlagOption    "$PBX_WEAPONS_LEVER_ACTION_UPGRADE",           "PBX_SPAWN_FLAGS_BACKPACK",    "OffOn", 2, "PBX_MODULE_WEAPONS"
-    FlagOption    "$PBX_WEAPONS_METAL_SNIPER_UPGRADE",           "PBX_SPAWN_FLAGS_BACKPACK",    "OffOn", 1, "PBX_MODULE_WEAPONS"
-    FlagOption    "$PBX_WEAPONS_EXCAVATOR_UPGRADE",              "PBX_SPAWN_FLAGS_BACKPACK",    "OffOn", 5, "PBX_MODULE_WEAPONS"
 	FlagOption    "$PBX_WEAPONS_SGL_EDIT",                       "PBX_SPAWN_FLAGS_BACKPACK",    "OffOn", 7, "PBX_MODULE_WEAPONS"
 	FlagOption    "$PBX_WEAPONS_LMG_EDIT",                       "PBX_SPAWN_FLAGS_BACKPACK",    "OffOn", 8, "PBX_MODULE_WEAPONS"
     FlagOption    "$PBX_EQUIPMENTS_JET_PACK",                    "PBX_SPAWN_FLAGS_EQUIPMENTS",  "OffOn", 6, "PBX_MODULE_EQUIPMENTS"
@@ -169,10 +166,10 @@ AddOptionMenu "AddonPowerupSpawns" after "SUITT1"
 
 // SHELLBOX /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 // TIER 3
-AddOptionMenu "AddonAmmoSpawns" after "SBOXT3"
+/* AddOptionMenu "AddonAmmoSpawns" after "SBOXT3"
 {
     FlagOption    "$PBX_WEAPONS_CSSG_UPGRADES",                  "PBX_SPAWN_FLAGS_BACKPACK",    "OffOn", 0, "PBX_MODULE_WEAPONS"
-}
+} */
 
 // SINGLE ROCKETS /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 // TIER 1

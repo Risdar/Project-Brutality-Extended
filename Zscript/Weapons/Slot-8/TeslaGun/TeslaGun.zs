@@ -401,8 +401,7 @@ class PBX_TeslaGun : PBX_WeaponBase
             TNT1 A 0 PB_jumpIfNoAmmo(min:Tesla_GetMinAmmo(isAlt:true),chamber:false,emptysound:"BEP");
 			TNT1 A 0 {
                 PB_HandleCrosshair(90);
-			    if(invoker.mLightShockMode) A_StartSound("CYBRLZR",CHAN_6,CHANF_OVERLAP);
-			    A_StartSound("ULTCHAR",CHAN_AUTO,CHANF_OVERLAP);
+			    A_StartSound("ULTCHAR",CHAN_AUTO,volume:0.3);
                 invoker.mTeslaAnimCounter = 0;
             }
         AltFireAnimation:

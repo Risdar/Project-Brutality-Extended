@@ -76,7 +76,7 @@ class PBX_MastermindChaingun : PBX_WeaponBase
 			case 1:
 				A_AlertMonsters();
 				A_StartSound("CHGNSHOT", CHAN_WEAPON, CHANF_OVERLAP, 1.0);
-				A_StartSound("FARMGN", CHAN_WEAPON, CHANF_OVERLAP, 1.0);
+				A_StartSound("FARMGN", CHAN_AUTO);
 				A_ZoomFactor(0.98, SPF_INTERPOLATE);
 				// PB_FireBullets("CyberBallsPlayer", 1, frandom(-2,2), 0, 0, frandom(-0.5, 0.5));
 				PB_LowAmmoSoundWarning("default", invoker.ammotype1.getclassname());

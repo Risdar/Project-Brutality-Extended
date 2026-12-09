@@ -8,6 +8,15 @@ class PBXCore_Player : PB_PlayerPrawn
 		// Add/Change Weapon Slots here
 		// Last on the list is first selected
 
+		Player.WeaponSlot 0
+		,"PBX_Shotvolver"
+		,"PBX_MiniShotgun"
+		,"PBX_NukeLauncher"
+		,"PBX_HexaShotgun"
+		,"PBX_RipperChaingun"
+		,"PBX_EternalMinigun"
+		;
+
 		Player.WeaponSlot 1
 		,"PB_Axe"
 		,"PB_Chainsaw"
@@ -19,7 +28,6 @@ class PBXCore_Player : PB_PlayerPrawn
 		,"PB_MP40"
 		,"PBX_ProsurvBlaster"
 		,"PBX_PlasmaBlaster"
-		,"PBX_Shotvolver"
 		,"PB_Pistol"
 		,"PBX_44PDW"
 		,"PB_SMG"
@@ -92,12 +100,7 @@ class PBXCore_Player : PB_PlayerPrawn
 		,"PB_Unmaker"
 		,"PB_BFG9000"
 		,"PB_Railgun"
-		,"PBX_MiniShotgun"
-		,"PBX_NukeLauncher"
 		,"PBX_DemonExt"
-		,"PBX_HexaShotgun"
-		,"PBX_RipperChaingun"
-		,"PBX_EternalMinigun"
 		;
 
 		Player.StartItem "PB_DMR"; // This is so the DMR is the first weapon selected

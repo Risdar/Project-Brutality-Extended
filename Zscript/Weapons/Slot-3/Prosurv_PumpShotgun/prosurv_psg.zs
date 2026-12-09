@@ -66,6 +66,11 @@ class PBX_ProSurvPSG : PBX_WeaponBase
         }
     }
 
+	bool SG_InCooldown() const
+	{
+		return mCooldown != 0;
+	}
+
 	action state SG_ReadyStickyBomb()
 	{
 		int ammoToCheck = CountInv("PB_RocketAmmo");
