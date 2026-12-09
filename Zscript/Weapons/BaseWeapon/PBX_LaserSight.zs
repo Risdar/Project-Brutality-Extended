@@ -216,32 +216,43 @@ extend class PBX_WeaponBase
 
 }
 
-// Mixin because the states used as an exception varies from weapon
-// So its a static array
-// Call in DoEffect()
+    // Mixin because the states used as an exception varies from weapon
+    // So its a static array
+    // Call in DoEffect()
 mixin class PBX_LaserSight
 {
-    private
+    private 
     void PBX_SpawnLaserSight(PBX_LaserColor laserColor = RED_DOT, StateLabel defaultReadyState = "Ready3", StateLabel defaultDualState = "ReadyDualWield")
     {
-        if(!GetLaserActive() || PB_executingEnemy() || !mLaserInitialized || !mLaserPuff) 
+        if (!GetLaserActive() || PB_executingEnemy() || !mLaserInitialized || !mLaserPuff)
         {
             SetupPuff();
             return;
         }
 
-		let psp = owner.player.FindPSprite(PSP_WEAPON); if(!psp) return;
+        let psp = owner.player.FindPSprite(PSP_WEAPON);
+        if (!psp) return;
 
-        bool inReady = InStateSequence(psp.curstate, ResolveState(defaultReadyState)) || InStateSequence(psp.curstate, ResolveState(defaultDualState));
-        bool grabbingLedge = owner.CountInv("Grabbing_A_Ledge") > 0;
-
-        for (int i = 0; i < blockedLaserStates.Size(); i++)
+        // Check ledge grab or using equipment
+        if (owner.CountInv("Grabbing_A_Ledge") > 0 || PB_usingEquipment())
         {
-            if(InStateSequence(psp.curstate, ResolveState(blockedLaserStates[i])) && !inReady && !grabbingLedge)
+            ClearPuff();
+            return;
+        }
+
+        // Check Ready States
+        bool inReady = InStateSequence(psp.curstate, ResolveState(defaultReadyState))
+                    || InStateSequence(psp.curstate, ResolveState(defaultDualState));
+
+        if(!inReady)
+        {
+            for(int i = 0; i < blockedLaserStates.Size(); i++)
             {
-                // console.printf("blocked state is at index %d",i);
-                ClearPuff();
-                return;
+                if(InStateSequence(psp.curstate, ResolveState(blockedLaserStates[i])))
+                {
+                    ClearPuff();
+                    return;
+                }
             }
         }
 
