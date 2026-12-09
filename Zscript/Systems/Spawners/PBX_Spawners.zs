@@ -46,6 +46,7 @@ enum PBX_Weapons_OthersSpawnFlags
 	,DisablePBX_HexaShotgun					= 1 << 2 
 	,DisablePBX_MiniShotgun					= 1 << 3  
 	,DisablePBX_RipperChaingun				= 1 << 4  
+	,DisablePBX_Shotvolver			    	= 1 << 5
 
 ////// Weapons Cache /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 	,DisablePBX_AssaultRifle			    = 1 << 0
@@ -53,7 +54,6 @@ enum PBX_Weapons_OthersSpawnFlags
 	,DisablePBX_SPAS12			    		= 1 << 2
 	,DisablePBX_44PDW			    		= 1 << 3
 	,DisablePBX_MP5			    			= 1 << 4
-	,DisablePBX_Shotvolver			    	= 1 << 5
 
 }
 

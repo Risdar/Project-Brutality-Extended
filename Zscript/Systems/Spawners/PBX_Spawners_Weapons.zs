@@ -447,7 +447,6 @@ class PBX_WeaponCache_Spawner : PB_WeaponSpawner
 		DropItem 'PBX_SPAS12', 255, 1;
 		DropItem 'PBX_44PDW', 255, 1;
 		DropItem 'PBX_MP5', 255, 1;
-		DropItem 'PBX_Shotvolver', 255, 1;
 	}
 
 	override bool HandleSpawnExceptions(name toSpawn)
@@ -461,8 +460,6 @@ class PBX_WeaponCache_Spawner : PB_WeaponSpawner
 		if(toSpawn == "PBX_44PDW" && (PBX_SPAWN_FLAGS_WEAPONS_CACHE & DisablePBX_44PDW))
 			return false;
 		if(toSpawn == "PBX_MP5" && (PBX_SPAWN_FLAGS_WEAPONS_CACHE & DisablePBX_MP5))
-			return false;
-		if(toSpawn == "PBX_Shotvolver" && (PBX_SPAWN_FLAGS_WEAPONS_CACHE & DisablePBX_Shotvolver))
 			return false;
 		return true;
 	}
@@ -480,6 +477,7 @@ class PBX_SecretWeapon_Spawner : PB_WeaponSpawner
 		DropItem 'PBX_MiniShotgun', 255, 1;
 		DropItem 'PBX_EternalMinigun', 255, 1;
 		DropItem 'PBX_RipperChaingun', 255, 1;
+		DropItem 'PBX_Shotvolver', 255, 1;
 	}
 
 	override bool HandleSpawnExceptions(name toSpawn)
@@ -493,6 +491,8 @@ class PBX_SecretWeapon_Spawner : PB_WeaponSpawner
 		if(toSpawn == "PBX_EternalMinigun" && (PBX_SPAWN_FLAGS_SECRET_WEAPONS & DisablePBX_EternalChaingun))
 			return false;
 		if(toSpawn == "PBX_RipperChaingun" && (PBX_SPAWN_FLAGS_SECRET_WEAPONS & DisablePBX_RipperChaingun))
+			return false;
+		if(toSpawn == "PBX_Shotvolver" && (PBX_SPAWN_FLAGS_SECRET_WEAPONS & DisablePBX_Shotvolver))
 			return false;
 		return true;
 	}

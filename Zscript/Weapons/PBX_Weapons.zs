@@ -25,7 +25,6 @@
 #include "./Slot-2/Prosurv_LeverAction/Prosurv_LeverAction.zs" // Lever Action 
 #include "./Slot-2/Revolver_Edit/Revolver_Edit.zs" // Revolver Edit 
 #include "./Slot-2/Deagle_Edit/Deagle_Edit.zs" // Deagle Edit 
-#include "./Slot-2/ShotVolver/ShotVolver.zs" // Shotvolver 
 #include "./Slot-2/MP5/MP5.zs" // MP5 
 #include "./Slot-2/44PDW/44PDW.zs" // .44 PDW 
 
@@ -68,5 +67,6 @@
 #include "./Slot-9/HexaShotgun/HexaShotgun.zs" // Hexa Shotgun
 #include "./Slot-9/MiniShotgun/MiniShotgun.zs" // Mini Shotgun
 #include "./Slot-9/RipperChaingun/RipperChaingun.zs" // Ripper Chaingun
+#include "./Slot-9/ShotVolver/ShotVolver.zs" // Shotvolver 
 
 

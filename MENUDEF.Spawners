@@ -117,6 +117,7 @@ AddOptionMenu "AddonWeaponSpawns" after "BFGT4"
     FlagOption    "$PBX_WEAPONS_HEXA_SHOTGUN",       "PBX_SPAWN_FLAGS_SECRET_WEAPONS",    "OffOn", 2, "PBX_MODULE_WEAPONS" 
     FlagOption    "$PBX_WEAPONS_MINI_SHOTGUN",       "PBX_SPAWN_FLAGS_SECRET_WEAPONS",    "OffOn", 3, "PBX_MODULE_WEAPONS" 
     FlagOption    "$PBX_WEAPONS_RIPPER_CHAINGUN",    "PBX_SPAWN_FLAGS_SECRET_WEAPONS",    "OffOn", 4, "PBX_MODULE_WEAPONS" 
+    FlagOption    "$PBX_WEAPONS_SHOTVOLVER",         "PBX_SPAWN_FLAGS_SECRET_WEAPONS",    "OffOn", 5, "PBX_MODULE_WEAPONS"
     StaticText " "
     StaticText	"--------- Monster Weapons ---------", 1
     FlagOption    "$PBX_WEAPONS_CYBERRL",        "PBX_SPAWN_FLAGS_MONSTER_WEAPONS",    "OffOn", 0, "PBX_MODULE_WEAPONS"
@@ -129,7 +130,6 @@ AddOptionMenu "AddonWeaponSpawns" after "BFGT4"
     FlagOption    "$PBX_WEAPONS_SPAS12",        "PBX_SPAWN_FLAGS_WEAPONS_CACHE",    "OffOn", 2, "PBX_MODULE_WEAPONS"
     FlagOption    "$PBX_WEAPONS_44PDW",         "PBX_SPAWN_FLAGS_WEAPONS_CACHE",    "OffOn", 3, "PBX_MODULE_WEAPONS"
     FlagOption    "$PBX_WEAPONS_MP5",           "PBX_SPAWN_FLAGS_WEAPONS_CACHE",    "OffOn", 4, "PBX_MODULE_WEAPONS"
-    FlagOption    "$PBX_WEAPONS_SHOTVOLVER",    "PBX_SPAWN_FLAGS_WEAPONS_CACHE",    "OffOn", 5, "PBX_MODULE_WEAPONS"
 }
 
 // BACKPACK /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

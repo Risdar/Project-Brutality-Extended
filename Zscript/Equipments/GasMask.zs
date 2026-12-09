@@ -35,16 +35,21 @@ class PBX_GasMaskToken : PBX_Equipment
 
     override bool UseEquipment()
 	{
-		// Always activate so you can remove the gasmask
-        // Unless they're already under the Rad Suit Powerup
+        // So you can unequip it
+        if(mActive)
+        {
+            Use(false);
+		    return true;
+        }
+
+        // If the player already have a radsuit
         if(owner.FindInventory("PB_PowerIronFeet"))
         {
             owner.A_Print("$PBX_GASMASK_ALREADYSUIT");
 		    return false;
         }
         
-		Use(false);
-		return true;
+		return super.UseEquipment();
 	}
 
     action state toggleGasMask()
