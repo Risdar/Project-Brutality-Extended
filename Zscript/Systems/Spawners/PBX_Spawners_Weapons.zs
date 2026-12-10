@@ -355,6 +355,7 @@ class PBX_WeaponsCache : switchabledecoration
 	void OpenCache()
 	{
 		bShootable  = false;
+		bUseSpecial = false;
 		bIsMonster  = false;
 		bSolid      = false;
 		bCorpse		= true;

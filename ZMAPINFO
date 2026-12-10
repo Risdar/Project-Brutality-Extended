@@ -1,6 +1,6 @@
 Gameinfo
 {
-	PlayerClasses = "PBXCore_Player"
+	PlayerClasses = "PBX_PlayerPawn"
 	
 	// Systems
 	addeventhandlers = "PBX_Handler"

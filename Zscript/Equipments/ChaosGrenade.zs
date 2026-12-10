@@ -101,7 +101,7 @@ Class ChaosInfighter : CustomInventory
             TNT1 A 0;
             TNT1 A 1 {
                 // Console.Printf("Chaos given to "..GetClassName());
-                bool isNotPlayer = !(target is "PBXCore_Player");
+                bool isNotPlayer = !(target is "PBX_PlayerPawn");
                 if(target && isNotPlayer)
                 {
                     // Console.Printf(GetClassName().." already has a target, whomst is "..target.GetClassName());

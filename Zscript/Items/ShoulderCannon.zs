@@ -61,12 +61,12 @@ class PBX_ShoulderCannon : CustomInventory
 
 	override void AttachToOwner(Actor other)
 	{
-		if (other == null || other.player == null) 
+		if(!other || !other.player) 
         {
             return;
         }
 
-		for (int i = 0; i < EQUIP_COUNT; i++)
+		for(int i = 0; i < EQUIP_COUNT; i++)
         {
             isReady[i] = true; // Sets Every Type to Ready
         }
@@ -78,25 +78,35 @@ class PBX_ShoulderCannon : CustomInventory
 	}
 
 	override void DoEffect()
-	{
-		super.DoEffect();
+    {
+        super.DoEffect();
 
-		if (owner == null || owner.player == null) 
+        if(!owner || !owner.player)
         {
             return;
         }
 
-		// Update every seconds (35 tics)
-		if (level.time % TICRATE == 0)
+        // Rebuild PSprite since every map change destroys it
+        if(owner.health > 0 && !owner.player.FindPSprite(OVERLAY_LAYER))
+        {
+            let psp = owner.player.GetPSprite(OVERLAY_LAYER);
+            if(psp)
+            {
+                psp.caller = self;
+                psp.SetState(FindState("CheckForAction"));
+            }
+        }
+
+        if(level.time % TICRATE == 0)
         {
             UpdateEquipCooldowns();
         }
-	}
+    }
 
 	override bool TryPickup(in out Actor toucher)
     {
         bool pickup = Super.TryPickup(toucher);
-        if (pickup)
+        if(pickup)
         {
 			if(PBX_SEND_TIP)
 			{
@@ -149,8 +159,7 @@ class PBX_ShoulderCannon : CustomInventory
 	{
 		// console.printf("use state called");
 		let ownr = PB_PlayerPrawn(invoker.owner);
-		let revLauncherActive = ownr.player.FindPSprite(-90);
-		if (ownr && !revLauncherActive)
+		if(ownr)
 		{
 			// console.printf("player found, starting overlay");
 			return ResolveState("Startoverlay");
@@ -162,8 +171,10 @@ class PBX_ShoulderCannon : CustomInventory
 	action state checkShoulderCannon()
 	{
 		// console.printf("checking");
-		let revLauncherActive = invoker.owner.player.FindPSprite(-90);
-		if (invoker.pendingSlot != EQUIP_NONE && !revLauncherActive)
+        let pbPlayer = PB_PlayerPrawn(invoker.owner);
+		bool revLauncherActive = pbPlayer && pbPlayer.player.FindPSprite(PB_WeaponBase.PSP_EQUIPMENTLAYER) && (pbPlayer.selectedEquipment is "PB_QuickLauncherToken");
+        
+		if(invoker.pendingSlot != EQUIP_NONE && !revLauncherActive)
 			return handleFireLogic();
 		return ResolveState(null);
 	}
