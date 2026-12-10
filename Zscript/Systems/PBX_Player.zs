@@ -1,7 +1,7 @@
 // This is so the meathook work
 // All credits goes to EmeraldCoasttt and the BDP Team
 class meathook : Inventory {Default {Inventory.MaxAmount 1;}}
-class PBXCore_Player : PB_PlayerPrawn
+class PBX_PlayerPawn : PB_PlayerPrawn
 {
 	Default
 	{
@@ -380,7 +380,7 @@ class PBXCore_Player : PB_PlayerPrawn
                 While (CheckForTargets.Next()) 
 				{
 					CurrentActor = CheckForTargets.Thing;
-					If(CurrentActor && (CurrentActor.bIsMonster && currentactor.bshootable && !currentactor.bfriendly || currentactor is "PBXCore_Player") && CheckSight(CurrentActor,SF_IGNOREWATERBOUNDARY) && currentactor != self)
+					If(CurrentActor && (CurrentActor.bIsMonster && currentactor.bshootable && !currentactor.bfriendly || currentactor is "PBX_PlayerPawn") && CheckSight(CurrentActor,SF_IGNOREWATERBOUNDARY) && currentactor != self)
 					{
 						double dist = Distance3D(CurrentActor);
 						if (dist < 1.0) continue; // skip actors stacked on us
@@ -454,7 +454,7 @@ Class Hook : Actor
 	{
 		//bool isflaming = false;
 		
-		Let HookOwner = PBXCore_Player(Target);
+		Let HookOwner = PBX_PlayerPawn(Target);
 		if(HookOwner)
 		{
 			Vector3 WaistPos = (HookOwner.Pos.X, HookOwner.Pos.Y, HookOwner.Pos.Z + HookOwner.Height / 2.f); // player position
@@ -484,7 +484,7 @@ Class Hook : Actor
 	
 	void InitiateGrapple(Bool Monster)
 	{
-		Let HookOwner = PBXCore_Player(Target);
+		Let HookOwner = PBX_PlayerPawn(Target);
 		
 		Float	PushLength = 4 * 5.5;
 		Vector3 HookPush = SafeUnit3(HookToPlayer) * PushLength;
@@ -502,7 +502,7 @@ Class Hook : Actor
 			    Monster.spawnblood(pos,angle,1);
 
 			monster.a_pain();
-			PBXCore_Player(Target).GrappledMonster = Monster;
+			PBX_PlayerPawn(Target).GrappledMonster = Monster;
 			SetMonsterSpeed(False);
 			A_StartSound("HookMeat", 7);
 		}
@@ -533,7 +533,7 @@ Class Hook : Actor
 	Spawn:
 		OCLW A 0 NoDelay {
         	PBXCore_Debug.Print("Hook Spawned");
-			Let HookOwner = PBXCore_Player(Target);
+			Let HookOwner = PBX_PlayerPawn(Target);
 			A_AlertMonsters();
 			
 			if (target && target.target)
@@ -545,7 +545,7 @@ Class Hook : Actor
 		}
 	Looper:
 		OCLW A 1 {
-			Let HookOwner = PBXCore_Player(Target);
+			Let HookOwner = PBX_PlayerPawn(Target);
         	PBXCore_Debug.Print("Hook is Flying");
 		}
 		Goto despawnhook;
@@ -555,7 +555,7 @@ Class Hook : Actor
 	TillDeathDoesUsApart:
 		OCLW A 1 {
         	PBXCore_Debug.Print("Hook Hit a Wall");
-			Let HookOwner = PBXCore_Player(Target);
+			Let HookOwner = PBX_PlayerPawn(Target);
 			if(!HookOwner.GrappleVel.Length() || !HookOwner)
 			{
 				SetState(FindState("DespawnHook"));
@@ -574,7 +574,7 @@ Class Hook : Actor
 	XDeath:
 		OCLW A 1 {
         	PBXCore_Debug.Print("Hook XDeath");
-			Let HookOwner = PBXCore_Player(Target);
+			Let HookOwner = PBX_PlayerPawn(Target);
 			//SpawnTrail();
 			Let Monster = Actor(Master);
 			InitiateGrapple(True); 
@@ -583,7 +583,7 @@ Class Hook : Actor
 	
 	TillXDeathDoesUsApart:
 		OCLW A 1 {
-			Let HookOwner = PBXCore_Player(Target);
+			Let HookOwner = PBX_PlayerPawn(Target);
 			Let Monster = Actor(Master);
 			If (monster)
 				setorigin(monster.pos+(0,0,monster.height*0.5),TRUE);
@@ -611,7 +611,7 @@ Class Hook : Actor
 	Death:
 		OCLW AAA 0 {
         	PBXCore_Debug.Print("Hook Death");
-			Let HookOwner = PBXCore_Player(Target);
+			Let HookOwner = PBX_PlayerPawn(Target);
 			a_stopsound(194);
 			Let Monster = Actor(Master);
 			if(Monster && MonsterSpeed) { SetMonsterSpeed(True); }
@@ -621,7 +621,7 @@ Class Hook : Actor
 	DespawnHook:
 		OCLW A 0 {
         	PBXCore_Debug.Print("Hook Despawned");
-			Let HookOwner = PBXCore_Player(Target);
+			Let HookOwner = PBX_PlayerPawn(Target);
 			if(HookOwner)
 			{
 				HookOwner.StopHook(true);
@@ -707,7 +707,7 @@ class HookTracer : LineTracer
 {
 	override ETraceStatus TraceCallback()
 	{
-		if(results.HitType == TRACE_HitActor && (results.hitActor.bIsMonster && results.hitActor.bshootable && !results.hitActor.bfriendly || results.hitActor is "PBXCore_Player"))
+		if(results.HitType == TRACE_HitActor && (results.hitActor.bIsMonster && results.hitActor.bshootable && !results.hitActor.bfriendly || results.hitActor is "PBX_PlayerPawn"))
 			return TRACE_Stop;
 		else
 			return TRACE_Skip;

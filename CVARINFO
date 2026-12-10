@@ -147,7 +147,7 @@ server int PBX_LGreenArmor_duration   = 12;
 server int PBX_PinkDebuff_duration    = 4;
 
 //////////////// ITEMS /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-server bool PBX_Items_ShouldCanStart = false;
+server bool PBX_CVAR_SC_START = false;
 server bool PBX_SC_UseAmmo = true;
 server int PBX_SC_FlameBelchAmmoUse = 20;
 server int PBX_SC_IceBombAmmoUse = 1;

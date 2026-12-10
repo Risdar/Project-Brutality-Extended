@@ -262,7 +262,10 @@ OptionMenu "PBX_Weapons_Menu"
     StaticText " "
     Slider "$PBX_MENU_COOLDOWN_MEATHOOK",        "PBX_COOLDOWN_MEATHOOK",        1, 500, 1
     Slider "$PBX_MENU_COOLDOWN_COIN",           "PBX_COOLDOWN_COIN",           1, 500, 1
-    SafeCommand "$PBX_MENU_COOLDOWN_RESET", "resetcvar PBX_COOLDOWN_COIN; resetcvar PBX_CVAR_SECRET_WEAPONS_SPAWN_CHANCE; resetcvar PBX_COOLDOWN_MEATHOOK;"
+    StaticText " "
+    Slider      "$PBX_MENU_JETPACK_FUEL_USE",    "PBX_JetPack_FuelUse",         1, 500, 1
+    StaticText " "
+    SafeCommand "$PBX_MENU_COOLDOWN_RESET", "resetcvar PBX_COOLDOWN_COIN; resetcvar PBX_CVAR_SECRET_WEAPONS_SPAWN_CHANCE; resetcvar PBX_COOLDOWN_MEATHOOK; resetcvar PBX_JetPack_FuelUse;"
     StaticText " "
 }
 
@@ -319,12 +322,11 @@ OptionMenu "PBX_Items_Menu"
 	Class "PB_OptionMenu"
     Position	-48
     StaticText	"--------- Items Settings ---------", 1
-    Option      "$PBX_ITEMS_START_WITH_SHOULDERCANNON",     "PBX_Items_ShouldCanStart", "OnOff", "PBX_COMPAT_GLORYKILL",1,1
+    Option      "$PBX_ITEMS_START_WITH_SHOULDERCANNON",     "PBX_CVAR_SC_START", "OnOff", "PBX_COMPAT_GLORYKILL",1,1
     Option      "$PBX_ITEMS_SHOULDCANNON_USEAMMO",          "PBX_SC_UseAmmo", "OnOff"
     Slider      "$PBX_SC_FlameBelchAmmoUse",                "PBX_SC_FlameBelchAmmoUse",    1, 500, 1
     Slider      "$PBX_SC_IceBombAmmoUse",                   "PBX_SC_IceBombAmmoUse",       1, 500, 1
-    Slider      "$PBX_JetPack_FuelUse",                     "PBX_JetPack_FuelUse",         1, 500, 1
-    SafeCommand "$PBX_ITEMS_MENU_RESET_SETTINGS", "set PBX_SPAWN_FLAGS_ITEMS 0; resetcvar PBX_Items_ShouldCanStart; resetcvar PBX_SC_UseAmmo; resetcvar PBX_SC_FlameBelchAmmoUse; resetcvar PBX_SC_IceBombAmmoUse; resetcvar PBX_JetPack_FuelUse;"
+    SafeCommand "$PBX_ITEMS_MENU_RESET_SETTINGS", "set PBX_SPAWN_FLAGS_ITEMS 0; resetcvar PBX_CVAR_SC_START; resetcvar PBX_SC_UseAmmo; resetcvar PBX_SC_FlameBelchAmmoUse; resetcvar PBX_SC_IceBombAmmoUse;"
     StaticText " "
 }
 

@@ -28,7 +28,7 @@ extend class PBX_CSSG
 //////////////////////////// FUNCTIONS ////////////////////////////////////////////////////////////////////////////////////
 	action void A_trymeathook(int meathookrange = 256)
 	{
-		let pbxplr = PBXCore_Player(invoker.owner);
+		let pbxplr = PBX_PlayerPawn(invoker.owner);
 		if(!pbxplr)
 		{
 			A_Print("$PBX_CSSG_NOPLAYER");
@@ -56,13 +56,13 @@ extend class PBX_CSSG
 
 	action void CSSG_CutMeathook()
 	{
-		let pbxplr = PBXCore_Player(invoker.owner);
+		let pbxplr = PBX_PlayerPawn(invoker.owner);
 		if(pbxplr) pbxplr.StopHook(true);
 	}
 
 	action state CSSG_Ready()
 	{
-		let pbxplr = PBXCore_Player(invoker.owner);
+		let pbxplr = PBX_PlayerPawn(invoker.owner);
 		if(pbxplr && pbxplr.Grappled)
 			return A_DoPBWeaponAction(WRF_NOSWITCH|WRF_DISABLESWITCH);	
 

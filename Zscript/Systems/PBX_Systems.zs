@@ -49,6 +49,11 @@ class PBX_Handler : EventHandler
             pm.giveinventory("PBX_Prosurv_Ballista",1);
         }
 
+		if(PBX_CVAR_SC_START) 
+        {
+            pm.giveinventory("PBX_ShoulderCannon",1);
+        }
+
         if(!pm.FindInventory("PBX_Armors_TipsManager"))
         {
             pm.giveinventory("PBX_Armors_TipsManager",1);

@@ -3,16 +3,15 @@ RepairKit/Pickup	REPRPKUP
 RepairKit/Use		REPRUSE
 
 // Shoulder Cannon
-Equip_Activate	 "Sounds/FlameBelch/cannonlaunch.ogg"
-Equip_Iceready	 "Sounds/FlameBelch/icebombready.ogg"
-Equip_flameready "Sounds/FlameBelch/flamebelchready.ogg"
-Equip_notready	 "Sounds/FlameBelch/equipnotready.ogg"
-Flame_belch1	 "Sounds/FlameBelch/flamebelch1.ogg"
-Flame_belch2	 "Sounds/FlameBelch/flamebelch2.ogg"
-Flame_belch3	 "Sounds/FlameBelch/flamebelch3.ogg"
-Flame_belch4	 "Sounds/FlameBelch/flamebelch4.ogg"
-
-FlameBelch/FlameCrackle "Sounds/FlameBelchFlameCrackle/FlameBelchFlameCrackle.ogg"
+Equip_Activate	 "Sounds/Items/FlameBelch/cannonlaunch.ogg"
+Equip_Iceready	 "Sounds/Items/FlameBelch/icebombready.ogg"
+Equip_flameready "Sounds/Items/FlameBelch/flamebelchready.ogg"
+Equip_notready	 "Sounds/Items/FlameBelch/equipnotready.ogg"
+Flame_belch1	 "Sounds/Items/FlameBelch/flamebelch1.ogg"
+Flame_belch2	 "Sounds/Items/FlameBelch/flamebelch2.ogg"
+Flame_belch3	 "Sounds/Items/FlameBelch/flamebelch3.ogg"
+Flame_belch4	 "Sounds/Items/FlameBelch/flamebelch4.ogg"
+FlameBelch/FlameCrackle "Sounds/Items/FlameBelchFlameCrackle/FlameBelchFlameCrackle.ogg"
 
 $Volume FlameBelch/FlameCrackle 0.2
 $Limit  FlameBelch/FlameCrackle 2

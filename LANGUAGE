@@ -59,6 +59,8 @@ TIP_PBX_COOLDOWN_MEATHOOK    = "CSSG's Meathook cooldown (In Seconds)";
 
 PBX_MENU_COOLDOWN_COIN = "Thrown Coin's Cooldown";
 
+PBX_MENU_JETPACK_FUEL_USE = "Jet Pack Fuel Use";
+
 PBX_MENU_COOLDOWN_RESET = "Reset Cooldowns";
 
 //////////////////////////// HUD ///////////////////////////////////////////////////////////////////////////////
