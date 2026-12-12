@@ -289,14 +289,14 @@ class PBX_PowerDeflect : Powerup
 				|| !(ob is "PB_Monster_Projectile")
 			);
 
-			if (shouldTrack) continue;
+			if(shouldTrack) continue;
 			
 			// console.printf("projectile tracked");
 			double v = ob.vel.Length();	// speed of projectile
 			double ang = VectorAngle(ob.vel.x, ob.vel.y);	// direction of projectile
 			double dist = ob.Distance3D(Owner);	// distance from player
 
-			if (dist > 35*v) continue;	// too far away, no need to deflect
+			if(dist > 35*v) continue;	// too far away, no need to deflect
 			
 			zeroTurn = !zeroTurn;
 			
@@ -304,11 +304,11 @@ class PBX_PowerDeflect : Powerup
 			double angleToPlayer = VectorAngle(vecToPlayer.x, vecToPlayer.y); // direction from projectile to player
 			double angleDelta = deltaangle(ang, angleToPlayer);	// how much the projectile is off
 			
-			if (abs(angleDelta) > 60) continue;	// not going to player (too much off)
+			if(abs(angleDelta) > 60) continue;	// not going to player (too much off)
 			
 			double newDiff;		// new direction difference
-			if (angleDelta < 0) newDiff = 3.0;
-			else if (angleDelta > 0 || zeroTurn) newDiff = -3.0;
+			if(angleDelta < 0) newDiff = 3.0;
+			else if(angleDelta > 0 || zeroTurn) newDiff = -3.0;
 			else newDiff = 3.0;
 			
 			ang += newDiff;

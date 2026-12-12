@@ -65,7 +65,7 @@ extend class PBX_WeaponBase
     protected 
     void SetupPuff()
     {
-        if (!owner || !owner.player || !owner.player.mo) 
+        if(!owner || !owner.player || !owner.player.mo) 
         { 
             return; 
         }
@@ -98,7 +98,7 @@ extend class PBX_WeaponBase
     protected 
     void ShowLaserSight(PBX_LaserColor laserColor)
     {
-        if (!owner || !owner.player || !owner.player.mo) 
+        if(!owner || !owner.player || !owner.player.mo) 
         { 
             return; 
         }
@@ -133,7 +133,7 @@ extend class PBX_WeaponBase
                                     , lFlags
                                     );
 
-        if (!tempPuff || !mLaserPuff) 
+        if(!tempPuff || !mLaserPuff) 
         { 
             return; 
         }
@@ -168,7 +168,7 @@ extend class PBX_WeaponBase
                                     , lFlags
                                     );
 
-        if (!tempPuff) 
+        if(!tempPuff) 
         { 
             return; 
         }
@@ -189,7 +189,7 @@ extend class PBX_WeaponBase
         vector3 relPos = targetPos - a.pos;
         int     nSteps = int(distance / mBeamStep);
 
-        if (nSteps == 0) 
+        if(nSteps == 0) 
         { 
             return; 
         }
@@ -224,23 +224,24 @@ mixin class PBX_LaserSight
     private 
     void PBX_SpawnLaserSight(PBX_LaserColor laserColor = RED_DOT, StateLabel defaultReadyState = "Ready3", StateLabel defaultDualState = "ReadyDualWield")
     {
-        if (!GetLaserActive() || PB_executingEnemy() || !mLaserInitialized || !mLaserPuff)
+        // Setup
+        if(!GetLaserActive() || !mLaserInitialized || !mLaserPuff)
         {
             SetupPuff();
             return;
         }
 
         let psp = owner.player.FindPSprite(PSP_WEAPON);
-        if (!psp) return;
+        if(!psp) return;
 
-        // Check ledge grab or using equipment
-        if (owner.CountInv("Grabbing_A_Ledge") > 0 || PB_usingEquipment())
+        // First Check
+        if(owner.CountInv("Grabbing_A_Ledge") > 0 || PB_usingEquipment() || PB_executingEnemy())
         {
             ClearPuff();
             return;
         }
 
-        // Check Ready States
+        // Second Check
         bool inReady = InStateSequence(psp.curstate, ResolveState(defaultReadyState))
                     || InStateSequence(psp.curstate, ResolveState(defaultDualState));
 

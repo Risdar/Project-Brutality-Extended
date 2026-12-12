@@ -1,8 +1,8 @@
 class BDPGMGlobalMaths {
 	/// Returns the sign of s.
 	static int sign(double s) {
-		if (s > 0) return 1;
-		if (s < 0) return -1;
+		if(s > 0) return 1;
+		if(s < 0) return -1;
 		return 0;
 	}
 
@@ -28,7 +28,7 @@ class BDPGMGlobalMaths {
 
 	/// Returns if two values are close enough to be considered equal.
 	static bool closeEnough(double a, double b, double epsilon = double.epsilon) {
-		if (a == b) return true;
+		if(a == b) return true;
 		return abs(a - b) <= epsilon;
 	}
 
@@ -69,12 +69,12 @@ class BDPGMGlobalMaths {
 	// Converts from Normalised Device Coordinates to Viewport coordinates.
 	// This is `ui` scope to safely access `screenblocks`.
 	static ui Vector2 ndcToViewport(Vector3 ndcCoords, bool useScreenblocks = true) {
-		if (useScreenblocks) {
+		if(useScreenblocks) {
 			int viewwindowx, viewwindowy, viewwidth, viewheight;
 			[viewwindowx, viewwindowy, viewwidth, viewheight] = Screen.getViewWindow();
 			int screenHeight = Screen.getHeight();
 			int height = screenHeight;
-			if (screenblocks < 10) {
+			if(screenblocks < 10) {
 				height = (screenblocks * screenHeight / 10) & ~7;
 			}
 			int bottom = screenHeight - (height + viewwindowy - ((height - viewheight) / 2));
@@ -97,16 +97,16 @@ class BDPGMGlobalMaths {
 	static OutCode computeOutcode(Vector2 point, Vector2 min, Vector2 max) {
 		OutCode code = OUT_Inside;
 		
-		if (point.x < min.x) {
+		if(point.x < min.x) {
 			code |= OUT_Left;
 		}
-		else if (point.x > max.x) {
+		else if(point.x > max.x) {
 			code |= OUT_Right;
 		}
-		if (point.y < min.y) {
+		if(point.y < min.y) {
 			code |= OUT_Top;
 		}
-		else if (point.y > max.y) {
+		else if(point.y > max.y) {
 			code |= OUT_Bottom;
 		}
 		
@@ -120,35 +120,35 @@ class BDPGMGlobalMaths {
 		
 		while (true) {
 			// trivial accept - points are both on screen
-			if ((outcode0 | outcode1) == 0) {
+			if((outcode0 | outcode1) == 0) {
 				return true, point0, point1;
 			}
 			// trivial reject - points are in the same region offscreen
-			else if ((outcode0 & outcode1) != 0) {
+			else if((outcode0 & outcode1) != 0) {
 				return false, point0, point1;
 			}
 			else {
 				Vector2 new;
 				OutCode outcodeOut = (outcode0 != 0) ? outcode0 : outcode1;
 				
-				if ((outcodeOut & OUT_Bottom) != 0) {
+				if((outcodeOut & OUT_Bottom) != 0) {
 					new.x = point0.x + (point1.x - point0.x) * (max.y - point0.y) / (point1.y - point0.y);
 					new.y = max.y;
 				}
-				else if ((outcodeOut & OUT_Top) != 0) {
+				else if((outcodeOut & OUT_Top) != 0) {
 					new.x = point0.x + (point1.x - point0.x) * (min.y - point0.y) / (point1.y - point0.y);
 					new.y = min.y;
 				}
-				else if ((outcodeOut & OUT_Right) != 0) {
+				else if((outcodeOut & OUT_Right) != 0) {
 					new.y = point0.y + (point1.y - point0.y) * (max.x - point0.x) / (point1.x - point0.x);
 					new.x = max.x;
 				}
-				else if ((outcodeOut & OUT_Left) != 0) {
+				else if((outcodeOut & OUT_Left) != 0) {
 					new.y = point0.y + (point1.y - point0.y) * (min.x - point0.x) / (point1.x - point0.x);
 					new.x = min.x;
 				}
 				
-				if (outcodeOut == outCode0) {
+				if(outcodeOut == outCode0) {
 					point0.x = new.x;
 					point0.y = new.y;
 					outCode0 = computeOutCode(point0, min, max);
@@ -167,7 +167,7 @@ class BDPGMGlobalMaths {
 	static double normalize180(double ang) {
 		ang = ang % 360;
 		ang = (ang + 360) % 360;
-		if (ang > 180) ang -= 360;
+		if(ang > 180) ang -= 360;
 		return ang;
 	}
 }

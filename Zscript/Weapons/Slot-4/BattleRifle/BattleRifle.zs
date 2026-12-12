@@ -245,10 +245,10 @@ class PBX_BDPBattleRifle : PBX_WeaponBase
 			BR45 DEF 1;
 			BR45 GHB 1 {
 				// Track button release
-				if (!(player.cmd.buttons & BT_ATTACK))
+				if(!(player.cmd.buttons & BT_ATTACK))
 					invoker.mSemiClear = true;
 				// Refire only if button was released and pressed again
-				if (invoker.mSemiClear && PlayerPressedOnce(BT_ATTACK))
+				if(invoker.mSemiClear && PlayerPressedOnce(BT_ATTACK))
 					return resolvestate("Fire");
 				return A_DoPBWeaponAction(WRF_ALLOWRELOAD | WRF_NOFIRE | WRF_NOPRIMARY);
 			}
@@ -272,10 +272,10 @@ class PBX_BDPBattleRifle : PBX_WeaponBase
 			BR4Z D 3 Bright;
 			BR4Z DDDDDDDDD 1 Bright {
 				// Track button release
-				if (!(player.cmd.buttons & BT_ATTACK))
+				if(!(player.cmd.buttons & BT_ATTACK))
 					invoker.mSemiClear = true;
 				// Refire only if button was released and repressed
-				if (invoker.mSemiClear && PlayerPressedOnce(BT_ATTACK))
+				if(invoker.mSemiClear && PlayerPressedOnce(BT_ATTACK))
 					return resolvestate("Fire2");
 
 				return A_DoPBWeaponAction(WRF_ALLOWRELOAD | WRF_NOFIRE | WRF_NOPRIMARY);

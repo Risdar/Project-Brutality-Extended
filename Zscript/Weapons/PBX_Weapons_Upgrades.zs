@@ -163,7 +163,7 @@ class CSSGUpgradeBase : PBX_UpgradeBase abstract
 			TNT1 A 0 {
 				A_GiveInventory("PB_Shell",12);
 				
-				if (PBX_SEND_TIP)
+				if(PBX_SEND_TIP)
 				{
 					Array<String> tips;
 					tips.Push("$PBX_CSSGUpgrade_Tip1");

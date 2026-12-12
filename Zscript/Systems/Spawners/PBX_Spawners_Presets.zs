@@ -93,28 +93,28 @@ class PBX_SpawnPresets
 	static void SetInt(Name cvarName, int value)
 	{
 		let cv = CVar.FindCVar(cvarName);
-		if (cv) cv.SetInt(value);
+		if(cv) cv.SetInt(value);
 	}
 
 	private 
 	static void SetBool(Name cvarName, bool value)
 	{
 		let cv = CVar.FindCVar(cvarName);
-		if (cv) cv.SetBool(value);
+		if(cv) cv.SetBool(value);
 	}
 
 	private 
 	static void ClearFlags(Name cvarName, int bits)
 	{
 		let cv = CVar.FindCVar(cvarName);
-		if (cv) cv.SetInt(cv.GetInt() & ~bits);
+		if(cv) cv.SetInt(cv.GetInt() & ~bits);
 	}
 
 	private 
 	static void SetFlags(Name cvarName, int bits)
 	{
 		let cv = CVar.FindCVar(cvarName);
-		if (cv) cv.SetInt(cv.GetInt() | bits);
+		if(cv) cv.SetInt(cv.GetInt() | bits);
 	}
 }
 
@@ -141,7 +141,7 @@ class OptionMenuItemSpawnPreset : OptionMenuItemSubmenu
 
     override bool MenuEvent(int mkey, bool fromcontroller)
     {
-        if (mkey == Menu.MKEY_MBYes)
+        if(mkey == Menu.MKEY_MBYes)
         {
             Menu.MenuSound("menu/choose");
             PBX_SpawnPresets.Apply(mAction);

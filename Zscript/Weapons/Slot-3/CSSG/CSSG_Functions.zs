@@ -600,13 +600,13 @@ extend class PBX_CSSG
 	{
 		if(FindInventory("SelectCSG_SwitchMenu"))
 			return SWITCH_MENU;
-		else if (FindInventory("SelectCSG_SwitchHook"))
+		else if(FindInventory("SelectCSG_SwitchHook"))
 			return HOOK_ALTFIRE;
-		else if (FindInventory("SelectCSG_SwitchSingle"))
+		else if(FindInventory("SelectCSG_SwitchSingle"))
 			return SINGLE_ALTFIRE;
-		else if (FindInventory("SelectCSG_No"))
+		else if(FindInventory("SelectCSG_No"))
 			return NO_UPGRADE;
-		else if (FindInventory("PBX_CloseWheel"))
+		else if(FindInventory("PBX_CloseWheel"))
 			return CLOSE_WHEEL;
 		else
 			return SKIP_FUNCTION;

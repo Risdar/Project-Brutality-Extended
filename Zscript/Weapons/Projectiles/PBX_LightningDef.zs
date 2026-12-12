@@ -67,7 +67,7 @@ class Tesla_LightningBall : PB_ProjectileAlt
 
     override void Tick()
 	{
-		if (isFrozen() || level.isFrozen() || health <= 0) return;
+		if(isFrozen() || level.isFrozen() || health <= 0) return;
         // changeShade(); // I'll just disable it for now
 
         if(mLightningCharge > 0 && health > 0)
@@ -369,7 +369,7 @@ class TPortLightningWave : actor
                         Random[sfx](-ofs[i], ofs[i]),
                         0, 0, 0, 0, 0, spawnAngle[i]);
 
-                    if (actor)
+                    if(actor)
                         actor.scale = (scale[i], scale[i]);
                 }
             }

@@ -62,7 +62,7 @@ class PBX_ProsurvBlaster : PBX_WeaponBase
     override void DoEffect() 
 	{
 		super.DoEffect();
-        if (level.isFrozen()) return;
+        if(level.isFrozen()) return;
         if(!owner || !owner.player || !owner.player.readyweapon) return;
 
         // This way the blaster will always recharge even if not selected
@@ -88,7 +88,7 @@ class PBX_ProsurvBlaster : PBX_WeaponBase
 
         for (int i = 0; i < blockedStates.Size(); i++)
         {
-            if (InStateSequence(psp.curstate, ResolveState(blockedStates[i]))) return;
+            if(InStateSequence(psp.curstate, ResolveState(blockedStates[i]))) return;
         }
 
         // Give the charge every this amount of tic
@@ -249,12 +249,12 @@ class PBX_ProsurvBlaster : PBX_WeaponBase
             BRGF B 1 fireweapon(2);
             BRGF C 1 fireweapon(3);
             BRGF DC 1 {
-                if (JustPressed(BT_ATTACK) && invoker.ammo1.amount > 0) 
+                if(JustPressed(BT_ATTACK) && invoker.ammo1.amount > 0) 
                     return ResolveState("Fire");
                 return ResolveState(null);
             }
             BRGT AAAAAAA 1 {
-                if (JustPressed(BT_ATTACK) && invoker.ammo1.amount > 0) 
+                if(JustPressed(BT_ATTACK) && invoker.ammo1.amount > 0) 
                     return ResolveState("Fire");
                 return ResolveState(null);
             }
@@ -270,7 +270,7 @@ class PBX_ProsurvBlaster : PBX_WeaponBase
             BRGG H 1 fireweapon(2);
             BRGG I 1 fireweapon(3);
             BRGG JKLFFFFFF 1 {
-                if (JustPressed(BT_ATTACK) && invoker.ammo1.amount > 0) 
+                if(JustPressed(BT_ATTACK) && invoker.ammo1.amount > 0) 
                     return ResolveState("Fire2");
                 return ResolveState(null);
             }

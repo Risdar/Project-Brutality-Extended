@@ -7,7 +7,7 @@
     	case TRACE_HitWall:
     	{
     		vector2 wallnormal = (-lasersight.HitLine.delta.y, lasersight.HitLine.delta.x).unit();
-    		if (!lasersight.LineSide) wallnormal *= -1;
+    		if(!lasersight.LineSide) wallnormal *= -1;
     		targetpos += (wallnormal.x, wallnormal.y, 0) * 2;
     		break;
     	}
@@ -28,13 +28,13 @@
     override void AttachToOwner(Actor other)
     {
         Super.AttachToOwner(other);
-        if (level.MapName ~== "TITLEMAP") return;       // If its the titlemap, return
+        if(level.MapName ~== "TITLEMAP") return;       // If its the titlemap, return
         if(!PBX_CVAR_ASSAULT_RIFLE_START) return;      // If the CVAR is disabled, return
         if(owner.findinventory("DMRUpgraded")) return;  // If the player has the HDMR, return (though this is probably not needed since this function is only called once)
 
         // Force switch
         owner.TakeInventory("PB_DMR",1);
-        if (Owner.player != null) Owner.player.PendingWeapon = self;
+        if(Owner.player != null) Owner.player.PendingWeapon = self;
     }
     // Give the player ammo instead of picking up the weapon if the replace cvar is enabled
     override bool HandlePickup(Inventory item)
@@ -43,7 +43,7 @@
         bool isTitlemap = level.MapName ~== "TITLEMAP";
 
         // This is so you dont need to pick up the upgrade twice
-        if (item is "PB_HDMRUpgrade")
+        if(item is "PB_HDMRUpgrade")
         {
             console.printf("success");
             owner.GiveInventory("PB_DMR",1);
@@ -51,7 +51,7 @@
             return super.HandlePickup(item);
         }
 
-    	if (item.GetClassName() == "PB_DMR" 
+    	if(item.GetClassName() == "PB_DMR" 
             && !isTitlemap                              // If its the titlemap, return
             && PBX_CVAR_ASSAULT_RIFLE_START            // If the CVAR is disabled, return
             && !hasUpgrade)                             // If the player has the HDMR, return

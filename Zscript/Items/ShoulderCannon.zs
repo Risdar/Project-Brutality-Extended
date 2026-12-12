@@ -126,7 +126,7 @@ class PBX_ShoulderCannon : CustomInventory
 	// Called externally to queue a fire request.
 	void RequestFire(int slot)
 	{
-		if (slot < 0 || slot >= EQUIP_COUNT) return;
+		if(slot < 0 || slot >= EQUIP_COUNT) return;
 		pendingSlot = slot;
 	}
 
@@ -137,14 +137,14 @@ class PBX_ShoulderCannon : CustomInventory
 		for (int i = 0; i < EQUIP_COUNT; i++)
 		{
 			// Skip if its ready to use
-			if (isReady[i]) continue;
+			if(isReady[i]) continue;
 
 			// Get the cooldown
 			int coolMax = GetEquipCooldown(i);
 			coolTic[i]++; // count towards it
 
 			// If it has reached the max cooldown, play a sound and set it to ready
-			if (coolTic[i] >= coolMax)
+			if(coolTic[i] >= coolMax)
 			{
 				coolTic[i] = 0;
 				isReady[i] = true;
@@ -189,10 +189,10 @@ class PBX_ShoulderCannon : CustomInventory
 		int mFlameBelchAmmoUse = PBX_SC_FlameBelchAmmoUse;
 		int mIceBombAmmoUse = PBX_SC_IceBombAmmoUse;
 
-		if (slot == EQUIP_FLAMEBELCH)
+		if(slot == EQUIP_FLAMEBELCH)
 		{
 			bool notEnoughAmmo = CountInv(FUEL_AMMO) < mFlameBelchAmmoUse;
-			if ((useELAmmo && notEnoughAmmo) || !invoker.isReady[EQUIP_FLAMEBELCH])
+			if((useELAmmo && notEnoughAmmo) || !invoker.isReady[EQUIP_FLAMEBELCH])
 			{
 				A_Print(notEnoughAmmo ? "$SHOULDCANNON_NOFUEL" : "$SHOULDCAN_FLAMNOTREADY");
 				A_StartSound("Equip_notready",CHAN_AUTO,CHANF_OVERLAP);
@@ -200,14 +200,14 @@ class PBX_ShoulderCannon : CustomInventory
 			}
 
 			invoker.isReady[EQUIP_FLAMEBELCH] = false;
-			if (useELAmmo) TakeInventory(FUEL_AMMO, mFlameBelchAmmoUse);
+			if(useELAmmo) TakeInventory(FUEL_AMMO, mFlameBelchAmmoUse);
 			A_Overlay(FLAMEBELCH_LAYER, "FireFlameBelch");
 			return ResolveState("CheckForAction");
 		}
-		if (slot == EQUIP_ICEBOMB)
+		if(slot == EQUIP_ICEBOMB)
 		{
 			bool notEnoughAmmo = CountInv(ROCKET_AMMO) < mIceBombAmmoUse;
-			if ((useELAmmo && notEnoughAmmo) || !invoker.isReady[EQUIP_ICEBOMB])
+			if((useELAmmo && notEnoughAmmo) || !invoker.isReady[EQUIP_ICEBOMB])
 			{
 				A_Print(notEnoughAmmo ? "$SHOULDCANNON_NOROCKET" : "$SHOULDCAN_ICENOTREADY");
 				A_StartSound("Equip_notready",CHAN_AUTO,CHANF_OVERLAP);
@@ -215,7 +215,7 @@ class PBX_ShoulderCannon : CustomInventory
 			}
 
 			invoker.isReady[EQUIP_ICEBOMB] = false;
-			if (useELAmmo) TakeInventory(ROCKET_AMMO, mIceBombAmmoUse);
+			if(useELAmmo) TakeInventory(ROCKET_AMMO, mIceBombAmmoUse);
 			A_Overlay(ICEBOMB_LAYER, "FireIceBomb");
 			A_OverlayFlags(ICEBOMB_LAYER, PSPF_FLIP|PSPF_MIRROR, true); // flip the layer so its on the right side
 			return ResolveState("CheckForAction");
@@ -225,19 +225,19 @@ class PBX_ShoulderCannon : CustomInventory
 
 	clearscope int GetEquipCooldown(int slot) const
 	{
-		if (slot < 0 || slot >= EQUIP_COUNT) return 0;
+		if(slot < 0 || slot >= EQUIP_COUNT) return 0;
 		return EquipDefaultCool[slot];
 	}
 
 	clearscope bool IsEquipReady(int slot) const
 	{
-		if (slot < 0 || slot >= EQUIP_COUNT) return false;
+		if(slot < 0 || slot >= EQUIP_COUNT) return false;
 		return isReady[slot];
 	}
 
 	clearscope double GetCooldownFraction(int slot) const
 	{
-		if (slot < 0 || slot >= EQUIP_COUNT || isReady[slot]) return 1.0;
+		if(slot < 0 || slot >= EQUIP_COUNT || isReady[slot]) return 1.0;
 		int coolMax = GetEquipCooldown(slot);
 		return coolMax > 0 ? double(coolTic[slot]) / coolMax : 1.0;
 	}

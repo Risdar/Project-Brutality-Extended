@@ -99,7 +99,7 @@ class PBX_EternalMinigun : PBX_WeaponBase
     override void DoEffect() 
 	{
 		super.DoEffect();
-        if (level.isFrozen()) return;
+        if(level.isFrozen()) return;
         If(!owner || !owner.player || !owner.player.readyweapon) return;
 
         let weap = PBX_EternalMinigun(owner.FindInventory("PBX_EternalMinigun"));

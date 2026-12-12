@@ -63,7 +63,7 @@ class PBX_CyberdemonRL : PBX_WeaponBase
 	override bool TryPickup(in out Actor toucher)
     {
         bool pickup = Super.TryPickup(toucher);
-        if (pickup && !mDurabilityGiven)
+        if(pickup && !mDurabilityGiven)
 		{
 			toucher.A_giveinventory(DURABILITY_NAME,DURABILITY);
 			mDurabilityGiven = true;

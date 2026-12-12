@@ -199,12 +199,12 @@ class PBX_DeagleEdited : PBX_WeaponBase
 			TNT1 A 0 A_jumpif(PB_GetChamberEmpty(),"EndFireNoAmmo");
 			D2E0 E 1;
 			D2E0 FG 1 {
-				if (JustPressed(BT_ATTACK))
+				if(JustPressed(BT_ATTACK))
 					return resolvestate("Fire");
 				return resolvestate(null);
 			}
 			D4E0 EEEE 1 {
-				if (JustPressed(BT_ATTACK))
+				if(JustPressed(BT_ATTACK))
 					return resolvestate("Fire");
 				return A_DoPBWeaponAction(WRF_ALLOWRELOAD|WRF_NOPRIMARY);
 			}
@@ -215,7 +215,7 @@ class PBX_DeagleEdited : PBX_WeaponBase
 			D2E2 E 1;
 			D2E2 FG 1;
 			D1E0 AAAA 1 {
-				if (JustPressed(BT_ATTACK))
+				if(JustPressed(BT_ATTACK))
 					return resolvestate("Fire");
 				return A_DoPBWeaponAction(WRF_ALLOWRELOAD|WRF_NOPRIMARY);
 			}
@@ -782,14 +782,14 @@ class PBX_DeagleEdited : PBX_WeaponBase
 					if(!PressingAltfire() || JustReleased(BT_ALTATTACK))
 						return resolvestate("Zoomout");
 					
-					if (PressingFire() && PressingAltfire() && CountInv(invoker.ammotype2) > 0)
+					if(PressingFire() && PressingAltfire() && CountInv(invoker.ammotype2) > 0)
 							return resolvestate("Fire2");
 					
 					return A_DoPBWeaponAction(WRF_ALLOWRELOAD|WRF_NOSECONDARY);
 				}
 				else 
 				{
-					if (PressingFire() && CountInv(invoker.ammotype2) > 0 )
+					if(PressingFire() && CountInv(invoker.ammotype2) > 0 )
 						return resolvestate("Fire2");
 					
 					return A_DoPBWeaponAction(WRF_ALLOWRELOAD);
@@ -831,7 +831,7 @@ class PBX_DeagleEdited : PBX_WeaponBase
 			D3E0 E 1 A_ZoomFactor(1.25);
 			D3E0 F 1;
 			D3E0 GH 1 {
-				if (JustPressed(BT_ATTACK) && (PressingAltfire() || !Cvar.GetCvar("pb_toggle_aim_hold",player).getbool()))
+				if(JustPressed(BT_ATTACK) && (PressingAltfire() || !Cvar.GetCvar("pb_toggle_aim_hold",player).getbool()))
 					return resolvestate("Fire2");
 				return resolvestate(null);
 			}
@@ -842,14 +842,14 @@ class PBX_DeagleEdited : PBX_WeaponBase
 				{
 					if(JustReleased(BT_ALTATTACK))
 						return resolvestate("Zoomout");
-					if (JustPressed(BT_ATTACK) && PressingAltfire())
+					if(JustPressed(BT_ATTACK) && PressingAltfire())
 							return resolvestate("Fire2");
 				}
 				else 
 				{
 					if(PressingAltfire())
 						return resolvestate("Zoomout");
-					if (JustPressed(BT_ATTACK))
+					if(JustPressed(BT_ATTACK))
 							return resolvestate("Fire2");
 					//A_Refire("Fire2");
 				}

@@ -45,11 +45,11 @@ class PBX_LightningController : Thinker
 
 	static PBX_LightningController L_Attach(Actor who)
 	{
-		if (!who) return null;
+		if(!who) return null;
 
 		foreach (PBX_LightningController controller : ThinkerIterator.Create('PBX_LightningController', PBX_LightningController.ACC_STATNUM))
 		{
-			if (controller && controller.ac_lightningOrigin == who)
+			if(controller && controller.ac_lightningOrigin == who)
 			{
 				return controller;
 				break;
@@ -63,11 +63,11 @@ class PBX_LightningController : Thinker
 
 	static clearscope bool L_IsControlled(Actor who)
 	{
-		if (!who) return false;
+		if(!who) return false;
 
 		foreach (PBX_LightningController controller : ThinkerIterator.Create('PBX_LightningController', PBX_LightningController.ACC_STATNUM))
 		{
-			if (controller && controller.ac_lightningOrigin == who)
+			if(controller && controller.ac_lightningOrigin == who)
 			{
 				return true;
 				break;
@@ -91,7 +91,7 @@ class PBX_LightningController : Thinker
 	// in weapons.
 	static clearscope double L_GetAttackHeight(PlayerPawn source)
 	{
-		if (!source || !source.player)
+		if(!source || !source.player)
 			return 0;
 		
 		let player = source.player;
@@ -108,7 +108,7 @@ class PBX_LightningController : Thinker
 	{
 		Quat dir = Quat.FromAngles(viewAngles.x, viewAngles.y, viewAngles.z);
 		vector3 ofs = dir * (offset.x, -offset.y, offset.z);
-		if (isPosition)
+		if(isPosition)
 		{
 			return Level.Vec3Offset(startpos, ofs);
 		}
@@ -121,10 +121,10 @@ class PBX_LightningController : Thinker
 	// to define horizontal and vertical offset, like in A_SpawnProjectile
 	static Vector3 L_GetBeamAttachPos(Actor source, double horOfs = 0, double vertOfs = 0)
 	{
-		if (!source)
+		if(!source)
 			return (0,0,0);
 		Vector3 spos;
-		if (source.player)
+		if(source.player)
 		{
 			spos = L_RelativeToGlobalCoords((source.pos.xy, source.player.viewz), (source.angle, source.pitch, source.roll), (source.radius, horOfs, vertOfs), true);
 		}
@@ -147,13 +147,13 @@ class PBX_LightningController : Thinker
 	// parent       : set by L_ExtendChain(), creates new chain parented to the same controller
 	static PBX_LightningController L_StartChain(Actor damageSource, Actor victim, int damage, double range, int duration = 1, int delay = 0, int maxChains = 1, int maxLinks = 0, int damageFrequency = 1, name damageType = 'plasma', PBX_LightningController parent = null)
 	{
-		if (!damageSource || !victim)
+		if(!damageSource || !victim)
 		{
 			return null;
 		}
 
 		PBX_LightningController c = PBX_LightningController.L_Attach(victim);
-		if (c)
+		if(c)
 		{
 			c.ac_parentController  = parent;
 			c.ac_stage             = parent ? parent.ac_stage + 1 : 1;
@@ -182,7 +182,7 @@ class PBX_LightningController : Thinker
 	// to the other actor:
 	void L_ExtendChainTo(Actor nextVictim)
 	{
-		if (!nextVictim || !ac_damageSource)
+		if(!nextVictim || !ac_damageSource)
 			return;
 
 		L_StartChain(ac_damagesource, nextVictim, ac_damagePerArc, ac_maxDistance, ac_duration_init, ac_delay_init, ac_maxChains, ac_maxLinks, ac_damageFrequency, ac_DamageType, self);
@@ -219,7 +219,7 @@ class PBX_LightningController : Thinker
 			// get the next lightning pos, randomly offset
 			// around aligned position (for all steps but
 			// the last one):
-			if (d < dist - nextStep)
+			if(d < dist - nextStep)
 			{
 				nextPos = Level.Vec3Offset(vecPos,
 					(frandom[lightningpart](-ofss, ofss),
@@ -265,7 +265,7 @@ class PBX_LightningController : Thinker
 	{
 		Vector3 diff = Level.Vec3Diff(from, to); // difference between two points
 		double dist = diff.Length();             // distance from point 1 to point 2
-		if (dist <= 0)
+		if(dist <= 0)
 		{
 			return;
 		}
@@ -284,13 +284,13 @@ class PBX_LightningController : Thinker
 			double len = min(pieceLen, remaining);
 
 			Actor beam = Actor.Spawn("PBX_Tesla_Beam", pos);
-			if (beam)
+			if(beam)
 			{
 				beam.angle = beamAngle;
 				beam.pitch = beamPitch - 90;
 				beam.scale.y = len;
 				beam.scale.x *= size / 10.0;
-				if (playerSource && playerSource.mo)
+				if(playerSource && playerSource.mo)
 				{
 					beam.vel = playerSource.mo.vel;
 				}
@@ -301,7 +301,7 @@ class PBX_LightningController : Thinker
 		}
 
 		// If spawnspark is true, spawn some sparks at the end position:
-		if (!spawnSpark)
+		if(!spawnSpark)
 		{
 			return;
 		}
@@ -375,7 +375,7 @@ class PBX_LightningController : Thinker
 	// ordered by their distance from the source actor:
 	static void L_AddByDistance(Actor thing, Actor source, out array<Actor> victims)
 	{
-		if (victims.Size() <= 0)
+		if(victims.Size() <= 0)
 		{
 			victims.Push(thing);
 			return;
@@ -389,7 +389,7 @@ class PBX_LightningController : Thinker
 		while (lo < hi)
 		{
 			mid = (lo + hi) / 2;
-			if (distSq <= source.Distance3DSquared(victims[mid]))
+			if(distSq <= source.Distance3DSquared(victims[mid]))
 				hi = mid;
 			else
 				lo = mid + 1;
@@ -413,8 +413,8 @@ class PBX_LightningController : Thinker
 
 	static void L_RemoveInvalidVictimsFromArr(Actor damageSource, Actor source, out array<Actor> victims, double dist = 0.0)
 	{
-		if (victims.Size() <= 0) return;
-		else if (!damageSource || !source)
+		if(victims.Size() <= 0) return;
+		else if(!damageSource || !source)
 		{
 			victims.Clear();
 			return;
@@ -425,7 +425,7 @@ class PBX_LightningController : Thinker
 		for (int i = victims.Size() - 1; i >= 0; i--)
 		{
 			thing = victims[i];
-			if ( !thing                                                   || // null
+			if( !thing                                                   || // null
 			     !PBX_LightningController.L_IsValidVictim(thing, damageSource)    || // not valid
 			     (distSq > 0 && source.Distance3DSquared(thing) > distSq) || // too far
 			     !source.CheckSight(thing)                                 ) // out of LoS
@@ -442,13 +442,13 @@ class PBX_LightningController : Thinker
 		double distSq = dist*dist;
 		foreach (thing : BlockThingsIterator.Create(source, dist))
 		{
-			if ( PBX_LightningController.L_IsValidVictim(thing, damageSource) && // valid
+			if( PBX_LightningController.L_IsValidVictim(thing, damageSource) && // valid
 			     victims.Find(thing) == victims.Size()                && //not yet in array
 			     source.Distance3DSquared(thing) <= distSq            && // close enough
 			     !PBX_LightningController.L_IsControlled(thing)               && // not yet affected by a controller
 			     source.CheckSight(thing)                              )// in LoS
 			{
-				if (maxVictims > 0)
+				if(maxVictims > 0)
 				{
 					PBX_LightningController.L_AddByDistance(thing, source, victims);
 				}
@@ -459,7 +459,7 @@ class PBX_LightningController : Thinker
 			}
 		}
 		// Limit the size of array to maxChains:
-		if (maxVictims > 0 && victims.Size() > maxVictims)
+		if(maxVictims > 0 && victims.Size() > maxVictims)
 		{
 			victims.Delete(maxVictims, victims.Size());
 			victims.ShrinkToFit();
@@ -468,43 +468,43 @@ class PBX_LightningController : Thinker
 
 	override void Tick()
 	{
-		if (!ac_lightningOrigin || ac_lightningOrigin.bDestroyed || 
+		if(!ac_lightningOrigin || ac_lightningOrigin.bDestroyed || 
 			ac_lightningOrigin.bNoSector || !ac_damageSource || 
 			ac_damageSource.bDestroyed || ac_damageSource.bNosector)
 		{
 			Destroy();
 			return;
 		}
-		if (ac_lightningOrigin.IsFrozen())
+		if(ac_lightningOrigin.IsFrozen())
 		{
 			return;
 		}
 		ac_age++;
 		// The first controller gets a signal from child controllers
 		// that it's time to disappear:
-		if (ac_done && !ac_parentController)
+		if(ac_done && !ac_parentController)
 		{
 			bool alldone = true;
 			for (int i = ac_childControllers.Size() - 1; i >= 0; i--)
 			{
 				let ctrl = ac_childControllers[i];
-				if (!ctrl)
+				if(!ctrl)
 				{
 					ac_childControllers.Delete(i);
 					continue;
 				}
-				if (!ctrl.ac_done)
+				if(!ctrl.ac_done)
 				{
 					alldone = false;
 					break;
 				}
 			}
-			if (alldone)
+			if(alldone)
 			{
 				for (int i = ac_childControllers.Size() - 1; i >= 0; i--)
 				{
 					let ctrl = ac_childControllers[i];
-					if (ctrl)
+					if(ctrl)
 					{
 						ctrl.Destroy();
 					}
@@ -514,12 +514,12 @@ class PBX_LightningController : Thinker
 			}
 		}
 
-		if (!ac_done && ac_lightningOrigin)
+		if(!ac_done && ac_lightningOrigin)
 		{
-			if (ac_age <= 1 || ac_damageFrequency <= 1 || ac_age % ac_damageFrequency == 0)
+			if(ac_age <= 1 || ac_damageFrequency <= 1 || ac_age % ac_damageFrequency == 0)
 			{
 				ac_lightningOrigin.DamageMobj(ac_damageSource, ac_damageSource, ac_damagePerArc, ac_DamageType, DMG_THRUSTLESS);
-				if (!ac_lightningOrigin || ac_lightningOrigin.bDestroyed)
+				if(!ac_lightningOrigin || ac_lightningOrigin.bDestroyed)
 				{
 					Destroy();
 					return;
@@ -536,7 +536,7 @@ class PBX_LightningController : Thinker
 			origPos = curPos;
 			for (double ang = 0; ang < 360; ang += angstep)
 			{
-				if (ang < 360 - angstep)
+				if(ang < 360 - angstep)
 				{
 					nextPos.xy = Level.Vec2Offset(ac_lightningOrigin.pos.xy, Actor.RotateVector(hOffset, ang));
 					nextPos.z = ac_lightningOrigin.pos.z + ac_lightningOrigin.height*0.5 + frandom[actlit](-8, 8);
@@ -555,20 +555,20 @@ class PBX_LightningController : Thinker
 			}
 		}
 
-		if (ac_delay > 0)
+		if(ac_delay > 0)
 		{
 			ac_delay--;
 		}
 		
-		else if (ac_duration > 0)
+		else if(ac_duration > 0)
 		{
-			if (ac_maxChains > 0 && ac_stage <= ac_maxLinks)
+			if(ac_maxChains > 0 && ac_stage <= ac_maxLinks)
 			{
 				L_RemoveInvalidVictimsFromArr(ac_damagesource, ac_lightningOrigin, ac_lightningVictims, ac_maxDistance);
 				L_AddValidVictimsToArr(ac_damagesource, ac_lightningOrigin, ac_lightningVictims, ac_maxDistance, ac_maxChains);
 				foreach(thing : ac_lightningVictims)
 				{
-					if (thing)
+					if(thing)
 					{
 						L_ExtendChainTo(thing);
 						L_DrawLightning(L_GetBeamAttachPos(ac_lightningOrigin), L_GetBeamAttachPos(thing));
@@ -642,7 +642,7 @@ class PBXCore_LightningProjectile : PB_ProjectileAlt abstract
 		// By default it stops attacking or making
 		// the zap sound as soon as the projectile
 		// explodes (which removes the bMissile flag):
-		if (!bMissile)
+		if(!bMissile)
 		{
 			A_StopSound(CHAN_VOICE);
 			return;
@@ -656,7 +656,7 @@ class PBXCore_LightningProjectile : PB_ProjectileAlt abstract
 		PBX_LightningController.L_AddValidVictimsToArr(damageSource, self, ac_victims, ac_detectRange, ac_maxvictims);
 
 		// Make sound if there are any victims:
-		if (ac_victims.Size() > 0)
+		if(ac_victims.Size() > 0)
 		{
 			A_StartSound("lightnin/loop", CHAN_VOICE, CHANF_LOOPING);
 		}
@@ -676,7 +676,7 @@ class PBXCore_LightningProjectile : PB_ProjectileAlt abstract
 	override void Tick()
 	{
 		Super.Tick();
-		if (isFrozen()) return;
+		if(isFrozen()) return;
 
 		L_ProjTick();
 	}
@@ -690,7 +690,7 @@ class PBXCore_SparkTracer : LineTracer
 	static bool, Vector3 L_GetHitNormal(Vector3 from, Vector3 dir, double checkDist)
 	{
 		PBXCore_SparkTracer tracer = new('PBXCore_SparkTracer');
-		if (!tracer)
+		if(!tracer)
 		{
 			return false, (0,0,0);
 		}
@@ -717,7 +717,7 @@ class PBXCore_SparkTracer : LineTracer
 				break;
 			case TRACE_HitWall:
 				normal.xy = (-res.HitLine.delta.y, res.HitLine.delta.x).Unit();
-				if (res.Side == Line.front)
+				if(res.Side == Line.front)
 				{
 					normal.xy *= -1;
 				}

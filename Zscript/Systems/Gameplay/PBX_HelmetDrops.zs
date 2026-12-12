@@ -22,7 +22,7 @@ class PBX_HelmetDropHandler : EventHandler
 	// This is the function that finds a pattern in a string with no case sensitivity
 	bool hasString( String s, String pattern )
     {
-		if ( s.Length() < pattern.Length() )
+		if( s.Length() < pattern.Length() )
 		{ // if the string is shorter than the pattern, false
 			return false;
 		}
@@ -44,12 +44,12 @@ class PBX_HelmetDropHandler : EventHandler
 	
 	override void WorldThingDied(WorldEvent e)
 	{
-		if (!e || !e.thing) return;
+		if(!e || !e.thing) return;
 		// in this case "thing" is the actor that died
 		let actor = e.thing;
 		
 		// if the actor isn't a monster, stop
-		if (!actor.bISMONSTER) return;
+		if(!actor.bISMONSTER) return;
 		
         // if helmet drops is disabled, stop
         if(!PBX_CVAR_HELMETDROPS) return;
@@ -75,14 +75,14 @@ class PBX_HelmetDropHandler : EventHandler
 		}
 		
 		// If it's not a special case [and] their name didn't start with the specified alias, stop
-		if (!isSpecial && !stringStartsWith( thingClass, actorAlias )) return;
+		if(!isSpecial && !stringStartsWith( thingClass, actorAlias )) return;
 		
 		bool hasHelmet = isSpecial; // Special case
 		hasHelmet = hasHelmet || hasString( thingClass, targetStr );
 		// [or] if it has the pattern string in its name
 		
 		// If none of the conditions above were met, stop
-		if ( !hasHelmet ) return;
+		if( !hasHelmet ) return;
 		
 		// Gets actor's position
 		vector3 pos = actor.pos;
@@ -104,7 +104,7 @@ class PBX_HelmetDropHandler : EventHandler
 		);
 		
 		// If it failed to spawn, stop
-		if ( !helm ) return;
+		if( !helm ) return;
 		
 		// randomize the helmet's angle
 		helm.angle = random(0, 359);
@@ -113,7 +113,7 @@ class PBX_HelmetDropHandler : EventHandler
 		helm.vel = (xvel, yvel, zvel); // again, a vector3
 		
 		// (Optional) Addition, colors the helmet RED if it was a Commando that died
-		if ( hasString(thingClass, "commando") || hasString(thingClass, "chaingun") )
+		if( hasString(thingClass, "commando") || hasString(thingClass, "chaingun") )
 		{
 			helm.A_SetTranslation("CommandoHelm");
 		}

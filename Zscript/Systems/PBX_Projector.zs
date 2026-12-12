@@ -65,7 +65,7 @@ class PBX_Projector_Handler : EventHandler
             if(!hit) continue;
 
             Actor dacaco = traceData.HitActor;
-            if (!CanRideCaco(dacaco)) continue;
+            if(!CanRideCaco(dacaco)) continue;
 
             mo.A_GiveInventory("PBX_RideableCaco", 1);
             dacaco.Destroy();
@@ -78,11 +78,11 @@ class PBX_Projector_Handler : EventHandler
     {
         if(!(target is "PBX_UpgradeBot") || !player || !player.mo) return;
         double range = player.mo.radius + player.mo.userange;
-        if (distance > range || target.bCorpse || distance == 0) return;
+        if(distance > range || target.bCorpse || distance == 0) return;
 
         DrawPrompt(event, target, label);
 
-        if (PBX_SEND_TIP)
+        if(PBX_SEND_TIP)
         {
             Array<String> tips;
             tips.Push("$PBX_UpgradeBot_Tip1");
@@ -105,36 +105,36 @@ class PBX_Projector_Handler : EventHandler
 
         // Prompt (console player only)
         PlayerInfo cp = players[consolePlayer];
-        if (cp && cp.mo)
+        if(cp && cp.mo)
         {
             PlayerPawn cmo = cp.mo;
             FLineTraceData armorTrace;
             double vh = cp.viewz - cmo.pos.z - cmo.attackZOffset;
             double range = cmo.radius + cmo.userange;
 
-            if (cmo.LineTrace(cmo.angle, range, cmo.pitch, TRF_ALLACTORS, vh, 0, 0, armorTrace))
+            if(cmo.LineTrace(cmo.angle, range, cmo.pitch, TRF_ALLACTORS, vh, 0, 0, armorTrace))
             {
                 let a = PB_Armor(armorTrace.HitActor);
-                if (a && checkArmorPickup(a, cmo)) mArmor = a;
+                if(a && checkArmorPickup(a, cmo)) mArmor = a;
             }
         }
 
         // Swap (every player)
         for (int pn = 0; pn < MAXPLAYERS; pn++)
         {
-            if (!playerInGame[pn]) continue;
+            if(!playerInGame[pn]) continue;
 
             PlayerInfo plr = players[pn];
             PlayerPawn mo = plr.mo;
-            if (!mo || !CheckUseButton(plr)) continue;
+            if(!mo || !CheckUseButton(plr)) continue;
 
             FLineTraceData td;
             double vh = plr.viewz - mo.pos.z - mo.attackZOffset;
             double range = mo.radius + mo.userange;
-            if (!mo.LineTrace(mo.angle, range, mo.pitch, TRF_ALLACTORS, vh, 0, 0, td)) continue;
+            if(!mo.LineTrace(mo.angle, range, mo.pitch, TRF_ALLACTORS, vh, 0, 0, td)) continue;
 
             let arm = PBX_ArmorBase(td.HitActor);
-            if (arm && checkArmorPickup(arm, mo))
+            if(arm && checkArmorPickup(arm, mo))
             {
                 arm.SwapArmor(mo);
             }
@@ -145,10 +145,10 @@ class PBX_Projector_Handler : EventHandler
     private
     play bool checkArmorPickup(PB_Armor arm, Actor toucher)
     {
-        if (!arm || !toucher || !toucher.Player) return false;
+        if(!arm || !toucher || !toucher.Player) return false;
 
         let curArmor = BasicArmor(toucher.FindInventory("BasicArmor"));
-        if (!curArmor) return false;
+        if(!curArmor) return false;
 
         int curAP = toucher.CountInv("BasicArmor");
 
@@ -167,11 +167,11 @@ class PBX_Projector_Handler : EventHandler
     {
         if(!(target is "PBX_WeaponsCache") || !player || !player.mo) return;
         double range = player.mo.radius + player.mo.userange;
-        if (distance > range || target.bCorpse || distance == 0) return;
+        if(distance > range || target.bCorpse || distance == 0) return;
 
         DrawPrompt(event, target, label, offset);
 
-        if (PBX_SEND_TIP)
+        if(PBX_SEND_TIP)
         {
             Array<String> tips;
             tips.Push("$PBX_WeaponsCache_Tip");
@@ -182,13 +182,13 @@ class PBX_Projector_Handler : EventHandler
 //////////////////////////// EVENTS ///////////////////////////////////////////////////////////////////////////////
     override void playerEntered(PlayerEvent event)
     {
-        if (level.mapName == "TITLEMAP")
+        if(level.mapName == "TITLEMAP")
         {
             destroy();
             return;
         }
 
-        if (event.playerNumber != consolePlayer) return;
+        if(event.playerNumber != consolePlayer) return;
         mTranslator = NULL;
     }
 
@@ -203,12 +203,12 @@ class PBX_Projector_Handler : EventHandler
 
     override void renderOverlay(RenderEvent event)
     {
-        if (!mInitialized || automapActive || players[consolePlayer].mo == NULL)
+        if(!mInitialized || automapActive || players[consolePlayer].mo == NULL)
             return;
 
         drawArmorPrompt(event, "$PBX_ARMORS_SWAP", offset:25.0); // Hard offset for now since the armors all have identical heigh
 
-        Actor target = getTarget(); if (!target) return;
+        Actor target = getTarget(); if(!target) return;
 
         PlayerInfo player = players[consolePlayer];
         double distance = player.mo.distance3D(target);
@@ -231,7 +231,7 @@ class PBX_Projector_Handler : EventHandler
     ui Actor getTarget()
     {
         PlayerInfo player = players[consolePlayer];
-        if (player.mo == NULL) return NULL;
+        if(player.mo == NULL) return NULL;
         return mTranslator.aimTargetWrapper(player.mo);
     }
 

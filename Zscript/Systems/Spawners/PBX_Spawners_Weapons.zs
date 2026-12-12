@@ -172,7 +172,7 @@ extend class PBX_Handler
 	bool PBX_SpawnInRandomSecret(class<Actor> mType, int mChance, string mLabel)
 	{
 		int mRoll = random(1, 100);
-		if (mRoll > mChance)
+		if(mRoll > mChance)
 		{
 			PBXCore_Debug.Print(String.Format("%s not spawned, got %d", mLabel, mRoll));
 			return false;
@@ -181,12 +181,12 @@ extend class PBX_Handler
 		Array<Sector> mSecrets;
 		for (int i = 0; i < level.Sectors.Size(); ++i)
 		{
-			if (level.Sectors[i].IsSecret())
+			if(level.Sectors[i].IsSecret())
 			{
 				mSecrets.Push(level.Sectors[i]);
 			}
 		}
-		if (mSecrets.Size() == 0) return false; // If there's no secrets, return false
+		if(mSecrets.Size() == 0) return false; // If there's no secrets, return false
 
 		Sector mSec = mSecrets[random(0, mSecrets.Size() - 1)];
 		vector2 mCenter = mSec.centerspot;
@@ -246,7 +246,7 @@ extend class PBX_Handler
     private
     void PBX_ReplaceSpawnedWeapons(WorldEvent e)
     {
-        if (!e || !e.thing) return;
+        if(!e || !e.thing) return;
         let act = e.Thing;
 
 		switch(act.getClassName())
@@ -277,7 +277,7 @@ extend class PBX_Handler
     private
     void PBX_MonsterDropWeapons(WorldEvent e)
     {
-        if (!e || !e.thing) return;
+        if(!e || !e.thing) return;
         let mActor = e.Thing;
 		name mMonsterName = mActor.getClassName();
 

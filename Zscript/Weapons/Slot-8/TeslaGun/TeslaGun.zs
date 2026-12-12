@@ -109,11 +109,11 @@ class PBX_TeslaGun : PBX_WeaponBase
         A_GiveInventory(invoker.ammotype2,DECHARGE_GIVE);
         invoker.mTeslaAnimCounter++;
         
-        if (invoker.mTeslaAnimCounter == Int(DECHARGE_LOOP/2))
+        if(invoker.mTeslaAnimCounter == Int(DECHARGE_LOOP/2))
         {
             A_StartSound("PLSCOOL",CHAN_VOICE);
         }
-        if (invoker.mTeslaAnimCounter < Tesla_GetAnimDuration()) // Loop this until all the taken ammo is given
+        if(invoker.mTeslaAnimCounter < Tesla_GetAnimDuration()) // Loop this until all the taken ammo is given
         {
             return ResolveState("DechargeLoop");
         }
@@ -199,11 +199,11 @@ class PBX_TeslaGun : PBX_WeaponBase
             AimLineAttack(an, distance, t, vrange);
 
             Vector3 beamEnd;
-            if (t.linetarget && PBX_LightningController.L_IsValidVictim(t.linetarget, self))
+            if(t.linetarget && PBX_LightningController.L_IsValidVictim(t.linetarget, self))
             {
                 beamEnd = PBX_LightningController.L_GetBeamAttachPos(t.linetarget);
 
-                if (alreadyChained.Find(t.linetarget) == alreadyChained.Size())
+                if(alreadyChained.Find(t.linetarget) == alreadyChained.Size())
                 {
                     PBX_LightningController.L_StartChain(self, t.linetarget, damage, distance, duration, delay, maxChains, maxlinks, damageType:damageType);
                     Spawn("LightningBolt", t.linetarget.pos);

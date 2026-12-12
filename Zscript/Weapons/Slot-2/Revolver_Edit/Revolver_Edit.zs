@@ -623,14 +623,14 @@ Class PBX_RevolverEdited : PBX_WeaponBase
 				{
 					if(!PressingAltfire() || JustReleased(BT_ALTATTACK))
 						return resolvestate("Zoomout");
-					if (PressingFire() && CountInv("PB_RevolverMag") > 0 )
+					if(PressingFire() && CountInv("PB_RevolverMag") > 0 )
 						return resolvestate("Fire2");
 					
 					return A_DoPBWeaponAction(WRF_ALLOWRELOAD|WRF_NOSECONDARY);
 				}
 				else 
 				{
-					if (PressingFire() && CountInv("PB_RevolverMag") > 0 )
+					if(PressingFire() && CountInv("PB_RevolverMag") > 0 )
 						return resolvestate("Fire2");
 					
 					return A_DoPBWeaponAction(WRF_ALLOWRELOAD);

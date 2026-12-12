@@ -72,13 +72,13 @@ class BDPGMMatrix4 {
 
 	/// Converts back from the rotation matrix to euler angles.
 	double, double, double rotationToEulerAngles() {
-		if (BDPGMGlobalMaths.closeEnough(values[2][0], -1)) {
+		if(BDPGMGlobalMaths.closeEnough(values[2][0], -1)) {
 			double x = 90;
 			double y = 0;
 			double z = atan2(values[0][1], values[0][2]);
 			return z, x, y;
 		}
-		else if (BDPGMGlobalMaths.closeEnough(values[2][0], 1)) {
+		else if(BDPGMGlobalMaths.closeEnough(values[2][0], 1)) {
 			double x = -90;
 			double y = 0;
 			double z = atan2(-values[0][1], -values[0][2]);
@@ -94,7 +94,7 @@ class BDPGMMatrix4 {
 			float z1 = atan2(values[1][0] / cos(x1), values[0][0] / cos(x1));
 			float z2 = atan2(values[1][0] / cos(x2), values[0][0] / cos(x2));
 
-			if ((abs(x1) + abs(y1) + abs(z1)) <= (abs(x2) + abs(y2) + abs(z2))) {
+			if((abs(x1) + abs(y1) + abs(z1)) <= (abs(x2) + abs(y2) + abs(z2))) {
 				return z1, x1, y1;
 			}
 			else {
@@ -309,7 +309,7 @@ class BDPGMMatrix4 {
 			values[2][0] * vec.x + values[2][1] * vec.y + values[2][2] * vec.z + values[2][3] * vecW
 		);
 
-		if (divideW) {
+		if(divideW) {
 			let retW  = values[3][0] * vec.x + values[3][1] * vec.y + values[3][2] * vec.z + values[3][3] * vecW;
 			ret /= retW;
 		}

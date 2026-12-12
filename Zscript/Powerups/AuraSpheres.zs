@@ -80,7 +80,7 @@ class PBX_PowerElectAura : Powerup
 		for (int i = 0; i < 360; i += 15)
 		{
 			AL = spawn("PBX_ElectricAuraWarp",owner.pos);
-			if (AL)
+			if(AL)
 			{
 				AL.target = owner;
 				AL.scale.x = (arad / 360) *0.375;
@@ -115,20 +115,20 @@ class PBX_PowerElectAura : Powerup
 		{
 			actor mon = it.thing;
 			mon.A_RemoveLight("ELATL");
-			if (mon && mon is "PB_Monster" && mon.bISMONSTER && !mon.bKILLED && monsters.Find(mon) == monsters.Size() && owner.Distance3D(mon) <= arad  && owner.CheckSight(mon))
+			if(mon && mon is "PB_Monster" && mon.bISMONSTER && !mon.bKILLED && monsters.Find(mon) == monsters.Size() && owner.Distance3D(mon) <= arad  && owner.CheckSight(mon))
 			{
 				monsters.push(mon);
 			}
 		}
 
-		if (monsters.Size()> 0)
+		if(monsters.Size()> 0)
 		{
 			int index = random(0,monsters.Size()-1);
 			actor mon = monsters[index];
-			if (mon && !mon.bKILLED && owner.Distance3D(mon) <= arad && owner.CheckSight(mon))
+			if(mon && !mon.bKILLED && owner.Distance3D(mon) <= arad && owner.CheckSight(mon))
 			{
 				actor Electricdmg = spawn("PBX_ElectricAuraBeam",owner.pos+(0,0,owner.height/2));
-				if (Electricdmg)
+				if(Electricdmg)
 				{
 					Electricdmg.angle = owner.AngleTo(mon);
 					Electricdmg.pitch = owner.PitchTo(mon,owner.height/2,mon.height/2);
@@ -136,7 +136,7 @@ class PBX_PowerElectAura : Powerup
 					Electricdmg.scale.y = dist/355;
 					Electricdmg.scale.x = 0.5;
 					Electricdmg.DoMissileDamage(mon);
-					if (mon.tics > 0) mon.tics += 4; //stun monster
+					if(mon.tics > 0) mon.tics += 4; //stun monster
 //---------------------------------- Aura FX -----------------------------------
 					int ht = mon.height/2;
 					SparkParticle("FFFFFF", mon.pos, ht);
@@ -197,10 +197,10 @@ class PBX_PowerElectAura : Powerup
 	{
 		int rnd = random(1,4);
 		TextureID ptx;
-		if (rnd == 1) ptx = TexMan.CheckForTexture ("VSPRA0");
-		else if (rnd == 2) ptx = TexMan.CheckForTexture ("VSPRB0");
-		else if (rnd == 3) ptx = TexMan.CheckForTexture ("VSPRC0");
-		else if (rnd == 4) ptx = TexMan.CheckForTexture ("VSPRD0");
+		if(rnd == 1) ptx = TexMan.CheckForTexture ("VSPRA0");
+		else if(rnd == 2) ptx = TexMan.CheckForTexture ("VSPRB0");
+		else if(rnd == 3) ptx = TexMan.CheckForTexture ("VSPRC0");
+		else if(rnd == 4) ptx = TexMan.CheckForTexture ("VSPRD0");
 		owner.A_SpawnParticleEx("FFFFFF",ptx,
 		style: STYLE_Add,
 		flags: SPF_FULLBRIGHT,
@@ -236,9 +236,9 @@ class PBX_ElectricAuraWarp : Actor
 		VLGB AABBCCDDEEFFGGHHIIJJHHGGFFEEDDCCBB 2 bright 
 		{
 			angle += 2;
-			if (!random(0,1)) bXFLIP = !bXFLIP;
-			if (target) warp(target, dist, 0, height, angle, WARPF_ABSOLUTEANGLE|WARPF_NOCHECKPOSITION|WARPF_INTERPOLATE);
-			if (!target || !target.FindInventory("PBX_PowerElectAura")) destroy();
+			if(!random(0,1)) bXFLIP = !bXFLIP;
+			if(target) warp(target, dist, 0, height, angle, WARPF_ABSOLUTEANGLE|WARPF_NOCHECKPOSITION|WARPF_INTERPOLATE);
+			if(!target || !target.FindInventory("PBX_PowerElectAura")) destroy();
 		}
 		Loop;
 	}
@@ -265,8 +265,8 @@ class PBX_ElectricAuraBeam : Actor
 	Spawn:
 		TNT1 A 0 Nodelay
 		{
-			if (!random(0,1)) bXFLIP = !bXFLIP;
-			if (!random(0,1)) bYFLIP = !bYFLIP;
+			if(!random(0,1)) bXFLIP = !bXFLIP;
+			if(!random(0,1)) bYFLIP = !bYFLIP;
 		}
 		TNT1 A 0 A_Jump (256, 1,2,3,4,5,6,7,8,9,10);
 		VLGA A 5 bright;
@@ -376,28 +376,28 @@ class PBX_PowerFrostAura : Powerup
 	{
 		super.Tick();
 
-		if (!owner) return;
-		if (GetAge() % 10 != 0) return;
+		if(!owner) return;
+		if(GetAge() % 10 != 0) return;
 		
 		let it = BlockThingsIterator.Create(owner, arad + 128);
 		while (it.Next())
 		{
 			actor mon = it.thing;
-			if (mon && mon.bIsMonster && mon is "PB_Monster") 
+			if(mon && mon.bIsMonster && mon is "PB_Monster") 
 				mon.speed = mon.default.speed;
-			if (mon && mon.bIsMonster 
+			if(mon && mon.bIsMonster 
 				&& mon is "PB_Monster" 
 				&& owner.Distance3D(mon) <= arad 
 				&& owner.CheckSight(mon)
 			)
 			{
-				if (!mon.bKilled)
+				if(!mon.bKilled)
 				{
-					if (mon.tics > 0)
+					if(mon.tics > 0)
 					{
 						double shp = mon.spawnhealth();
 						double hpcur = mon.health;
-						if (hpcur < 1)
+						if(hpcur < 1)
 							hpcur = 1;
 						int hpfactor = int(shp / hpcur * 3);
 						hpfactor = clamp(hpfactor, 2, 5);
@@ -405,29 +405,29 @@ class PBX_PowerFrostAura : Powerup
 						mon.speed -= hpfactor;
 					}
 					actor frostdmg = Spawn("FrostAuraFreeze", mon.pos);
-					if (frostdmg)
+					if(frostdmg)
 					{
 						int stxW = 0, stxH = 0;
 						TextureID stx;
-						if (mon.CurState != null)
+						if(mon.CurState != null)
 						{
 							stx = mon.CurState.GetSpriteTexture(0);
-							if (stx.IsValid()) [stxW, stxH] = TexMan.GetSize(stx);
+							if(stx.IsValid()) [stxW, stxH] = TexMan.GetSize(stx);
 						}
 						frostdmg.target = owner;
-						if (stxW > 0 && stxH > 0)
+						if(stxW > 0 && stxH > 0)
 						{
 							frostdmg.A_SetSize(stxW / 3 * mon.scale.x, stxH / 1.2 * mon.scale.y);
 						}
 						frostdmg.DoMissileDamage(mon);
 					}
 				}
-				if (mon.bKilled && !mon.bICECORPSE && !mon.bNOICEDEATH && GetAge() % 20 == 0)
+				if(mon.bKilled && !mon.bICECORPSE && !mon.bNOICEDEATH && GetAge() % 20 == 0)
 					mon.SetStateLabel("GenericFreezeDeath");
-				if (mon.bICECORPSE)
+				if(mon.bICECORPSE)
 				{
 					actor frozen = Spawn("FrostAuraFrozen", mon.pos);
-					if (frozen) frozen.A_SetSize(mon.radius, mon.height);
+					if(frozen) frozen.A_SetSize(mon.radius, mon.height);
 				}
 			}
 		}
@@ -469,7 +469,7 @@ class PBX_PowerFrostAura : Powerup
 		while (it.Next())
 		{
 			actor mon = it.thing;
-			if (mon && mon.bIsMonster && mon is "PB_Monster") 
+			if(mon && mon.bIsMonster && mon is "PB_Monster") 
 				mon.speed = mon.default.speed;
 		}
 	}
@@ -632,17 +632,17 @@ class PBX_PowerFireAura : Powerup
 	{
 		super.Tick();
 
-		if (!owner) return;
-		if (GetAge() % 5 != 0) return;
+		if(!owner) return;
+		if(GetAge() % 5 != 0) return;
 
 		array<actor> monsters;
 		let it = BlockThingsIterator.Create(owner, arad);
 		while (it.Next())
 		{
 			actor mon = it.thing;
-			if (mon) 
+			if(mon) 
 				mon.A_RemoveLight("FIATL");
-			if (mon && mon.bIsMonster && mon is "PB_Monster" 
+			if(mon && mon.bIsMonster && mon is "PB_Monster" 
 				&& !mon.bKilled && monsters.Find(mon) == monsters.Size()
 				&& owner.Distance3D(mon) <= arad 
 				&& owner.CheckSight(mon)
@@ -652,11 +652,11 @@ class PBX_PowerFireAura : Powerup
 			}
 		}
 
-		if (monsters.Size() > 0)
+		if(monsters.Size() > 0)
 		{
 			int index = random(0, monsters.Size() - 1);
 			actor mon = monsters[index];
-			if (mon && !mon.bKilled && owner.Distance3D(mon) <= arad && owner.CheckSight(mon))
+			if(mon && !mon.bKilled && owner.Distance3D(mon) <= arad && owner.CheckSight(mon))
 			{
 				int ht = int(mon.height / 2);
 				for (int i = 0; i < 4; i++) SparkParticle("FFFFFF", mon.pos, ht);
@@ -675,12 +675,12 @@ class PBX_PowerFireAura : Powerup
 
 				mon.A_StartSound("FireAura/fire");
 
-				if (mon.tics > 0) mon.tics += 4;
+				if(mon.tics > 0) mon.tics += 4;
 
-				if (mon.health > 6)
+				if(mon.health > 6)
 				{
 					actor firedmg = Spawn("FlamethrowerMissileNew", mon.pos);
-					if (firedmg)
+					if(firedmg)
 					{
 						firedmg.target = owner;
 						firedmg.scale.x = 0.8 + (mon.radius * 0.005 * mon.scale.x);
@@ -701,7 +701,7 @@ class PBX_PowerFireAura : Powerup
 	override void EndEffect()
 	{
 		super.EndEffect();
-		if (!owner) return;
+		if(!owner) return;
 		EndBlend("firebrick4");
 		owner.A_RemoveLight("FireAuraLight");
 		owner.A_RemoveLight("FIAL1");

@@ -239,15 +239,15 @@ class PBX_XM21 : PBX_WeaponBase
 		// Prioritize checking the tokens
 		if(FindInventory("XM21_Toggle_Firemode"))
 			return TOGGLE_FIREMODE;
-		else if (FindInventory("PBX_Toggle_Laser"))
+		else if(FindInventory("PBX_Toggle_Laser"))
 			return TOGGLE_LASER;
         else if(FindInventory("PBX_Toggle_Scope"))
             return TOGGLE_SCOPE;
         else if(FindInventory("PBX_Toggle_NVG"))
             return TOGGLE_NVG;
-        else if (FindInventory("XM21_Toggle_Cloak"))
+        else if(FindInventory("XM21_Toggle_Cloak"))
 			return TOGGLE_CLOAK;
-		else if (FindInventory("PBX_CloseWheel"))
+		else if(FindInventory("PBX_CloseWheel"))
 			return CLOSE_WHEEL;
 		else
 			return ERROR_WHEEL;
@@ -383,10 +383,10 @@ class PBX_XM21 : PBX_WeaponBase
             X21G A 2;
             X21G AAAAAAA 1 {
 				// Track button release
-				if (!(player.cmd.buttons & BT_ATTACK))
+				if(!(player.cmd.buttons & BT_ATTACK))
 					invoker.mSemiClear = true;
 				// Refire only if button was released and pressed again
-				if (invoker.mSemiClear && PlayerPressedOnce(BT_ATTACK))
+				if(invoker.mSemiClear && PlayerPressedOnce(BT_ATTACK))
 					return resolvestate("Fire");
 				return A_DoPBWeaponAction(WRF_ALLOWRELOAD | WRF_NOFIRE | WRF_NOPRIMARY);
 			}
@@ -409,10 +409,10 @@ class PBX_XM21 : PBX_WeaponBase
             SN1P D 5;
             SN1P DDDDDDD 1 {
 				// Track button release
-				if (!(player.cmd.buttons & BT_ATTACK))
+				if(!(player.cmd.buttons & BT_ATTACK))
 					invoker.mSemiClear = true;
 				// Refire only if button was released and pressed again
-				if (invoker.mSemiClear && PlayerPressedOnce(BT_ATTACK))
+				if(invoker.mSemiClear && PlayerPressedOnce(BT_ATTACK))
 					return resolvestate("Fire2");
 				return A_DoPBWeaponAction(WRF_ALLOWRELOAD | WRF_NOFIRE | WRF_NOPRIMARY);
 			}

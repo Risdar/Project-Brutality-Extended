@@ -236,7 +236,7 @@ Class ChaosParticles : Inventory
                 zvel:(random(3,5))
             );
         }
-        if (mDur < mDuration)
+        if(mDur < mDuration)
         {
             mDur++;
         }

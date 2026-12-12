@@ -46,11 +46,11 @@ extend class PBX_HUD_Handler
         let barmor = BasicArmor(mo.FindInventory("BasicArmor", true));
         if(!barmor) return;
 
-        if (barmor.Amount > 0)
+        if(barmor.Amount > 0)
         {
             TextureID iconID = barmor.Icon;
             class<Inventory> armorClass = (class<Inventory>)(barmor.ArmorType);
-            if (armorClass)
+            if(armorClass)
             {
                 // Look for the Default Icons
                 name armorType = armorClass.GetClassName();

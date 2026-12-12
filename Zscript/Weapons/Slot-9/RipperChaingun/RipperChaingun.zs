@@ -100,7 +100,7 @@ class PBX_RipperChaingun : PBX_WeaponBase
                 break;
 
             case 3:
-                if (invoker.mDNFFireMode)
+                if(invoker.mDNFFireMode)
                 {
                     setAnimationFrame(21, 22, 23);
                 }

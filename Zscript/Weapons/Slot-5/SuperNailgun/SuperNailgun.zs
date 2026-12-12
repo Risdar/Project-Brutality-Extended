@@ -78,7 +78,7 @@ class PBX_SuperNailgun : PBX_WeaponBase
 	{
 		int heat = PB_GetOverheat();
 		
-		if (heat < OVERHEAT_THRESHOLD)
+		if(heat < OVERHEAT_THRESHOLD)
 		{
 			PB_CoolDownBarrel(0, 0, 2, 0, 0, 0, 1.0, 1.0, true);
 			return;

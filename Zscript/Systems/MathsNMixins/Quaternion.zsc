@@ -20,7 +20,7 @@ class BDPGMQuaternion {
 	void setAxisAngle(Vector3 axis, double angle) {
 		double lengthSquared = axis dot axis;
 		// avoid a division by 0 and just return the identity
-		if (BDPGMGlobalMaths.closeEnough(lengthSquared, 0)) {
+		if(BDPGMGlobalMaths.closeEnough(lengthSquared, 0)) {
 			init(1, 0, 0, 0);
 			return;
 		}
@@ -81,12 +81,12 @@ class BDPGMQuaternion {
 		double pitch = 0;
 		double roll = 0;
 
-		if (singularityTest < -singularityThreshold) {
+		if(singularityTest < -singularityThreshold) {
 			pitch = 90;
 			yaw = atan2(yawY, yawX);
 			roll = BDPGMGlobalMaths.normalize180(yaw + (2 * atan2(x, w)));
 		}
-		else if (singularityTest > singularityThreshold) {
+		else if(singularityTest > singularityThreshold) {
 			pitch = -90;
 			yaw = atan2(yawY, yawX);
 			roll = BDPGMGlobalMaths.normalize180(yaw + (2 * atan2(x, w)));
@@ -108,7 +108,7 @@ class BDPGMQuaternion {
 	/// Returns the normalised form of the Quaternion.
 	BDPGMQuaternion unit() const {
 		double lengthSquared = w * w + x * x + y * y + z * z;
-		if (BDPGMGlobalMaths.closeEnough(lengthSquared, 0)) {
+		if(BDPGMGlobalMaths.closeEnough(lengthSquared, 0)) {
 			return zero();
 		}
 		double factor = 1 / sqrt(lengthSquared);
@@ -119,7 +119,7 @@ class BDPGMQuaternion {
 	BDPGMQuaternion inverse() {
 		double norm = w * w + x * x + y * y + z * z;
 		// if this is a zero quaternion, just return self
-		if (BDPGMGlobalMaths.closeEnough(norm, 0)) {
+		if(BDPGMGlobalMaths.closeEnough(norm, 0)) {
 			return self;
 		}
 		double inverseNorm = 1/norm;
@@ -156,10 +156,10 @@ class BDPGMQuaternion {
 
 	/// Sets the values to 0 if they're close enough to 0.
 	void clean() {
-		if (BDPGMGlobalMaths.closeEnough(w, 0)) w = 0;
-		if (BDPGMGlobalMaths.closeEnough(x, 0)) x = 0;
-		if (BDPGMGlobalMaths.closeEnough(y, 0)) y = 0;
-		if (BDPGMGlobalMaths.closeEnough(z, 0)) z = 0;
+		if(BDPGMGlobalMaths.closeEnough(w, 0)) w = 0;
+		if(BDPGMGlobalMaths.closeEnough(x, 0)) x = 0;
+		if(BDPGMGlobalMaths.closeEnough(y, 0)) y = 0;
+		if(BDPGMGlobalMaths.closeEnough(z, 0)) z = 0;
 	}
 
 	/// Returns the length of the Quaternion squared.
@@ -246,7 +246,7 @@ class BDPGMQuaternion {
 		BDPGMQuaternion q3;
 		double fromToDot = from.dotProduct(to);
 
-		if (fromToDot < 0) {
+		if(fromToDot < 0) {
 			fromToDot = -fromToDot;
 			q3 = to.negate();
 		}
@@ -254,7 +254,7 @@ class BDPGMQuaternion {
 			q3 = to;
 		}
 
-		if (fromToDot < 0.95) {
+		if(fromToDot < 0.95) {
 			double angle = acos(fromToDot);
 			return ((from.multiplyScalar(sin(angle * (1 - time)))).add(q3.multiplyScalar(sin(angle * time)))).multiplyScalar(1 / sin(angle));
 		}

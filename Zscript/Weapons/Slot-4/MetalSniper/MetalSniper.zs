@@ -183,7 +183,7 @@ Class PBX_MetalSniper : PBX_WeaponBase
             MSNF DDDEF 1;
             MSNF GH 1;
             MSNF AAAAAAAAAAAA 1 {
-                if (PlayerPressedOnce(BT_ATTACK)) return resolvestate("Fire");
+                if(PlayerPressedOnce(BT_ATTACK)) return resolvestate("Fire");
                 return A_DoPBWeaponAction(WRF_ALLOWRELOAD | WRF_NOFIRE);
             }
             TNT1 A 0 A_Refire("Fire");
@@ -236,15 +236,15 @@ Class PBX_MetalSniper : PBX_WeaponBase
             MSNS HIAAAAAA 1;
             MSNS AAAA 1 {
                 // A_SetInventory("CantDoAction", 0);
-                if (PB_GetAimMode())
+                if(PB_GetAimMode())
                 {
-                    if (JustReleased(BT_ALTATTACK)) return resolvestate("ZoomOut");
-                    if (JustPressed(BT_ATTACK) && PressingAltfire()) return resolvestate("Fire_ADS");
+                    if(JustReleased(BT_ALTATTACK)) return resolvestate("ZoomOut");
+                    if(JustPressed(BT_ATTACK) && PressingAltfire()) return resolvestate("Fire_ADS");
                 }
                 else
                 {
-                    if (PressingAltfire())  return resolvestate("ZoomOut");
-                    if (JustPressed(BT_ATTACK)) return resolvestate("Fire_ADS");
+                    if(PressingAltfire())  return resolvestate("ZoomOut");
+                    if(JustPressed(BT_ATTACK)) return resolvestate("Fire_ADS");
                     A_Refire("Fire_ADS");
                 }
                 return A_DoPBWeaponAction(WRF_ALLOWRELOAD | WRF_NOFIRE);
@@ -256,7 +256,7 @@ Class PBX_MetalSniper : PBX_WeaponBase
             MSNG A 1 {
                 PB_CoolDownBarrel(-4, 0, 6,  0,  1);
                 PB_CoolDownBarrel( 4, 0, 6,  0, -1); 
-                if (PlayerPressedOnce(BT_ATTACK))
+                if(PlayerPressedOnce(BT_ATTACK))
                     return (getgrenqtty() > 0) ? resolvestate("FireGrenade") : resolvestate("Reload_Grenade");
                 return resolvestate(null);
             }
@@ -285,7 +285,7 @@ Class PBX_MetalSniper : PBX_WeaponBase
             TNT1 A 0 PB_SpawnCasing("EmptyGrenadeBrass", 30, -2, 34, frandom(1.0, 2.0), frandom(-4.0, -2.0), 1.0);
             MSNL HIJKLMN 1;
             TNT1 A 0 {
-                if (CountInv("PB_RocketAmmo") > 0)
+                if(CountInv("PB_RocketAmmo") > 0)
                 {
                     MS_SetGrenadeQ(1);
                     A_TakeInventory("PB_RocketAmmo", 1);
@@ -315,7 +315,7 @@ Class PBX_MetalSniper : PBX_WeaponBase
             TNT1 A 0 A_JumpIf(invoker.resonanceAmmoLoaded, "TakeMagResonance");
         // Take standard mag out
         TakeMagStandard:
-            MST1 ABCD 1 { if (PB_GetMagEmpty()) A_SetWeaponSprite("MST0"); }
+            MST1 ABCD 1 { if(PB_GetMagEmpty()) A_SetWeaponSprite("MST0"); }
             "####" A 0 A_StartSound("MS/Button",CHAN_AUTO);
             "####" E 1;
             "####" A 0 {
@@ -327,7 +327,7 @@ Class PBX_MetalSniper : PBX_WeaponBase
 
         // Take resonance mag out
         TakeMagResonance:
-            MST3 ABCD 1 { if (PB_GetMagEmpty()) A_SetWeaponSprite("MST0"); }
+            MST3 ABCD 1 { if(PB_GetMagEmpty()) A_SetWeaponSprite("MST0"); }
             "####" A 0 A_StartSound("MS/Button",CHAN_AUTO);
             "####" E 1;
             "####" A 0 {
@@ -337,7 +337,7 @@ Class PBX_MetalSniper : PBX_WeaponBase
             "####" FGHIJKL 1;
         // Insert new mag
         InsertMag:
-            MSNR ABCDEFG 1 { if (invoker.resonanceAmmoLoaded) A_SetWeaponSprite("MSR6"); }
+            MSNR ABCDEFG 1 { if(invoker.resonanceAmmoLoaded) A_SetWeaponSprite("MSR6"); }
             TNT1 A 0 A_StartSound("MS/InsertMag",CHAN_AUTO);
             MSNR HIJKL 1 ;
             TNT1 A 0 {
@@ -367,7 +367,7 @@ Class PBX_MetalSniper : PBX_WeaponBase
             TNT1 A 0 A_StartSound("MS/BoltDown",CHAN_AUTO);
             TNT1 A 0 PB_SetChamberEmpty(false);
             MSNC HIJ 1 ;
-			MSNC K 1 { if (invoker.resonanceAmmoLoaded) A_SetWeaponSprite("MSN4"); }
+			MSNC K 1 { if(invoker.resonanceAmmoLoaded) A_SetWeaponSprite("MSN4"); }
 			MSNC L 1 ;
             TNT1 A 0 A_StartSound("MS/BoltUp",CHAN_AUTO);
             MSNC M 1 ;
@@ -376,7 +376,7 @@ Class PBX_MetalSniper : PBX_WeaponBase
         // ── Reload from special ─────────────
         ReloadFromSpecial:
             TNT1 A 0 MS_HandleAmmoChange();
-            MSR6 ABCDEFG 1 { if (!invoker.resonanceAmmoLoaded) A_SetWeaponSprite("MSNR"); }
+            MSR6 ABCDEFG 1 { if(!invoker.resonanceAmmoLoaded) A_SetWeaponSprite("MSNR"); }
             TNT1 A 0 A_StartSound("MS/InsertMag",CHAN_AUTO);
             MSNR HIJKL 1;
             TNT1 A 0 {

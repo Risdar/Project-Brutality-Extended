@@ -43,7 +43,7 @@ class PBX_RideableCaco : PBX_WeaponBase
 
     override void ModifyDamage(int damage, Name damageType, out int newdamage, bool passive, Actor inflictor, Actor source, int flags)
     {
-        if (owner && passive && damage > 0)
+        if(owner && passive && damage > 0)
         {
             int damageTake = Int(damage * 0.9); // The Caco takes 90% of the damage
             int taken = min(damageTake, owner.CountInv("CacoHP"));

@@ -199,7 +199,7 @@ class PBX_ScopeHandler : EventHandler
 	override void RenderUnderlay(RenderEvent e)
 	{	
 		let phud = PB_Hud_ZS(StatusBar);
-        if (!phud || !mCanDraw) return;
+        if(!phud || !mCanDraw) return;
 
 		vector2 hud_origin;
 		vector2 hud_size;
@@ -235,13 +235,13 @@ class PBX_ScopeHandler : EventHandler
     // Scroll Zoom Input
 	override bool InputProcess(InputEvent e)
     {
-        if (e.Type == InputEvent.Type_None)
+        if(e.Type == InputEvent.Type_None)
 		{
 			return false;
 		}
 
         let plr = players[consoleplayer].mo;
-        if (!plr || !(plr.player.ReadyWeapon is "PBX_WeaponBase") || !plr.FindInventory("Zoomed"))
+        if(!plr || !(plr.player.ReadyWeapon is "PBX_WeaponBase") || !plr.FindInventory("Zoomed"))
 		{
 			return false;
 		}
@@ -252,13 +252,13 @@ class PBX_ScopeHandler : EventHandler
 			return false;
 		}
 
-        if (e.KeyScan == InputEvent.Key_MWheelUp)
+        if(e.KeyScan == InputEvent.Key_MWheelUp)
         {
             SendNetworkEvent("PBX_Weapons_ZoomIn");
             return true;
         }
 
-        if (e.KeyScan == InputEvent.Key_MWheelDown)
+        if(e.KeyScan == InputEvent.Key_MWheelDown)
         {
             SendNetworkEvent("PBX_Weapons_ZoomOut");
             return true;
@@ -271,16 +271,16 @@ class PBX_ScopeHandler : EventHandler
     {
         PlayerInfo player = players[e.Player];
         let wpn = PBX_WeaponBase(player.ReadyWeapon);
-        if (!wpn || !wpn.IsScopedWeapon() || !player.mo || !player.mo.FindInventory("Zoomed")) 
+        if(!wpn || !wpn.IsScopedWeapon() || !player.mo || !player.mo.FindInventory("Zoomed")) 
 		{
 			return;
 		}
 
-        if (e.Name == "PBX_Weapons_ZoomIn")
+        if(e.Name == "PBX_Weapons_ZoomIn")
 		{
 			wpn.PBX_AdjustZoom(1);
 		}
-        else if (e.Name == "PBX_Weapons_ZoomOut")
+        else if(e.Name == "PBX_Weapons_ZoomOut")
 		{
 			wpn.PBX_AdjustZoom(-1);
 		}

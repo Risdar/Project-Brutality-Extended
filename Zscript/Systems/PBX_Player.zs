@@ -324,7 +324,7 @@ class PBX_PlayerPawn : PB_PlayerPrawn
 		{
 			grapplesidespeed = grapplesidespeed - 2;
 		}
-		Else if (!cmd.sidemove && grapplesidespeed < 0)
+		Else if(!cmd.sidemove && grapplesidespeed < 0)
 		{
 			grapplesidespeed = grapplesidespeed + 2;
 		}
@@ -383,7 +383,7 @@ class PBX_PlayerPawn : PB_PlayerPrawn
 					If(CurrentActor && (CurrentActor.bIsMonster && currentactor.bshootable && !currentactor.bfriendly || currentactor is "PBX_PlayerPawn") && CheckSight(CurrentActor,SF_IGNOREWATERBOUNDARY) && currentactor != self)
 					{
 						double dist = Distance3D(CurrentActor);
-						if (dist < 1.0) continue; // skip actors stacked on us
+						if(dist < 1.0) continue; // skip actors stacked on us
 						double scale = dist / 100;
 
 						vector3 targetpos = LevelLocals.SphericalCoords((pos.x,pos.y,player.viewz),currentactor.pos+(0,0,currentactor.default.height*0.5),(angle,pitch));
@@ -391,7 +391,7 @@ class PBX_PlayerPawn : PB_PlayerPrawn
 						if(tr)
 						{
 							tr.Trace((pos.x,pos.y,player.viewz),cursector,(AngleToVector(angle - targetpos.x, cos(pitch - targetpos.y)), -sin(pitch - targetpos.y)),1600,0,ignore:self);
-							if (tr.results.HitActor == CurrentActor
+							if(tr.results.HitActor == CurrentActor
 								&& abs(targetpos.x) <= CurrentActor.Radius * 2 / scale
 								&& abs(targetpos.y) <= CurrentActor.Height / scale
 								&& (lastAim == -1 || abs(targetpos.x) + abs(targetpos.y) <= lastAim))
@@ -536,7 +536,7 @@ Class Hook : Actor
 			Let HookOwner = PBX_PlayerPawn(Target);
 			A_AlertMonsters();
 			
-			if (target && target.target)
+			if(target && target.target)
 			{//ensure that the shooter even has a target
 				SetOrigin(target.target.pos+(0,0,target.target.height*0.5),false);
 				target.a_cleartarget();

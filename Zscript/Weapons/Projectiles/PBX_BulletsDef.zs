@@ -161,7 +161,7 @@ class EChaingunLightning : EternalChaingunTracer
 	override void Tick()
 	{
 		Super.Tick();
-		if (isFrozen()) return;
+		if(isFrozen()) return;
 
 		L_ProjTick();
 	}

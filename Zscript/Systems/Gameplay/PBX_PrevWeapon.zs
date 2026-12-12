@@ -23,7 +23,7 @@ class PBX_PreviousWeapon_Handler : EventHandler
 	override void NetworkProcess(ConsoleEvent e)
 	{
 		PlayerInfo player = players[e.player];
-		if (e.name ~== "PBX_Prev_Weapon") 
+		if(e.name ~== "PBX_Prev_Weapon") 
 		{
 			selectPreviousWeapon(player); 
 		}
@@ -51,12 +51,12 @@ class PBX_PreviousWeapon_Handler : EventHandler
 	{
 		let ready = player.ReadyWeapon;
 
-		if (!ready)
+		if(!ready)
 		{
 			return;
 		}
 
-		if (currentWeapon != ready)
+		if(currentWeapon != ready)
 		{
 			previousWeapon = currentWeapon;
 		}
@@ -67,7 +67,7 @@ class PBX_PreviousWeapon_Handler : EventHandler
 	private
 	void selectPreviousWeapon(PlayerInfo player)
 	{
-		if (previousWeapon != NULL && player.ReadyWeapon != previousWeapon && (previousWeapon == player.mo.FindInventory(previousWeapon.getClass())))
+		if(previousWeapon != NULL && player.ReadyWeapon != previousWeapon && (previousWeapon == player.mo.FindInventory(previousWeapon.getClass())))
 		{
 			player.PendingWeapon = previousWeapon;
 		}
