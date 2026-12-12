@@ -6,7 +6,7 @@ mixin class PBX_SmartScav
 		class<Ammo> type = GetParentAmmo();
 		let ammoDefault = GetDefaultByType(type);
 
-		if (!toucher || !type || !ammoDefault) 
+		if(!toucher || !type || !ammoDefault) 
 		{
 			return false;
 		}
@@ -128,7 +128,7 @@ class Smartscav_Medikit : PB_Medikit
 
 	override bool TryPickup(in out actor toucher)
 	{
-		if (!toucher || !toucher.player) 
+		if(!toucher || !toucher.player) 
 			return Super.TryPickup(toucher);
 
 		if(SC_checkHealth(toucher))

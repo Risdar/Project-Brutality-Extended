@@ -3169,20 +3169,20 @@ Class SlowingCloud : Actor
 	}
 	override int SpecialMissileHit(Actor victim) // handle slowdown and pain effects on the victim
 	{
-		if (victim && (!target || victim != target) && victim.bSHOOTABLE && victim.health > 0)
+		if(victim && (!target || victim != target) && victim.bSHOOTABLE && victim.health > 0)
 		{
 			int df = victim.ApplyDamageFactor("Freeze",1); // no slowdown if victim is resistant to Ice damage
-			if (df)
+			if(df)
 			{
 				victim.A_GiveInventory("PowerSlowdown"); // slow down victim
-				if (victim.bISMONSTER && victim.tics > 0)
+				if(victim.bISMONSTER && victim.tics > 0)
 				{
 					int rnd =  random(1,500);
-					if (rnd > 290) victim.tics += 1; // chance to reduce anim speed
-					else if (rnd == 1 && victim.bNOPAIN == false && victim.painchance > 0) // chance to force pain
+					if(rnd > 290) victim.tics += 1; // chance to reduce anim speed
+					else if(rnd == 1 && victim.bNOPAIN == false && victim.painchance > 0) // chance to force pain
 					{
 						state painstate = victim.Findstate("Pain.Freeze");
-						if (painstate) victim.SetState(painstate); 
+						if(painstate) victim.SetState(painstate); 
 					}
 				}
 			}
@@ -3227,20 +3227,20 @@ Class NewSnowParticle : Actor
 	}
 	override int SpecialMissileHit(Actor victim) // handle slowdown and pain effects on the victim
 	{
-		if (victim && (!target || victim != target) && victim.bSHOOTABLE && victim.health > 0)
+		if(victim && (!target || victim != target) && victim.bSHOOTABLE && victim.health > 0)
 		{
 			int df = victim.ApplyDamageFactor("Ice",1); // no slowdown if victim is resistant to Ice damage
-			if (df)
+			if(df)
 			{
 				victim.A_GiveInventory("PowerSlowdown"); // slow down victim
-				if (victim.bISMONSTER && victim.tics > 0)
+				if(victim.bISMONSTER && victim.tics > 0)
 				{
 					int rnd =  random(1,500);
-					if (rnd > 290) victim.tics += 1; // chance to reduce anim speed
-					else if (rnd == 1 && victim.bNOPAIN == false && victim.painchance > 0) // chance to force pain
+					if(rnd > 290) victim.tics += 1; // chance to reduce anim speed
+					else if(rnd == 1 && victim.bNOPAIN == false && victim.painchance > 0) // chance to force pain
 					{
 						state painstate = victim.Findstate("Pain.Ice");
-						if (painstate) victim.SetState(painstate); 
+						if(painstate) victim.SetState(painstate); 
 					}
 				}
 			}
@@ -3259,12 +3259,12 @@ Class PowerSlowdown : PowerSpeed
 	override void InitEffect()
 	{
 		super.InitEffect();
-		if (owner && owner.bISMONSTER) owner.speed = owner.default.speed*0.3;
+		if(owner && owner.bISMONSTER) owner.speed = owner.default.speed*0.3;
 	}
 	override void EndEffect()
 	{
 		super.EndEffect();
-		if (owner && owner.bISMONSTER) owner.speed = owner.default.speed;
+		if(owner && owner.bISMONSTER) owner.speed = owner.default.speed;
 	}
 	
 }

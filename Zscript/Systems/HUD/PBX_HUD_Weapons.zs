@@ -88,7 +88,7 @@ extend class PBX_HUD_Handler
             case 'PBX_MetalSniper':
                 let sniper = PBX_MetalSniper(pbWeap); if(!sniper) return;
                 // This draws the overlay when the smart scope is enabled
-                if (sniper.enableScopeHUD)
+                if(sniper.enableScopeHUD)
                 {
                     // Draw
 					phud.PBHud_DrawImageManualAlpha("NIGHTVIS", (topOffsets1.x, 0), flagsManualVisor1, 0.5 + 0.5 * abs(sin(level.MapTime)), scale: (0.3, 0.3), parallax: 1.5, parallax2: 1.5);
@@ -100,7 +100,7 @@ extend class PBX_HUD_Handler
 
         // So the overlay is always there even if you switch weapon
         let snip = PBX_XM21(mo.FindInventory("PBX_XM21")); if(!snip) return;
-        if (snip.mCloakEngaged)
+        if(snip.mCloakEngaged)
         {
             // Draw
             phud.PBHud_DrawImageManualAlpha("RADSUIT", (topOffsets1.x, 0), flagsManualVisor1, 0.5 + 0.5 * abs(sin(level.MapTime)), scale: (0.3, 0.3), parallax: 1.5, parallax2: 1.5);
@@ -114,7 +114,7 @@ extend class PBX_HUD_Handler
     {
         // Dont draw if SkipAutoDraw is true
         let ext = GetExternalHUD(pbWeap);
-        if (ext && ext.SkipAutoDraw) return;
+        if(ext && ext.SkipAutoDraw) return;
 
         // Add exceptions here
         static const string exceptionWeapons[] = {
@@ -167,7 +167,7 @@ extend class PBX_HUD_Handler
         string weaponClass = pbWeap.GetClassName();
         for (int i = 0; i < exceptionWeapons.Size(); i++)
         {
-            if (weaponClass == exceptionWeapons[i]) return; // do not draw HUD for these weapons
+            if(weaponClass == exceptionWeapons[i]) return; // do not draw HUD for these weapons
         }
 
         // Use default Icons
@@ -602,7 +602,7 @@ extend class PBX_HUD_Handler
                 if(!sniper) return;
 
                 // Show Rocket Ammo if Grenade Secondary Mode is Selected
-                if (sniper.AltMode) 
+                if(sniper.AltMode) 
                 {
                     PBX_DrawAmmoBar(
                         DRAW_THIRD_BAR,
@@ -755,9 +755,9 @@ extend class PBX_HUD_Handler
                 {
                     if(pbweap.rocketLauncherMode == "Standard")
                         rocketmode = "graphics/pywheel/rocket_standard.png";
-                    else if (pbweap.rocketLauncherMode == "Homing")
+                    else if(pbweap.rocketLauncherMode == "Homing")
                         rocketmode = "graphics/pywheel/rocket_homing.png";
-                    else if (pbweap.rocketLauncherMode == "Laser")
+                    else if(pbweap.rocketLauncherMode == "Laser")
                         rocketmode = "graphics/pywheel/rocket_laser.png";
                 }
 

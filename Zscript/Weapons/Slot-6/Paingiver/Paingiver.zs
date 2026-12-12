@@ -78,9 +78,9 @@ class PBX_Paingiver : PBX_WeaponBase
 
     override void ModifyDamage(int damage, Name damageType, out int newDamage, bool passive, Actor inflictor, Actor source, int flags)
     {
-		if (passive && damage > 0)
+		if(passive && damage > 0)
 		{
-			if (owner.player && owner.player.readyweapon is "PBX_Paingiver" && enragedState)
+			if(owner.player && owner.player.readyweapon is "PBX_Paingiver" && enragedState)
 			{
 				newDamage = damage/4;
 			}

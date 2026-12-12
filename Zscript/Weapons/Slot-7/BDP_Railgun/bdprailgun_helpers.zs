@@ -113,7 +113,7 @@ class PBX_Hologram : PB_Monster
 	
 	override void Tick()
 	{
-		if (!tracer || findinventory("KillHologram") || mLifetime <= 0)
+		if(!tracer || findinventory("KillHologram") || mLifetime <= 0)
 			A_FadeOut(0.05);
 
 		if(mLifeTime > 0 && level.time % TICRATE == 0)

@@ -111,7 +111,7 @@ class PBX_UpgradeBotHandler : StaticEventHandler
             Class<PB_UpgradeItem> cls = (Class<PB_UpgradeItem>)(AllActorClasses[i]);
 
             // Make sure its not the base PB_UpgradeItem or an Abstract class
-            if (!cls || cls == 'PB_UpgradeItem' || cls.IsAbstract())
+            if(!cls || cls == 'PB_UpgradeItem' || cls.IsAbstract())
                 continue;
 
             // Push to array
@@ -126,7 +126,7 @@ class PBX_UpgradeBotHandler : StaticEventHandler
     Class<PB_UpgradeItem> GetRandomUpgrade()
     {
         // If array is empty return null
-        if (cachedUpgrades.Size() == 0)
+        if(cachedUpgrades.Size() == 0)
             return null;
 
         int idx = Random(0, cachedUpgrades.Size() - 1);
@@ -170,7 +170,7 @@ class UpgradeBotAnimation : PB_WeaponBase
 
         // Get the Handler
         handler = PBX_UpgradeBotHandler.Get();
-        if (!handler)
+        if(!handler)
         {
             Console.Printf("PB_UpgradeAnimWeapon: PBX_UpgradeBotHandler not found!");
         }
@@ -253,17 +253,17 @@ class UpgradeBotAnimation : PB_WeaponBase
     action void PBX_GiveUpgrade()
     {
 		PBXCore_Debug.print("Start Giving Upgrade");
-        if (invoker.handler && !invoker.handler.IsUpgradeArrayEmpty())
+        if(invoker.handler && !invoker.handler.IsUpgradeArrayEmpty())
         {
             Class<PB_UpgradeItem> upgradeCls = invoker.handler.GetRandomUpgrade();
-            if (upgradeCls)
+            if(upgradeCls)
             {
         		// Console.Printf("Given %s", upgradeCls.getClassName());
                 A_Print(String.Format(StringTable.Localize("$UPGRADEBOT_GIVE"),upgradeCls.getClassName()));
                 GiveInventoryType(upgradeCls);
             }
         }
-        else if (invoker.handler.IsUpgradeArrayEmpty())
+        else if(invoker.handler.IsUpgradeArrayEmpty())
         {
             A_Print("$UPGRADEBOT_GIVEBACKPACK");
             GiveInventoryType("PB_Backpack");

@@ -261,11 +261,11 @@ class PBX_44PDW : PBX_WeaponBase
 			return DOUBLE_ACTION;
 		else if(FindInventory("PDW_Select_Triple"))
 			return TRIPLE_ACTION;
-		else if (FindInventory("PDW_Select_Quad"))
+		else if(FindInventory("PDW_Select_Quad"))
 			return QUAD_ACTION;
-        else if (FindInventory("PBX_Toggle_Laser"))
+        else if(FindInventory("PBX_Toggle_Laser"))
 			return TOGGLE_LASER;
-		else if (FindInventory("PBX_CloseWheel"))
+		else if(FindInventory("PBX_CloseWheel"))
 			return CLOSE_WHEEL;
 		else
 			return ERROR_WHEEL;

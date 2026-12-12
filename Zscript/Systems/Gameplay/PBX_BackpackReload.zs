@@ -11,11 +11,11 @@ Class PBX_BackpackReloadBehavior : Behavior
 
 	override void Tick()
 	{
-		if (!Owner || !Owner.player)
+		if(!Owner || !Owner.player)
 			return;
 
 		// Check if disabled
-		if (!PBX_CVAR_BCKPR)
+		if(!PBX_CVAR_BCKPR)
 		{
 			return;
 		}
@@ -59,7 +59,7 @@ Class PBX_BackpackReloadBehavior : Behavior
 			// Dual wield
 			if(wep.akimboMode && wep.amount > 1)
 			{
-				if (!wep.ammoLeft)
+				if(!wep.ammoLeft)
 					continue;
 				ReloadWeapon(wep, wep.ammo1, wep.ammoLeft, true);
 			}
@@ -73,10 +73,10 @@ Class PBX_BackpackReloadBehavior : Behavior
 		int res   = am1.amount;                 // Reserve ammo
 		int eq    = wep.ReserveToMagAmmoFactor; // Reserve needed per one mag ammo
 
-		if (res < eq)
+		if(res < eq)
 			return;
 
-		if (cur < maxm && res >= eq)
+		if(cur < maxm && res >= eq)
 		{
 			int pendin = maxm - cur;               // Ammo needed to fill the mag
 			pendin = min(pendin, PBBCKPR_Ref);     // Capped by the CVar amount
@@ -90,14 +90,14 @@ Class PBX_BackpackReloadBehavior : Behavior
 
 			ResetStagedReload(wep, isLeft);
 
-			if (PBBCKPR_Tell && am2.amount >= maxm)
+			if(PBBCKPR_Tell && am2.amount >= maxm)
 				printreloadedmsg(wep.GetTag(), isLeft);
 		}
 	}
 
 	void ResetStagedReload(PB_WeaponBase wep, bool isLeft = false)
 	{
-		if (isLeft)
+		if(isLeft)
 		{
 			wep.leftChamberEmpty = false;
 			wep.leftMagEmpty     = false;
@@ -123,11 +123,11 @@ Class PBX_BackpackReloadBehavior : Behavior
 
 	bool isReloadable(PB_WeaponBase wep)
 	{
-		if (wep.ammo1 != null && wep.ammo2 != null)
+		if(wep.ammo1 != null && wep.ammo2 != null)
 		{
 			for (int i = 0; i < PB_noreloadweapons.Size(); i++)
 			{
-				if (wep.GetClassName() == PB_noreloadweapons[i])
+				if(wep.GetClassName() == PB_noreloadweapons[i])
 					return false;
 			}
 			return true;

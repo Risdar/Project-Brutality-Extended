@@ -34,7 +34,7 @@ class PBX_TripmineToken : PBX_Equipment
 			TRPM B 1 {
 				FLineTraceData wallinmyway;
 				invoker.owner.LineTrace(invoker.owner.angle, 64, invoker.owner.pitch, 0, offsetz: 12, data: wallinmyway);
-				if (wallinmyway.HitType == TRACE_HitWall)
+				if(wallinmyway.HitType == TRACE_HitWall)
 				{
 					A_fireprojectile("TripMineProjectile",spawnofs_xy:0,spawnheight:-4);
                     EQ_TakeAmmo();
@@ -168,7 +168,7 @@ CLASS TripMine : SwitchableDecoration
             TRPM A 1 NoDelay {		   
                 FLineTraceData wallangle;
                 LineTrace(angle, 1284, 0, TRF_THRUACTORS, offsetz: 3, data: wallangle);
-                if (wallangle.HitType == TRACE_HitWall)
+                if(wallangle.HitType == TRACE_HitWall)
                     angle = atan2(wallangle.hitline.delta.y, wallangle.hitline.delta.x) - 90;
                 
                 If (wallangle.lineside == 1)
@@ -187,11 +187,11 @@ CLASS TripMine : SwitchableDecoration
                 
                 FLineTraceData peopleinmyway;
                 LineTrace(angle, 5000, 0, 0, offsetz: 7, data: peopleinmyway);
-                if (peopleinmyway.HitActor)
+                if(peopleinmyway.HitActor)
                     return ResolveState("Sight");
                 
                 beam = Spawn("TripMineparticle", (pos.x,pos.y,pos.z + 3));
-                if (beam)
+                if(beam)
                 {
                     beam.angle = angle;
                     beam.pitch = 0;
@@ -210,11 +210,11 @@ CLASS TripMine : SwitchableDecoration
 
                 FLineTraceData peopleinmyway;
                 LineTrace(0, 5000, -90, 0, offsetz: 0, data: peopleinmyway);
-                if (peopleinmyway.HitActor)
+                if(peopleinmyway.HitActor)
                     return ResolveState("Sightonfloor");
                 
                 beam = Spawn("TripMineparticle", (pos.x,pos.y,pos.z));
-                if (beam)
+                if(beam)
                 {
                     beam.angle = angle;
                     beam.pitch = 0;
@@ -232,7 +232,7 @@ CLASS TripMine : SwitchableDecoration
                 LineTrace(angle, 5000, 0, 0, offsetz: 7, data: peopleinmyway);
                     
                 beam = Spawn("TripMineparticle", (pos.x,pos.y,pos.z + 3));
-                if (beam)
+                if(beam)
                 {
                     beam.angle = angle;
                     beam.pitch = 0;
@@ -249,7 +249,7 @@ CLASS TripMine : SwitchableDecoration
                 LineTrace(0, 5000, -90, 0, offsetz: 0, data: peopleinmyway);
                     
                 beam = Spawn("TripMineparticle", (pos.x,pos.y,pos.z));            
-                if (beam)
+                if(beam)
                 {
                     beam.angle = angle;
                     beam.pitch = 0;

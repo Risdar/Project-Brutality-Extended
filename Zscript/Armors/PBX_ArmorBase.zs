@@ -154,19 +154,19 @@ class PBX_ArmorBase : PB_Armor abstract
     // then equips this one
     play void SwapArmor(Actor toucher)
     {
-        if (!toucher || !toucher.player) return;
+        if(!toucher || !toucher.player) return;
 
         // Basic checks
         let curArmor = BasicArmor(toucher.FindInventory("BasicArmor"));
-        if (!curArmor || curArmor.Amount <= 0) return;
+        if(!curArmor || curArmor.Amount <= 0) return;
 
         // Check if its a pbx armor
         class<PBX_ArmorBase> dropCls = (class<PBX_ArmorBase>)(curArmor.ArmorType);
-        if (!dropCls) return;
+        if(!dropCls) return;
 
         // Spawn the current armor
         let drop = PBX_ArmorBase(Spawn(dropCls, toucher.pos + (0, 0, toucher.height * 0.5)));
-        if (!drop) return;
+        if(!drop) return;
 
         // Transfer the values to the spawned armor
         drop.SaveAmount       = curArmor.Amount;
@@ -183,7 +183,7 @@ class PBX_ArmorBase : PB_Armor abstract
 
         // Try equiping the new armor
         // If it fails, give the old one back immediately
-        if (CallTryPickup(toucher))
+        if(CallTryPickup(toucher))
         {
             toucher.A_StartSound(PickupSound, CHAN_ITEM, CHANF_OVERLAP);
         }
@@ -197,12 +197,12 @@ class PBX_ArmorBase : PB_Armor abstract
     override void Tick()
     {
         Super.Tick();
-        if (mDropDelay > 0) mDropDelay--;
+        if(mDropDelay > 0) mDropDelay--;
     }
 
     override bool TryPickup(in out Actor toucher)
     {
-        if (mDropDelay > 0) return false;
+        if(mDropDelay > 0) return false;
 
         bool pickup = Super.TryPickup(toucher);
         if(pickup)
@@ -226,7 +226,7 @@ class PBXArmorBehavior : Behavior abstract
 
     override void Tick()
     {
-        if (!Owner || Owner.CountInv("BasicArmor") <= 0)
+        if(!Owner || Owner.CountInv("BasicArmor") <= 0)
         {
             Destroy();
             return;

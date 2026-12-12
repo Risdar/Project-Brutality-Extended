@@ -731,7 +731,7 @@ class MastermindCG_SoulSeeker : MastermindCGProjectile
 		Super.PostBeginPlay();
 
 		let aux = HomingShots_Aux(GiveInventoryType("HomingShots_Aux"));
-		if (aux)
+		if(aux)
 		{
 			aux.level = 50; // adjusts how strong is the homing
 			aux.SetStateLabel("Homing");
@@ -744,7 +744,7 @@ class MastermindCG_SoulSeeker : MastermindCGProjectile
 
 		// Remove the homing aux if we die
 		Inventory aux = FindInventory("HomingShots_Aux");
-		if (aux) aux.Destroy();
+		if(aux) aux.Destroy();
 	}
 }
 
@@ -777,7 +777,7 @@ class SeekerRocket : PB_ProjectileAlt
 		Super.PostBeginPlay();
 
 		let aux = HomingShots_Aux(GiveInventoryType("HomingShots_Aux"));
-		if (aux)
+		if(aux)
 		{
 			aux.level = 50; // adjusts how strong is the homing
 			aux.SetStateLabel("Homing");
@@ -790,7 +790,7 @@ class SeekerRocket : PB_ProjectileAlt
 
 		// Remove the homing aux if we die
 		Inventory aux = FindInventory("HomingShots_Aux");
-		if (aux) aux.Destroy();
+		if(aux) aux.Destroy();
 	}
 
 	States
@@ -1334,7 +1334,7 @@ class PBX_PSGGrenade : PB_FragGrenade
 
     override bool CanCollideWith(Actor other, bool passive)
     {
-        if (other == Target)
+        if(other == Target)
         {
             return false;
         }
@@ -1364,14 +1364,14 @@ class PBX_PSGGrenade : PB_FragGrenade
     {
         Super.Tick();
 
-        if (exploded || !isStuck)
+        if(exploded || !isStuck)
         {
             return;
         }
 
-        if (stuckActor)
+        if(stuckActor)
         {
-            if (stuckActor.Health > 0)
+            if(stuckActor.Health > 0)
             {
                 SetOrigin(stuckActor.Pos + stuckOffset, true);
             }
@@ -1384,7 +1384,7 @@ class PBX_PSGGrenade : PB_FragGrenade
         }
 
         fuseTimer++;
-        if (fuseTimer >= 15) 
+        if(fuseTimer >= 15) 
         {
             exploded = true;
             SetStateLabel("ExplodeNow");

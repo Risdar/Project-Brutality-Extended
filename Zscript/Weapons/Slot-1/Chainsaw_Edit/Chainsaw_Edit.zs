@@ -185,11 +185,11 @@ class PBX_ChainsawEditedBase : PBX_WeaponBase abstract
 			return TOGGLE_LIFESTEAL;
         else if(FindInventory("Saw_Select_Slash"))
 			return SELECT_SLASH;
-		else if (FindInventory("Saw_Select_Throw"))
+		else if(FindInventory("Saw_Select_Throw"))
 			return SELECT_THROW;
 		else if(FindInventory("Saw_Select_SSG"))
 			return SELECT_QUICKSSG;
-		else if (FindInventory("PBX_CloseWheel"))
+		else if(FindInventory("PBX_CloseWheel"))
 			return CLOSE_WHEEL;
 		else
 			return ERROR_WHEEL;
@@ -511,7 +511,7 @@ CLASS PBX_ThrownChainsaw : actor
 	Override int SpecialMissileHit(Actor victim) 
     {
 
-        if (victim && victim.bshootable && victim.health > 0 && !victim.binvulnerable)
+        if(victim && victim.bshootable && victim.health > 0 && !victim.binvulnerable)
         {
             tracer = victim;
             mStickOfs = victim.Vec3To(self);
@@ -558,7 +558,7 @@ CLASS PBX_ThrownChainsaw : actor
                     If(tracer.health > 0)
                     {
                         double angDiff = DeltaAngle(mStickAngle, tracer.angle);
-                        if (angDiff)
+                        if(angDiff)
                         {
                             mStickOfs.xy = RotateVector(mStickOfs.xy, angDiff);
                             angle += angDiff;

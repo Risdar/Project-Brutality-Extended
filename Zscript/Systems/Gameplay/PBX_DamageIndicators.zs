@@ -25,11 +25,11 @@ Class D4DHandler : EventHandler
 	{
 		Actor damaged =	e.Thing;
 		
-		if (damaged.player)
+		if(damaged.player)
 		{
 			Actor	src = e.DamageSource,
 					inf = e.Inflictor;
-			if (!src && !inf)
+			if(!src && !inf)
 				return;
 			//console.printf("Damagetype: (\cd%s\c-).",e.damagetype);
 			AddEventDamageIndicator(e);
@@ -41,19 +41,19 @@ Class D4DHandler : EventHandler
 	
 	private ui void RenderDamageIndicators(RenderEvent e)
 	{
-		if (ArrowManager)
+		if(ArrowManager)
 			ArrowManager.Render(e);
 	}
 	
 	private void TickDamageIndicators()
 	{
-		if (ArrowManager)
+		if(ArrowManager)
 			ArrowManager.Tick();
 	}
 	
 	private void AddEventDamageIndicator(WorldEvent e)
 	{
-		if (ArrowManager)
+		if(ArrowManager)
 			ArrowManager.AddIndicator(e.DamageSource, e.Inflictor, e.Thing, e.Damage,e.DamageType);
 	}
 	
@@ -86,12 +86,12 @@ Class D4VisualDamageManager play
 	
 	void AddIndicator(Actor src, Actor inf, Actor plr, int damage = 0, name dmgtype = 'Normal')
 	{
-		if ((!src && !inf) || !plr || src == plr)
+		if((!src && !inf) || !plr || src == plr)
 			return;
 		
 		for (int i = 0; i < Arrows.Size(); i++)
 		{
-			if (Arrows[i] && Arrows[i].src == src)
+			if(Arrows[i] && Arrows[i].src == src)
 			{
 				Arrows[i].ResetTimer(plr.player ? cvar.getcvar("D4D_DITimer",plr.player).getint() : -1);
 				if(nocolor)
@@ -111,13 +111,13 @@ Class D4VisualDamageManager play
 		let arrow = new('D4DamageIndicator');
 		arrow.src = src;
 		arrow.inf = inf;
-		if (src)	arrow.srcpos = src.pos;
-		else if ((inf && inf.bMISSILE && inf.target) || inf)
+		if(src)	arrow.srcpos = src.pos;
+		else if((inf && inf.bMISSILE && inf.target) || inf)
 		{
 			src = (inf.target) ? inf.target : inf;
 			arrow.srcpos = src.pos;
 		}
-		if (inf)	arrow.infpos = inf.pos;
+		if(inf)	arrow.infpos = inf.pos;
 		
 		if(nocolor)
 			arrow.col = defaultColor;
@@ -155,23 +155,23 @@ Class D4VisualDamageManager play
 	void Tick()
 	{
 		int size = Arrows.Size();
-		if (size < 1)	return;
+		if(size < 1)	return;
 		
 		// Tick all the arrows and keep their information up to date.
 		for (int i = 0; i < size; i++)
 		{
-			if (Arrows[i])
+			if(Arrows[i])
 				Arrows[i].Tick();
 		}
 		
 		// Memory management. Remove all empty slots.
-		if (++Timer >= ClearTimer)
+		if(++Timer >= ClearTimer)
 		{
 			Timer = 0;
 			Array<D4DamageIndicator> temp; temp.Clear();
 			
 			for (int i = 0; i < size; i++)
-				if (Arrows[i])	temp.Push(Arrows[i]);
+				if(Arrows[i])	temp.Push(Arrows[i]);
 			
 			Arrows.Move(temp);
 		}
@@ -179,7 +179,7 @@ Class D4VisualDamageManager play
 	
 	ui void Render(RenderEvent e)
 	{
-		if (Arrows.Size() < 1)
+		if(Arrows.Size() < 1)
 			return;
 		
 		PlayerInfo plr = players[consoleplayer];
@@ -196,15 +196,15 @@ Class D4VisualDamageManager play
 		int AnimType = 0;
 		
 		
-		if (CDIAlpha)	Alpha 	 = CDIAlpha.GetFloat();
-		if (CDIScale)	Scale 	 = CDIScale.GetFloat();
-		if (CDIAnim)	AnimType = CDIAnim.GetInt();
+		if(CDIAlpha)	Alpha 	 = CDIAlpha.GetFloat();
+		if(CDIScale)	Scale 	 = CDIScale.GetFloat();
+		if(CDIAnim)	AnimType = CDIAnim.GetInt();
 		
 		int size = Arrows.Size();
 		for (int i = 0; i < size; i++)
 		{
 			let arrow = D4DamageIndicator(Arrows[i]);
-			if (arrow && arrow.pinfo == plr)
+			if(arrow && arrow.pinfo == plr)
 				Arrows[i].Render(e, Alpha, Scale,AnimType);
 		}
 	}
@@ -293,23 +293,23 @@ Class D4DamageIndicator play
 	
 	void ResetTimer(int time = -1)
 	{
-		if (time < 1)	time = (5 * 5);
+		if(time < 1)	time = (5 * 5);
 		Timer = time;
 		origTimer = time;
 	}
 	
 	void Tick()
 	{
-		if (--Timer < 0 || !plr)
+		if(--Timer < 0 || !plr)
 		{
 			Destroy();	return;	
 		}
 		
-		if (!src && inf && inf.bMISSILE)
+		if(!src && inf && inf.bMISSILE)
 			src = inf.target;
 		
-		if (src)	srcpos = src.pos;
-		if (inf)	infpos = inf.pos;
+		if(src)	srcpos = src.pos;
+		if(inf)	infpos = inf.pos;
 		
 	}
 	const ThirtyFifth = (1.0 / 35.0);
@@ -319,7 +319,7 @@ Class D4DamageIndicator play
 		double Alpha = (ThirtyFifth * Timer) * _Alpha;
 		double maxalpha = clamp(min(_Alpha,1.0),0.0,1.0);	//use the alpha defined in the option rather than 1.0 always
 		double Scale = _Scale;
-		if (bDESTROYED || Alpha <= 0.0 || !plr || plr.pos == srcpos || !hadsrc)
+		if(bDESTROYED || Alpha <= 0.0 || !plr || plr.pos == srcpos || !hadsrc)
 			return;
 		double pers = 0.75;
 		vector2 Scaler = (1.0,1.0);

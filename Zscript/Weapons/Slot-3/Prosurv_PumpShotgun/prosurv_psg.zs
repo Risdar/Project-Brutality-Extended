@@ -52,7 +52,7 @@ class PBX_ProSurvPSG : PBX_WeaponBase
 	override void DoEffect() 
 	{
 		super.DoEffect();
-        if (level.isFrozen()) return;
+        if(level.isFrozen()) return;
         if(!owner || !owner.player || !owner.player.readyweapon) return;
 
         // So it always recharge even when not selected

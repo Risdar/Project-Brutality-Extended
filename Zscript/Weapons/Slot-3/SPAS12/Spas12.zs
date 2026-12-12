@@ -157,9 +157,9 @@ class PBX_SPAS12 : PBX_WeaponBase
 			return TOGGLE_SECONDARY;
 		else if(FindInventory("SP12_Toggle_Stock"))
 			return TOGGLE_STOCK;
-		else if (FindInventory("SP12_Toggle_Type"))
+		else if(FindInventory("SP12_Toggle_Type"))
 			return TOGGLE_TYPE;
-		else if (FindInventory("PBX_CloseWheel"))
+		else if(FindInventory("PBX_CloseWheel"))
 			return CLOSE_WHEEL;
 		else
 			return ERROR_WHEEL;

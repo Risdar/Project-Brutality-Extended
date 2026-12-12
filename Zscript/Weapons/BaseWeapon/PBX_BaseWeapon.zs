@@ -30,7 +30,7 @@ class PBX_WeaponBase : PB_WeaponBase abstract
 	{
 		super.DoEffect();
 
-        if (level.isFrozen()) return;
+        if(level.isFrozen()) return;
         
 		If(owner.player && owner.player.readyweapon && owner.player.readyweapon.GetClass() is self.GetClass())
         {
@@ -91,13 +91,13 @@ class PBX_WeaponBase : PB_WeaponBase abstract
     action state PBX_SetupDualWield(string noAkimboMsg)
     {
         // Dual Wield Toggle
-        if (A_CheckAkimbo()) 
+        if(A_CheckAkimbo()) 
         {
             PB_ClearDualWield();
             return ResolveState("StopDualWield");
         }
 
-        if (invoker.amount >= 2) 
+        if(invoker.amount >= 2) 
         {
             PB_SetZoom(false);
             return ResolveState("SwitchToDualWield");
@@ -110,8 +110,8 @@ class PBX_WeaponBase : PB_WeaponBase abstract
 
     action state PBX_HandleDurability(name toCheck, int ammoTake)
     {
-        if (CountInv(toCheck) < 1) 		        return ResolveState("WeaponBreak");
-		if (invoker.ammo1.amount < ammoTake) 	return ResolveState("NoAmmo");
+        if(CountInv(toCheck) < 1) 		        return ResolveState("WeaponBreak");
+		if(invoker.ammo1.amount < ammoTake) 	return ResolveState("NoAmmo");
 		return ResolveState(null);
     }
 
@@ -471,7 +471,7 @@ class PBX_WeaponBase : PB_WeaponBase abstract
             FTranslatedLineTarget t;
             AimLineAttack(an, distance, t, vrange);
 
-            if (t.linetarget && PBX_LightningController.L_IsValidVictim(t.linetarget, self)
+            if(t.linetarget && PBX_LightningController.L_IsValidVictim(t.linetarget, self)
                 && hitTargets.Find(t.linetarget) == hitTargets.Size())
             {
                 hitTargets.Push(t.linetarget);
@@ -537,7 +537,7 @@ class PBX_WeaponBase : PB_WeaponBase abstract
 		// hit victim:
 		FLineTraceData tr;
 		LineTrace(angle, range, pitch, offsetz: PBX_LightningController.L_GetAttackHeight(PlayerPawn(self)), data: tr);
-		if (tr.HitType == TRACE_HitActor && tr.hitActor && PBX_LightningController.L_IsValidVictim(tr.hitActor, self))
+		if(tr.HitType == TRACE_HitActor && tr.hitActor && PBX_LightningController.L_IsValidVictim(tr.hitActor, self))
 		{
 			beamEnd = PBX_LightningController.L_GetBeamAttachPos(tr.HitActor);
 			PBX_LightningController.L_StartChain(self, tr.HitActor, damage, range, duration, delay, maxChains, maxlinks, damageType:damageType);
@@ -580,12 +580,12 @@ class PBX_WeaponBase : PB_WeaponBase abstract
             }
 		}
         
-		else if (ricochetdata.HitType == TRACE_HitFloor)
+		else if(ricochetdata.HitType == TRACE_HitFloor)
         {
             hitnormal = ricochetdata.HitSector.FloorPlane.normal;
         }
 			
-		else if (ricochetdata.HitType == TRACE_HitCeiling)
+		else if(ricochetdata.HitType == TRACE_HitCeiling)
         {
             hitnormal = ricochetdata.HitSector.CeilingPlane.normal;
         }
@@ -680,7 +680,7 @@ class PBX_WeaponBase : PB_WeaponBase abstract
 		int ammoToCheck = invoker.ammotype2 ? invoker.ammo2.amount : 0;
         int maxAmmoToCheck = invoker.ammotype2 ? invoker.ammo2.maxamount : 0;
 
-        if (PressingReload() && ammoToCheck >= maxAmmoToCheck) 
+        if(PressingReload() && ammoToCheck >= maxAmmoToCheck) 
         {
             return resolvestate("WeaponInspect");
         }
@@ -709,7 +709,7 @@ class PBX_WeaponBase : PB_WeaponBase abstract
 
     action state A_PressingReload(StateLabel st = "Reload")
 	{
-		if ((player.cmd.buttons & BT_RELOAD) || (player.oldbuttons & BT_RELOAD)) 
+		if((player.cmd.buttons & BT_RELOAD) || (player.oldbuttons & BT_RELOAD)) 
         {
             return resolvestate(st);
         }
@@ -823,18 +823,18 @@ class PBX_RadiusVisualizer : Inventory
     {
         Super.DoEffect();
 
-        if (!owner) return;
+        if(!owner) return;
 
-        if (currentCube && currentCube.bDestroyed)
+        if(currentCube && currentCube.bDestroyed)
         {
             currentCube = null;
         }
 
         // Spawn and size — runs once when cube is null
-        if (!currentCube)
+        if(!currentCube)
         {
             currentCube = Spawn("PBX_CubeRadiusLoop", owner.pos);
-            if (!currentCube) return;
+            if(!currentCube) return;
 
             // Set size once on spawn
             currentCube.scale.x = double(owner.radius) * 2;
@@ -849,7 +849,7 @@ class PBX_RadiusVisualizer : Inventory
 
     override void OnDestroy()
     {
-        if (currentCube && !currentCube.bDestroyed)
+        if(currentCube && !currentCube.bDestroyed)
         {
             currentCube.Destroy();
             currentCube = null;

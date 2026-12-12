@@ -34,7 +34,7 @@ class PBX_Handler : EventHandler
 		if(!pm) return;
 
 		// Dont continue if its the titlemap
-        if (level.MapName == "TITLEMAP") 
+        if(level.MapName == "TITLEMAP") 
         {
             return;
         }
@@ -61,7 +61,7 @@ class PBX_Handler : EventHandler
 
         // Always give the backpack reload behavior
         // since the toggle code is in the behavior itself
-        if (!pm.FindBehavior("PBX_BackpackReloadBehavior"))
+        if(!pm.FindBehavior("PBX_BackpackReloadBehavior"))
         {
             pm.AddBehavior("PBX_BackpackReloadBehavior");
         }
@@ -70,12 +70,12 @@ class PBX_Handler : EventHandler
     // Handles the Shoulder Cannon and JetPack input
 	override void NetworkProcess(ConsoleEvent e)
 	{
-		if (e.Player < 0 || !playeringame[e.Player]) 
+		if(e.Player < 0 || !playeringame[e.Player]) 
 		{
 			return;
 		}
 
-		let pmo = players[e.Player].mo; if (!pmo) return;
+		let pmo = players[e.Player].mo; if(!pmo) return;
 
 		checkShoulderCannon(e,pmo);		
 	}
@@ -83,13 +83,13 @@ class PBX_Handler : EventHandler
 	void checkShoulderCannon(ConsoleEvent e, PlayerPawn pmo)
 	{
 		let cannon = PBX_ShoulderCannon(pmo.FindInventory("PBX_ShoulderCannon"));
-		if (!cannon) return;
+		if(!cannon) return;
 
-		if (e.Name ~== "PBX_UseFlameBelch")
+		if(e.Name ~== "PBX_UseFlameBelch")
 		{
 			cannon.RequestFire(PBX_ShoulderCannon.EQUIP_FLAMEBELCH);
 		}
-		else if (e.Name ~== "PBX_UseIceBomb")
+		else if(e.Name ~== "PBX_UseIceBomb")
 		{
 			cannon.RequestFire(PBX_ShoulderCannon.EQUIP_ICEBOMB);
 		}
@@ -146,16 +146,16 @@ class PBX_PrintVersion : StaticEventHandler
 	void PrintVersion()
 	{
 		if(hasPrintedVersion) return;
-        if (level.MapName == "TITLEMAP") return;
+        if(level.MapName == "TITLEMAP") return;
 
         let plr = players[consoleplayer];
-        if (!plr) return;
+        if(!plr) return;
 
         // Dont print the versions if the option is disabled
 		bool disabled;
 		let vr = CVar.GetCVar('PBX_SHOW_VERSION', plr);
 		if(vr) disabled = vr.GetBool(); 
-        if (disabled) return;
+        if(disabled) return;
 
         // Print the Core version
         PB_HelpNotificationsHandler.PB_SendTip("$PBX_VERSION", "PBX_EMPTY_FLAG", 0);
@@ -163,7 +163,7 @@ class PBX_PrintVersion : StaticEventHandler
         // Print the other PBX Modules
         for (int i = 0; i < LOADED_CVARS.Size(); i++)
         {
-            if (CVar.FindCVar(LOADED_CVARS[i]).GetBool())
+            if(CVar.FindCVar(LOADED_CVARS[i]).GetBool())
                 PB_HelpNotificationsHandler.PB_SendTip(COMPAT_STRINGS[i], "PBX_EMPTY_FLAG", 0);
         }
 
@@ -181,7 +181,7 @@ Class PBX_Cheats_Handler : Eventhandler
 		let pm = players[e.player].mo;
 		if(!pm) return;
 			
-		if (e.Name ~== "CM_AllShells")
+		if(e.Name ~== "CM_AllShells")
 		{
 			pm.giveinventory("ExplosiveShellsUpgrade",1);
 			pm.giveinventory("WPShellsUpgrade",1);
@@ -197,7 +197,7 @@ Class PBX_Cheats_Handler : Eventhandler
 			}
 		}
 
-		if (e.Name ~== "PBX_AllUpgrades")
+		if(e.Name ~== "PBX_AllUpgrades")
 		{
 			// Lever Action
 			pm.giveinventory("LeverAction_Upgrade",1);
@@ -232,7 +232,7 @@ Class PBX_Cheats_Handler : Eventhandler
 			console.printf("[PBX] Gave all weapon upgrades");
 		}
 		
-        if (e.Name ~== "PBX_AllPowerups")
+        if(e.Name ~== "PBX_AllPowerups")
 		{
 			pm.giveinventory("PB_PowerInvul",1);
 			pm.giveinventory("PB_PowerIronFeet",1);

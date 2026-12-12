@@ -370,22 +370,22 @@ class ReactiveArmorBehavior : PBXArmorBehavior
 
     override void ArmorTick()
     {
-        if (cooldown > 0) 
+        if(cooldown > 0) 
         { 
             cooldown--; 
             return; 
         }
 
-        Inventory arm = Owner.FindInventory("BasicArmor"); if (!arm) return;
+        Inventory arm = Owner.FindInventory("BasicArmor"); if(!arm) return;
 
         BlockThingsIterator it = BlockThingsIterator.Create(Owner, Owner.Radius + 32);
         while (it.Next())
         {
             Actor t = it.thing;
-            if (!t || t == Owner || !t.bSHOOTABLE || t.Health <= 0 || !(t is "PB_Monster"))
+            if(!t || t == Owner || !t.bSHOOTABLE || t.Health <= 0 || !(t is "PB_Monster"))
                 continue;
 
-            if (Owner.Distance3D(t) <= (Owner.Radius + t.Radius + 8))
+            if(Owner.Distance3D(t) <= (Owner.Radius + t.Radius + 8))
             {
                 Owner.A_Explode(200, 128, XF_NOTMISSILE, false, 128);
                 Owner.A_StartSound("handgrenade/Explosion", CHAN_BODY, 0, 1.0, ATTN_NORM);
@@ -447,7 +447,7 @@ class MagneticBehavior : PBXArmorBehavior
         while (it.Next())
         {
             Actor obj = it.thing;
-            if (!obj || obj == Owner || !obj.bSPECIAL) 
+            if(!obj || obj == Owner || !obj.bSPECIAL) 
             {
                 continue;
             }
@@ -461,7 +461,7 @@ class MagneticBehavior : PBXArmorBehavior
                  (obj is 'Ammo')
                 ) && !(obj is 'PB_ThrownAxe');
 
-            if (shouldPickup && Owner.Distance3D(obj) <= PICKUP_RADIUS)
+            if(shouldPickup && Owner.Distance3D(obj) <= PICKUP_RADIUS)
             {
                 obj.Vel = obj.Vec3To(Owner).Unit() * 10;
                 obj.bNoFriction = true;
@@ -506,7 +506,7 @@ class PBX_GrayArmor : PBX_ArmorBase
     {
         bool pickedUp = Super.TryPickup(toucher);
 
-        if (pickedUp && toucher && toucher.player)
+        if(pickedUp && toucher && toucher.player)
         {
             toucher.A_Log(String.Format(StringTable.Localize("$PBX_Armors_Gray"), SaveAmount, int(SavePercent)));
         }
@@ -544,18 +544,18 @@ class AquaticBehavior : PBXArmorBehavior
     override void ArmorTick()
     {
         let pp = PlayerPawn(Owner);
-        if (!pp) 
+        if(!pp) 
         { 
             Destroy(); 
             return; 
         }
 
-        if (Owner.WaterLevel == 3)
+        if(Owner.WaterLevel == 3)
         {
             pp.ResetAirSupply();
         }
 
-        if (Owner.WaterLevel >= 1 && Owner.Speed != 0)
+        if(Owner.WaterLevel >= 1 && Owner.Speed != 0)
         {
             Owner.Speed = Owner.Default.Speed * 2.5;
         }
@@ -568,7 +568,7 @@ class AquaticBehavior : PBXArmorBehavior
     // Covers armor running out AND the token being cleared on a new armor pickup
     override void OnDestroy()
     {
-        if (Owner) Owner.Speed = Owner.Default.Speed;
+        if(Owner) Owner.Speed = Owner.Default.Speed;
         Super.OnDestroy();
     }
 }
@@ -628,17 +628,17 @@ class SecondChanceToken : Inventory
     override void AbsorbDamage(int damage, Name damageType, out int newdamage, Actor inflictor, Actor source, int flags) 
     {
         Inventory arm = Owner.FindInventory("BasicArmor");
-        if (!Owner || !arm || arm.amount <= 0) 
+        if(!Owner || !arm || arm.amount <= 0) 
         { 
-            if (arm) arm.Destroy(); 
+            if(arm) arm.Destroy(); 
             Destroy(); 
             return; 
         }
 
-        if (IsUndying(owner.player)) 
+        if(IsUndying(owner.player)) 
             return;
 
-        if (damage >= owner.health) 
+        if(damage >= owner.health) 
         {
             newdamage = owner.health - 1;
             ActivateIndestructability();
@@ -726,14 +726,14 @@ class EnemyStunBehavior : Behavior
 
     override void Tick()
     {
-        if (!Owner || Owner.Health <= 0 || mTimer <= 0)
+        if(!Owner || Owner.Health <= 0 || mTimer <= 0)
         {
             Destroy();
             return;
         }
 
         let pain = Owner.FindState("Pain");
-        if (pain && mTimer % STUN_FREQ == 0)
+        if(pain && mTimer % STUN_FREQ == 0)
         {
             Owner.SetState(pain);
         }
@@ -755,7 +755,7 @@ class RepulsorToken : Inventory
     override void DoEffect() 
     { 
         Super.DoEffect(); 
-        if (!Owner || Owner.CountInv("BasicArmor") <= 0) 
+        if(!Owner || Owner.CountInv("BasicArmor") <= 0) 
         {
             Destroy(); 
         }
@@ -763,14 +763,14 @@ class RepulsorToken : Inventory
 
     override void ModifyDamage(int damage, Name damageType, out int newdamage, bool passive, Actor inflictor, Actor source, int flags)
     {
-        if (passive && source && source != Owner)
+        if(passive && source && source != Owner)
         {
-            if (damageType == 'Melee' || Owner.Distance3D(source) <= 100)
+            if(damageType == 'Melee' || Owner.Distance3D(source) <= 100)
             {
                 Vector3 pDir = Owner.Vec3To(source).Unit();
                 source.Vel += pDir * 25; 
                 source.Vel.Z += 5;
-                if (!source.FindBehavior("EnemyStunBehavior"))
+                if(!source.FindBehavior("EnemyStunBehavior"))
                 {
                     source.AddBehavior("EnemyStunBehavior");
                 }

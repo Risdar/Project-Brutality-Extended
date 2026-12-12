@@ -101,10 +101,10 @@ class PBX_MP5 : PBX_WeaponBase
         {
             case SELECT_SEMI:
                 // Track button release
-                if (!(player.cmd.buttons & BT_ATTACK))
+                if(!(player.cmd.buttons & BT_ATTACK))
                     invoker.mSemiClear = true;
                 // Refire only if button was released and pressed again
-                if (invoker.mSemiClear && PlayerPressedOnce(BT_ATTACK))
+                if(invoker.mSemiClear && PlayerPressedOnce(BT_ATTACK))
                     return resolvestate("Fire");
                 return A_DoPBWeaponAction(WRF_ALLOWRELOAD | WRF_NOFIRE | WRF_NOPRIMARY);
 
@@ -120,7 +120,7 @@ class PBX_MP5 : PBX_WeaponBase
     private
     action state MP5_Cooldown()
     {
-        if (getFireMode() == SELECT_FULLAUTO)
+        if(getFireMode() == SELECT_FULLAUTO)
             return A_DoPBWeaponAction();
         return A_DoPBWeaponAction(WRF_ALLOWRELOAD | WRF_NOFIRE | WRF_NOPRIMARY);
     }
@@ -237,11 +237,11 @@ class PBX_MP5 : PBX_WeaponBase
 			return SELECT_SEMI;
 		else if(FindInventory("MP5_Select_Burst"))
 			return SELECT_BURST;
-		else if (FindInventory("MP5_Select_FullAuto"))
+		else if(FindInventory("MP5_Select_FullAuto"))
 			return SELECT_FULLAUTO;
-		else if (FindInventory("PBX_Toggle_Laser"))
+		else if(FindInventory("PBX_Toggle_Laser"))
 			return TOGGLE_LASER;
-		else if (FindInventory("PBX_CloseWheel"))
+		else if(FindInventory("PBX_CloseWheel"))
 			return CLOSE_WHEEL;
 		else
 			return ERROR_WHEEL;

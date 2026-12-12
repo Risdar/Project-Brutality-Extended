@@ -3,10 +3,10 @@ extend class PBX_NeoHMG
 //////////////////////////// OVERRIDES ////////////////////////////////////////////////////////////////////////////////////    
 	override void ModifyDamage(int damage, Name damageType, out int newDamage, bool passive, Actor inflictor, Actor source, int flags)
     {
-		if (passive && damage > 0)
+		if(passive && damage > 0)
 		{
 			mShieldDrain = clamp(int(damage * SHIELD_PROTECTION_MULTIPLIER), 1, SHIELD_MAXCHARGE);
-			if (owner.player && owner.player.readyweapon is self.getClass() && mShieldWasActive)
+			if(owner.player && owner.player.readyweapon is self.getClass() && mShieldWasActive)
 			{
 				owner.TakeInventory("HMGShield", mShieldDrain);
 				owner.A_StartSound("StickyGrenade/Hit", 125);
@@ -36,7 +36,7 @@ extend class PBX_NeoHMG
 		bool isWeapon = owner.player.readyweapon is self.getClass();
 		bool isPressingAlt = owner.player.cmd.buttons & BT_ALTATTACK;
 		bool hasShieldCharge = countinv("HMGShield") != 0;
-		bool shouldEnable = isWeapon && isPressingAlt && mShieldIsReady && hasShieldCharge;
+		bool shouldEnable = isWeapon && isPressingAlt && mShieldIsReady && hasShieldCharge && !PB_executingEnemy();
 
 		// If the shield should be enabled
 		If(shouldEnable)
@@ -189,7 +189,7 @@ extend class PBX_NeoHMG
 	{
 		int heat = PB_GetOverheat();
 		
-		if (heat < OVERHEAT_THRESHOLD)
+		if(heat < OVERHEAT_THRESHOLD)
 		{
 			PB_CoolDownBarrel(0, 0, 2, 0, 0, 0, 1.0, 1.0, true);
 			return;
@@ -234,10 +234,10 @@ extend class PBX_NeoHMG
 		if(PB_GetMagUnloaded()) return; // Dont change if its unloaded
 		int ammo = invoker.ammo2.amount;
 		if		(ammo >  4) A_SetWeaponSpriteEx(l5);
-		else if (ammo == 4) A_SetWeaponSpriteEx(l3);
-		else if (ammo == 3) A_SetWeaponSpriteEx(l3);
-		else if (ammo == 2) A_SetWeaponSpriteEx(l2);
-		else if (ammo <= 1)	A_SetWeaponSpriteEx(l1);
+		else if(ammo == 4) A_SetWeaponSpriteEx(l3);
+		else if(ammo == 3) A_SetWeaponSpriteEx(l3);
+		else if(ammo == 2) A_SetWeaponSpriteEx(l2);
+		else if(ammo <= 1)	A_SetWeaponSpriteEx(l1);
 	}
 
 	action void fireHMG(int ticCount)

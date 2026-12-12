@@ -67,7 +67,7 @@ class ProsurvBlasterProjectile : PB_ProjectileAlt
             double oz = 2.0 + (t * Vel.Z) / -35.0;
 
             let [success, trail] = A_SpawnItemEx("ProsurvBlasterTracerTrail", ox, oy, oz, 0, 0, 0, 0, SXF_ABSOLUTEANGLE, 0);
-            if (success && trail) 
+            if(success && trail) 
                 trail.A_SetRenderStyle(ALPHAS[i], STYLE_Add);
         }
     }
@@ -162,15 +162,15 @@ class CacoBallPlayer : PB_ProjectileAlt
         while (it.Next())
         {
             Actor mo = it.thing;
-            if (!mo || mo == from || mo == self.target) continue;
-            if (mo.health <= 0) continue;
-            if (!mo.bIsMonster || !mo.bShootable) continue;
-            if (mo.bFriendly) continue;
-            if (self.target && mo.IsFriend(self.target)) continue;
+            if(!mo || mo == from || mo == self.target) continue;
+            if(mo.health <= 0) continue;
+            if(!mo.bIsMonster || !mo.bShootable) continue;
+            if(mo.bFriendly) continue;
+            if(self.target && mo.IsFriend(self.target)) continue;
 
             double d = from.Distance3D(mo);
-            if (d >= bestDist) continue;
-            if (!from.CheckSight(mo)) continue;
+            if(d >= bestDist) continue;
+            if(!from.CheckSight(mo)) continue;
 
             bestDist = d;
             victim = mo;
@@ -201,7 +201,7 @@ class CacoBallPlayer : PB_ProjectileAlt
             orbInitY[i] = 30.0 * Sin(angleDeg);
 
             Actor orb = Spawn("Plasma_Ball", (centerX + orbInitX[i], centerY + orbInitY[i], self.pos.z), ALLOW_REPLACE);
-            if (orb)
+            if(orb)
             {
                 orb.master = self;
                 orb.target = self.target;   // so it won't hurt the player
@@ -213,11 +213,11 @@ class CacoBallPlayer : PB_ProjectileAlt
     override void Tick()
     {
         Super.Tick();
-        if (!isAlive) return;
+        if(!isAlive) return;
 
         int ticDiff = level.time - startTime;
 
-        if (level.time - distanceTimerInterval >= checkDistanceTimer)
+        if(level.time - distanceTimerInterval >= checkDistanceTimer)
         {
             distanceTimerInterval = level.time;
 
@@ -228,23 +228,23 @@ class CacoBallPlayer : PB_ProjectileAlt
             // Avoid walls/floors
             FLineTraceData traceData;
             bool traceResult = self.LineTrace(angle, 75, 25, TRF_THRUACTORS, 0, 0, 0, data: traceData);
-            if (traceResult && (traceData.HitType == TRACE_HitFloor || traceData.HitType == TRACE_HitWall))
+            if(traceResult && (traceData.HitType == TRACE_HitFloor || traceData.HitType == TRACE_HitWall))
             {
-                if (vel.z != 0) vel.z += 0.3;
+                if(vel.z != 0) vel.z += 0.3;
             }
         }
 
         // Start seeking when an enemy is in range
-        if (launchStartTime == -1 && dist <= ORB_RANGE)
+        if(launchStartTime == -1 && dist <= ORB_RANGE)
             launchStartTime = level.time;
 
         // Decelerate when close
-        if (dist <= 700)
+        if(dist <= 700)
         {
             double timePassed = double(ticDiff - CascadeTimer);
             double decelerationRate = (initialVelocity * 0.5) / 40.0;
             double velocityFactor = Max(initialVelocity * 0.5, initialVelocity - (timePassed * decelerationRate));
-            if (vel.Length() > 0) vel = vel.Unit() * velocityFactor;
+            if(vel.Length() > 0) vel = vel.Unit() * velocityFactor;
         }
 
         // Orbit
@@ -252,9 +252,9 @@ class CacoBallPlayer : PB_ProjectileAlt
 
         for (int i = 0; i < ORB_AMOUNT; i++)
         {
-            if (!orbiters[i]) continue;
+            if(!orbiters[i]) continue;
 
-            if (launchStartTime != -1 && level.time >= launchStartTime + (i * OrbTimer))
+            if(launchStartTime != -1 && level.time >= launchStartTime + (i * OrbTimer))
             {
                 LaunchOrbiter(i);
                 continue;
@@ -269,13 +269,13 @@ class CacoBallPlayer : PB_ProjectileAlt
     void LaunchOrbiter(int i)
     {
         Actor orb = orbiters[i];
-        if (!orb) return;
+        if(!orb) return;
 
         // Each orb picks its own nearest enemy at launch time
         Actor tgt = FindNearestEnemy(orb, ORB_RANGE * 1.5);
 
         Vector3 dir;
-        if (tgt)
+        if(tgt)
         {
             Vector3 aim = (tgt.pos.x, tgt.pos.y, tgt.pos.z + tgt.height * 0.5);
             dir = (aim - orb.pos);
@@ -286,7 +286,7 @@ class CacoBallPlayer : PB_ProjectileAlt
             dir = vel;
         }
 
-        if (dir.Length() > 0) dir = dir.Unit();
+        if(dir.Length() > 0) dir = dir.Unit();
         else dir = (Cos(angle), Sin(angle), 0);
 
         orb.vel = dir * ORB_LAUNCH_SPEED;
@@ -304,7 +304,7 @@ class CacoBallPlayer : PB_ProjectileAlt
 
         for (int i = 0; i < ORB_AMOUNT; i++)
         {
-            if (orbiters[i])
+            if(orbiters[i])
             {
                 orbiters[i].Destroy();
                 orbiters[i] = null;

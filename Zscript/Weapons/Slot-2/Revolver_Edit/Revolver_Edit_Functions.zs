@@ -111,11 +111,11 @@ extend class PBX_RevolverEdited
 		// Prioritize checking the tokens
 		if(FindInventory("Revolver_Toggle_Secondary"))
 			return TOGGLE_SECONDARY;
-		else if (FindInventory("Revolver_Toggle_DualWield"))
+		else if(FindInventory("Revolver_Toggle_DualWield"))
 			return TOGGLE_DUAL_WIELD;
 		else if(FindInventory("PBX_Toggle_Laser"))
 			return TOGGLE_LASER_SIGHT;
-		else if (FindInventory("PBX_CloseWheel"))
+		else if(FindInventory("PBX_CloseWheel"))
 			return CLOSE_WHEEL;
 		else
 			return ERROR_WHEEL;

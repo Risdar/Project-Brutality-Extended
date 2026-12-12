@@ -183,12 +183,12 @@ extend class PBX_NormalRifle
             A_Print(invoker.doBurst ? "$PB_FIREMODE_BURST" : "$PB_FIREMODE_FULL");
 		}
 
-		if (toggleLaser) 
+		if(toggleLaser) 
         {
             PBX_ToggleLaserSight(skipPlaySound:true);
         }
 
-        if (toggleDualWield)
+        if(toggleDualWield)
         {
             cleanmodetokens();
             return PBX_SetupDualWield("$PBX_NormalRifle_NoAkimbo");

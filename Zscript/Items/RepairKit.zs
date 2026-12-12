@@ -31,7 +31,7 @@ class PBX_RepairKit : PB_Inventory
     {
         let player = toucher.player;
         let playerwep = player.ReadyWeapon;
-        if (!playerwep || !playerwep.AmmoType1)
+        if(!playerwep || !playerwep.AmmoType1)
         {
             toucher.A_Print("$REPAIRKIT_NOEFFECT");
             return;

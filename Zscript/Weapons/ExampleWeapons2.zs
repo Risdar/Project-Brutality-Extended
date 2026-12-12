@@ -116,13 +116,13 @@ class PBX_PlasmaBlaster : PBX_WeaponBase
 			return SHOCK_BOLT;
 		else if(FindInventory("CB_Select_DemonicMode"))
 			return DEMONIC_BOLT;
-		else if (FindInventory("CB_Select_ExplosiveMode"))
+		else if(FindInventory("CB_Select_ExplosiveMode"))
 			return EXPLOSIVE_BOLT;
-		else if (FindInventory("CB_Select_NormalMode"))
+		else if(FindInventory("CB_Select_NormalMode"))
 			return NORMAL_BOLT;
-		else if (FindInventory("PBX_Toggle_Laser"))
+		else if(FindInventory("PBX_Toggle_Laser"))
 			return NO_UPGRADE;
-		else if (FindInventory("PBX_CloseWheel"))
+		else if(FindInventory("PBX_CloseWheel"))
 			return CLOSE_WHEEL;
 		else
 			return ERROR_WHEEL;

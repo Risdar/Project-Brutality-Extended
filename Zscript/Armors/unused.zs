@@ -1,30 +1,30 @@
     // Armor swap function but it also works for non-pbx armors
     play void SwapArmor(Actor toucher)
     {
-        if (!toucher || !toucher.player) return;
+        if(!toucher || !toucher.player) return;
 
         // Get the current armor amount
         let curArmor = BasicArmor(toucher.FindInventory("BasicArmor"));
-        if (!curArmor || curArmor.Amount <= 0) return;
+        if(!curArmor || curArmor.Amount <= 0) return;
 
         // Cast it as an inventory so pb armor is also affected
         class<Inventory> dropCls = (class<Inventory>)(curArmor.ArmorType);
-        if (!dropCls) return;
+        if(!dropCls) return;
 
         // Save the current amount
         int dropAmt = curArmor.Amount;
 
         // Spawn the current armor
         let drop = Inventory(Spawn(dropCls, toucher.pos + (0, 0, toucher.height * 0.5)));
-        if (!drop) return;
+        if(!drop) return;
 
         // Change the spawned armor amount
         let dropArmor = BasicArmorPickup(drop);
-        if (dropArmor) dropArmor.SaveAmount = dropAmt;
+        if(dropArmor) dropArmor.SaveAmount = dropAmt;
 
         // Only PBX armors get the pickup delay
         let dropPBX = PBX_ArmorBase(drop);
-        if (dropPBX) 
+        if(dropPBX) 
         {
             dropPBX.mDropDelay = TICRATE;
             dropPBX.mAlreadyPickedUp = true; // So you only get the power once
@@ -45,7 +45,7 @@
         }
         else
         {
-            if (dropPBX) dropPBX.mDropDelay = 0;
+            if(dropPBX) dropPBX.mDropDelay = 0;
             drop.CallTryPickup(toucher);
         }
     }

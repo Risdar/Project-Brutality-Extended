@@ -60,7 +60,7 @@ Class CSSGWeaponWheelPage2 : wheelinfocontainer
 
 	void AddUpgradeSlot(in out array <PB_SpecialWheel_Mode> spw, string toCheck, string img, string alias, string token)
 	{
-		if (PBX_CheckInv(toCheck))
+		if(PBX_CheckInv(toCheck))
 		{
 			PBX_AddWheel(spw, img: img, alias: alias, token: token);
 		}

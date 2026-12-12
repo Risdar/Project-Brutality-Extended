@@ -19,7 +19,7 @@ extend class PBX_BDPRailgun
     override void DoEffect() 
 	{
 		super.DoEffect();
-        if (level.isFrozen()) return;
+        if(level.isFrozen()) return;
         if(!owner || !owner.player || !owner.player.readyweapon) return;
 
         // So it always recharge even when not selected
@@ -101,14 +101,14 @@ extend class PBX_BDPRailgun
 		FLineTraceData lasersight;
         LineTrace(angle, 4096, pitch, TRF_SOLIDACTORS|TRF_THRUHITSCAN, offsetz: player.viewz - pos.z, data: lasersight);
         vector3 targetpos = lasersight.HitLocation;
-        if (lasersight.HitLine)
+        if(lasersight.HitLine)
         {
             vector2 wallnormal = (-lasersight.HitLine.delta.y,lasersight.HitLine.delta.x).unit();
-            if (!lasersight.LineSide)
+            if(!lasersight.LineSide)
             wallnormal *= -1;
             targetpos += (wallnormal * 18);
         }
-        if (lasersight.hittype == trace_hitceiling)
+        if(lasersight.hittype == trace_hitceiling)
         {
             targetpos.z -= 13;
         }
@@ -129,19 +129,19 @@ extend class PBX_BDPRailgun
         bool isZoom = PB_GetZoom();
 		FLineTraceData railspawn;
         LineTrace(angle, 8192, pitch, TRF_NOSKY | TRF_THRUACTORS, player.viewz - player.mo.pos.z - 5, data: railspawn);
-        if (railspawn.HitType != TRACE_HitNone)
+        if(railspawn.HitType != TRACE_HitNone)
         {
             vector3 targetpos = railspawn.HitLocation;
-            if (railspawn.HitLine)
+            if(railspawn.HitLine)
             {
                 vector2 wallnormal = (-railspawn.HitLine.delta.y,railspawn.HitLine.delta.x).unit();
-                if (!railspawn.LineSide)
+                if(!railspawn.LineSide)
                 wallnormal *= -1;
                 targetpos += (wallnormal * 3);
             }
 
             actor beam = Spawn("PBX_RailgunRail", targetpos);
-            if (beam)
+            if(beam)
             {
                 beam.angle = angle;
                 beam.pitch = pitch;
@@ -150,7 +150,7 @@ extend class PBX_BDPRailgun
             for (int i = 0; i < 20; i++)
             {
                 actor rico = Spawn("ricochet", targetpos);
-                if (rico)
+                if(rico)
                     rico.angle = angle + 180;
             }
         }

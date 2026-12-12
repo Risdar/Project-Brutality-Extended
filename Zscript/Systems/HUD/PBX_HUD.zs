@@ -108,7 +108,7 @@ class PBX_HUD_Handler : StaticEventHandler
 
         // If the menu is active or the console is up
         // Gather the CVARs
-        if (!menuactive || consolestate == c_up)
+        if(!menuactive || consolestate == c_up)
         {
             GetWeaponCVARs();
             GetArmorCVARs();
@@ -137,7 +137,7 @@ class PBX_HUD_Handler : StaticEventHandler
         isGearboxOpened = false;
 
         let handler = GB_EventHandler(EventHandler.Find("GB_EventHandler"));
-        if (handler && handler.isOpened())
+        if(handler && handler.isOpened())
             isGearboxOpened = true;
     }
 
@@ -147,24 +147,24 @@ class PBX_HUD_Handler : StaticEventHandler
     ui bool Hud_Init()
     {
         // Dont draw if the player is not in a level
-        if (gamestate != GS_LEVEL)
+        if(gamestate != GS_LEVEL)
             return false;
 
         // Get a pointer to the PB Hud so we can access it
         phud = PB_Hud_ZS(StatusBar); if(!phud) return false;
 
         // Dont draw if the player is dead
-        if (phud.hudState == BaseStatusBar.HUD_None || phud.PlayerWasDead) 
+        if(phud.hudState == BaseStatusBar.HUD_None || phud.PlayerWasDead) 
             return false;
 
         // Get a pointer to the player
         plr = players[consoleplayer]; 
         mo = plr.mo;
-        if (!plr || !mo) 
+        if(!plr || !mo) 
             return false;
 
         pbWeap = PB_WeaponBase(plr.ReadyWeapon); 
-        if (!pbWeap) 
+        if(!pbWeap) 
             return false;
 
         return true;
@@ -174,7 +174,7 @@ class PBX_HUD_Handler : StaticEventHandler
     private
     ui void FindHUDServices()
     {
-        if (ServicesLoaded)
+        if(ServicesLoaded)
             return;
 
         let it = ServiceIterator.Find("PBXHUDService");
@@ -199,11 +199,11 @@ class PBX_HUD_Handler : StaticEventHandler
                 return null;
 
             let svc = PBX_HUDServices[i];
-            if (!svc) 
+            if(!svc) 
                 continue;
 
             let data = PBXHUDData(svc.GetObjectUI("PBX_HUD", objectArg: weapon));
-            if (data && data.Handled){
+            if(data && data.Handled){
                 return data;
             }
         }
@@ -215,7 +215,7 @@ class PBX_HUD_Handler : StaticEventHandler
     ui void GetWeaponDataService()
     {
         let ext = GetExternalHUD(pbWeap);
-        if (ext)
+        if(ext)
         {
              // This way it will only draw if theres actually something there
             if(ext.Image1 != "") pbx_image = ext.Image1;

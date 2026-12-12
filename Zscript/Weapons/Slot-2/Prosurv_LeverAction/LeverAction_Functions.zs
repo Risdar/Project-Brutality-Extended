@@ -49,11 +49,11 @@ extend class PBX_Prosurv_LeverAction
 			return NO_UPGRADE;
 		else if(FindInventory("LA_Select_Marlin"))
 			return SELECT_MARLIN;
-		else if (FindInventory("LA_Select_Magnum"))
+		else if(FindInventory("LA_Select_Magnum"))
 			return SELECT_MAGNUM;
 		else if(FindInventory("PBX_Toggle_Laser"))
 			return TOGGLE_LASER_SIGHT;
-		else if (FindInventory("PBX_CloseWheel"))
+		else if(FindInventory("PBX_CloseWheel"))
 			return CLOSE_WHEEL;
 		else
 			return ERROR_WHEEL;
@@ -186,14 +186,14 @@ extend class PBX_Prosurv_LeverAction
 		if(findinventory("LA_Select_Marlin") || findinventory("LA_Select_Magnum"))
 		{
 			{
-				if (CountInv("LA_Select_Marlin") > 0) 
+				if(CountInv("LA_Select_Marlin") > 0) 
 				{
 					LA_SetAmmo(LA_444Marlin);
 					setLAMode(LA_444Marlin);
 					invoker.ReserveToMagAmmoFactor = AMMO_TAKE_MARLIN;
 					invoker.mCurrentMaxAmmo = MAGAZINE_SIZE/2;
 				}
-				if (CountInv("LA_Select_Magnum") > 0) 
+				if(CountInv("LA_Select_Magnum") > 0) 
 				{
 					LA_SetAmmo(LA_357Magnum);
 					setLAMode(LA_357Magnum);

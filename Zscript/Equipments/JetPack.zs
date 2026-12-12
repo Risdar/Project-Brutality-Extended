@@ -47,7 +47,7 @@ class PBX_JetPackToken : PBX_Equipment
 		spawnTrail();		
 
 		// Everything below here will be run every second
-		if (level.time % TICRATE != 0)  
+		if(level.time % TICRATE != 0)  
 			return;
 
 		if(owner.CountInv("PB_Fuel") > mJetpackFuelTake-1)

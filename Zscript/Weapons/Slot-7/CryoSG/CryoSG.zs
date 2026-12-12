@@ -161,9 +161,9 @@ class PBX_CryoSG : PBX_WeaponBase
 			return PLASMA_BLAST;
 		else if(FindInventory("CryoSG_Select_PlasmaBreath"))
 			return PLASMA_BREATH;
-		else if (FindInventory("CryoSG_Select_Freeze"))
+		else if(FindInventory("CryoSG_Select_Freeze"))
 			return FREEZE_BLAST;
-		else if (FindInventory("PBX_CloseWheel"))
+		else if(FindInventory("PBX_CloseWheel"))
 			return CLOSE_WHEEL;
 		else
 			return ERROR_WHEEL;

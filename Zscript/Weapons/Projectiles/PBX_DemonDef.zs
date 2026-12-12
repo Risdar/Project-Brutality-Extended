@@ -1156,15 +1156,15 @@ Class UNMK_StormSpray : Actor
 		FTranslatedLineTarget t;
 		array < Actor > bfgtargets;
 		// validate parameters
-		if (spraytype == null) spraytype = "BFGExtra";
-		if (numrays <= 0) numrays = 40;
-		if (damagecnt <= 0) damagecnt = 15;
-		if (ang == 0) ang = 90.;
-		if (distance <= 0) distance = 16 * 64;
-		if (vrange == 0) vrange = 32.;
+		if(spraytype == null) spraytype = "BFGExtra";
+		if(numrays <= 0) numrays = 40;
+		if(damagecnt <= 0) damagecnt = 15;
+		if(ang == 0) ang = 90.;
+		if(distance <= 0) distance = 16 * 64;
+		if(vrange == 0) vrange = 32.;
 
 		// [RH] Don't crash if no target
-		if (!target) return;
+		if(!target) return;
 
 		// [XA] Set the originator of the rays to the projectile (self) if
 		//      the new flag is set, else set it to the player (target)
@@ -1174,28 +1174,28 @@ Class UNMK_StormSpray : Actor
 			double an = angle - ang / 2 + ang / numrays*i;
 
 			originator.AimLineAttack(an, distance, t, vrange);
-			if (t.linetarget != null){//if (t.linetarget != null && bfgtargets.Find(t.linetarget) == bfgtargets.Size()) 
+			if(t.linetarget != null){//if(t.linetarget != null && bfgtargets.Find(t.linetarget) == bfgtargets.Size()) 
 				//bfgtargets.Push(t.linetarget);
 				Actor spray = Spawn(spraytype, t.linetarget.pos + (0, 0, t.linetarget.Height / 4), ALLOW_REPLACE);
 
 				int dmgFlags = 0;
 				Name dmgType = 'BFGSplash';
 
-				if (spray != null)
+				if(spray != null)
 				{
-					if ((spray.bMThruSpecies && target.GetSpecies() == t.linetarget.GetSpecies()) || 
+					if((spray.bMThruSpecies && target.GetSpecies() == t.linetarget.GetSpecies()) || 
 						(!(flags & BFGF_HURTSOURCE) && target == t.linetarget) ) // [XA] Don't hit oneself unless we say so.|| !t.linetarget.bSHOOTABLE 
 					{
 						spray.Destroy(); // [MC] Remove it because technically, the spray isn't trying to "hit" them.
 						continue;
 					}
-					if (spray.bPuffGetsOwner) spray.target = target;
-					if (spray.bFoilInvul) dmgFlags |= DMG_FOILINVUL;
-					if (spray.bFoilBuddha) dmgFlags |= DMG_FOILBUDDHA;
+					if(spray.bPuffGetsOwner) spray.target = target;
+					if(spray.bFoilInvul) dmgFlags |= DMG_FOILINVUL;
+					if(spray.bFoilBuddha) dmgFlags |= DMG_FOILBUDDHA;
 					dmgType = spray.DamageType;
 				}
 
-				if (defdamage == 0)
+				if(defdamage == 0)
 				{
 					damage = 0;
 					for (int j = 0; j < damagecnt; ++j)

@@ -59,7 +59,7 @@ class PBX_MiniShotgun : PBX_WeaponBase
 
         for (int i = 0; i < shellUpgrades.Size(); i++)
         {
-            if (item.GetClassName() == shellUpgrades[i])
+            if(item.GetClassName() == shellUpgrades[i])
             {
                 AddShell(Shell_Drgn + i);
                 break;
@@ -83,7 +83,7 @@ class PBX_MiniShotgun : PBX_WeaponBase
         // Check if the player already has an upgrade
         for (int i = 0; i < shellUpgrades.Size(); i++)
         {
-            if (owner && owner.CountInv(shellUpgrades[i]) > 0)
+            if(owner && owner.CountInv(shellUpgrades[i]) > 0)
             {
                 addShell(Shell_Drgn + i);
             }
@@ -93,7 +93,7 @@ class PBX_MiniShotgun : PBX_WeaponBase
     private
     void addShell(PBX_ShellTypes mode)
     {
-        if (mShellArray.Find(mode) == mShellArray.Size())
+        if(mShellArray.Find(mode) == mShellArray.Size())
         {
             mShellArray.Push(mode);
         }

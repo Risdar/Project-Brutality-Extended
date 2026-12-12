@@ -72,7 +72,7 @@ extend class PBX_MetalSniper
     action void MS_ReloadMag()
     {
         int amount = invoker.currentMaxAmmo;
-        if (PB_GetChamberEmpty()) amount--;
+        if(PB_GetChamberEmpty()) amount--;
         PB_AmmoIntoMag(
             invoker.ammo2.GetClassName(), 
             invoker.ammo1.GetClassName(), 
@@ -156,7 +156,7 @@ extend class PBX_MetalSniper
         MS_WheelMode tokens = MS_GetTokens();
 
         // Check if the mode is already selected
-        if (tokens == invoker.AltMode)
+        if(tokens == invoker.AltMode)
         {
             A_Print("$PBX_AlreadySelected");
             cleanmodetokens();
@@ -225,7 +225,7 @@ extend class PBX_MetalSniper
     // ── Fire helpers ──────────────────────────────────────────────────────────
     action void MS_FireActual()
     {
-        if (invoker.resonanceAmmoLoaded)
+        if(invoker.resonanceAmmoLoaded)
         {
             PB_FireBullets("MS_ResonanceRounds", 1, frandom(-0.1, 0.1), 0, 0, frandom(-0.1, 0.1));
             A_StartSound("MS/ResonanceFire",CHAN_WEAPON,CHANF_OVERLAP);

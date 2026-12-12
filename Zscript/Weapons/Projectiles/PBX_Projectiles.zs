@@ -77,7 +77,7 @@ mixin class PBX_LightningProjectile
 		PBX_LightningController.L_AddValidVictimsToArr(damageSource, self, ac_victims, ac_detectRange, ac_maxvictims);
 
 		// Make sound if there are any victims:
-		if (ac_victims.Size() > 0)
+		if(ac_victims.Size() > 0)
 		{
 			A_StartSound("lightnin/loop", CHAN_VOICE, CHANF_LOOPING);
 		}
@@ -127,7 +127,7 @@ class HomingShots_Aux : Inventory
 
 	void DoHoming() 
 	{
-		if (!owner) 
+		if(!owner) 
 		{
 			// Our owning projectile vanished. Ideally this should have destroyed us
 			// as well, but sometimes that doesn't happen.
@@ -146,7 +146,7 @@ class HomingShots_Aux : Inventory
 		// so even if we find a target the shot continues to fly straight.
 		// Note that in some cases, even if it can't acquire a lock (tracer=null after
 		// it returns), it'll still fuck with our vectors!
-		if (!TerminalHoming()) 
+		if(!TerminalHoming()) 
 		{
 			//   DEBUG("%s: terminal: no, tracer: %s", TAG(owner), TAG(owner.tracer));
 			owner.tracer = null;
@@ -162,7 +162,7 @@ class HomingShots_Aux : Inventory
 			min(ceil((64 + level*32)/128.0), 8)); // scan range for new targets in blocks
 
 			// Reject anything that is not a PB_Monster
-			if (owner.tracer && !(owner.tracer is "PB_Monster")) owner.tracer = null;
+			if(owner.tracer && !(owner.tracer is "PB_Monster")) owner.tracer = null;
 
 			owner.vel = vel;
 			owner.angle = angle;
@@ -189,7 +189,7 @@ class HomingShots_Aux : Inventory
 			);
 		}
 
-		if (owner.tracer != null && PBX_DEBUG)
+		if(owner.tracer != null && PBX_DEBUG)
 		{
 			if(owner.tracer.CountInv("PBX_RadiusVisualizer") < 1)
 				owner.tracer.GiveInventory("PBX_RadiusVisualizer",1);
@@ -252,7 +252,7 @@ Class PBX_Coin : actor
 		while (it.Next())
 		{
 			mo = it.thing;
-			if (mo 
+			if(mo 
 			&& mo is "PB_BarrelBase" 
 			&& mo.health > 0
 			&& CheckSight(mo)

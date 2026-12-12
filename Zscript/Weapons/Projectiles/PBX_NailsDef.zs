@@ -380,7 +380,7 @@ class SuperNail_Lightning : PB_MGNail
 	override void Tick()
 	{
 		Super.Tick();
-		if (isFrozen()) return;
+		if(isFrozen()) return;
 
 		L_ProjTick();
 	}

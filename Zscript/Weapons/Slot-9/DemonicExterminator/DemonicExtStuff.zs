@@ -6,20 +6,20 @@ class ExterminatorHandler : EventHandler
         let thing = e.Thing;
 		let inflictor = e.inflictor;
 
-        if (!src || !thing) return;
+        if(!src || !thing) return;
 
-        if (inflictor && thing.bISMONSTER && thing.Health <= 0 && CheckForSoulsNoDemon2(thing))
+        if(inflictor && thing.bISMONSTER && thing.Health <= 0 && CheckForSoulsNoDemon2(thing))
         {
-            if (src.CountInv("SoulCharge") < src.GetAmmoCapacity("SoulCharge"))
+            if(src.CountInv("SoulCharge") < src.GetAmmoCapacity("SoulCharge"))
             {
                 src.GiveInventory("SoulCharge", PBX_DemonExt.SOUL_GAIN);
-                if (IsValidInflictor(inflictor))
+                if(IsValidInflictor(inflictor))
                     src.GiveInventory("SoulCharge", PBX_DemonExt.SOUL_GAIN);
             }
         }
-        else if (!inflictor && src is "PlayerPawn")
+        else if(!inflictor && src is "PlayerPawn")
         {
-            if (src.CountInv("SoulCharge") < src.GetAmmoCapacity("SoulCharge"))
+            if(src.CountInv("SoulCharge") < src.GetAmmoCapacity("SoulCharge"))
                 src.GiveInventory("SoulCharge", PBX_DemonExt.SOUL_GAIN/2);
         }
     }
@@ -40,7 +40,7 @@ class ExterminatorHandler : EventHandler
 			Sector CurrSec = level.Sectors[i];
 			vector3 SpawnPos = (CurrSec.centerspot.x, CurrSec.centerspot.y, CurrSec.floorplane.ZAtPoint(CurrSec.centerspot));
 			
-			if (CurrSec.IsSecret() && !mArtifactSpawned)
+			if(CurrSec.IsSecret() && !mArtifactSpawned)
 			{
 				Actor.Spawn("DemonExtArtifactSpawner", SpawnPos);
                 PBXCore_Debug.Print("Artifact Spawned!");
@@ -59,7 +59,7 @@ class ExterminatorHandler : EventHandler
 		if(!pm) return;
 
 		// Dont continue if its the titlemap
-        if (level.MapName == "TITLEMAP") return;
+        if(level.MapName == "TITLEMAP") return;
 
         // Check if any player has the demonic exterminator
         if(!pm.FindInventory("PBX_DemonExt")) 
@@ -142,11 +142,11 @@ class ArtifactSpawner : PB_WeaponSpawner
         bool haveArtifact = PlayerAlreadyHasArtifact();
 
         // B can't spawn until A has been found.
-        if (toSpawn == 'ArtifactLightning' && !haveArtifact)
+        if(toSpawn == 'ArtifactLightning' && !haveArtifact)
             return false;
 
         // A stops spawning once the player already has one.
-        if (toSpawn == 'ArtifactIncinerator' && haveArtifact)
+        if(toSpawn == 'ArtifactIncinerator' && haveArtifact)
             return false;
 
         return true;

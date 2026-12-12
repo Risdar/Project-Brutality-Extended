@@ -34,7 +34,7 @@ extend class PBX_HUD_Handler
 
         for (int i = 0; i < PBXPowerups.Size(); i++)
         {
-            if (PBXPowerups[i] == powerName) return true;
+            if(PBXPowerups[i] == powerName) return true;
         }
 
         return false;
@@ -97,8 +97,8 @@ extend class PBX_HUD_Handler
             powerName = i.GetClassName();
             let power = Powerup(i);
             
-            if (!power || IsPBXPowerup(powerName)) continue;
-            if (GetPowerupImage(powerName) != "") baseCount++;
+            if(!power || IsPBXPowerup(powerName)) continue;
+            if(GetPowerupImage(powerName) != "") baseCount++;
         }
 
         initialpos.y -= baseCount * step;
@@ -109,10 +109,10 @@ extend class PBX_HUD_Handler
             powerName = i.GetClassName();
             let power = Powerup(i);
 
-            if (!power || !IsPBXPowerup(powerName)) continue;
+            if(!power || !IsPBXPowerup(powerName)) continue;
 
             image = GetPowerupImage(powerName);
-            if (image == "") continue;
+            if(image == "") continue;
 
             powerTime = phud.FormatPowerupTime(power);
             fontCol = Font.FindFontColor(powerName);

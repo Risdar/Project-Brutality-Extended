@@ -133,7 +133,7 @@ Class PBX_DemonExt : PBX_WeaponBase
 			TNT1 A 0 A_Startsound("unmaker/hum",chan_unmkidle,CHANF_LOOPING);
 			UNMI AAAAAAAAAAAAAAABBBCCCDDDEEEFFFFFFFFFFFFFFFFFFEEEDDDCCCBBBAAA 1 {
 				if(invoker.ExterminatorMode == LightningMode){return ResolveState("Ready.Soul");}
-				if (PressingReload() || (player.oldbuttons & BT_RELOAD)) 
+				if(PressingReload() || (player.oldbuttons & BT_RELOAD)) 
 					return resolvestate("WeaponInspect");
 				return UNM_WeaponReady();
 			}
@@ -141,7 +141,7 @@ Class PBX_DemonExt : PBX_WeaponBase
 		Ready.Soul:
 			UNMI IIIIIIJJJJKKKKJJJJIIIIIIIIIIIIJJJJKKKKJJJJIIIIII 1 {
 				if(invoker.ExterminatorMode != LightningMode){return ResolveState("Ready3");}
-				if (PressingReload())
+				if(PressingReload())
 				{
 					return resolvestate("WeaponInspect");
 				} 

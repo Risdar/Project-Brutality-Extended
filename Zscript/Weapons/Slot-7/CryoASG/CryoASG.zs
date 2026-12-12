@@ -222,17 +222,17 @@ class PBX_CryoASG : PBX_WeaponBase
 		// Prioritize checking the tokens
 		if(FindInventory("CryoASG_Select_PlasmaBlast"))
 			return PLASMA_BLAST;
-        else if (FindInventory("CryoASG_Select_FreezeBlast"))
+        else if(FindInventory("CryoASG_Select_FreezeBlast"))
 			return FREEZE_BLAST;
-        else if (FindInventory("CryoASG_Select_Lightning"))
+        else if(FindInventory("CryoASG_Select_Lightning"))
             return LIGHTNING_ARC;
         else if(FindInventory("CryoASG_Select_PlasmaBreath"))
             return PLASMA_BREATH;
-        else if (FindInventory("CryoASG_Select_IceSpear"))
+        else if(FindInventory("CryoASG_Select_IceSpear"))
 			return ICE_SPEAR;
-        else if (FindInventory("CryoASG_Select_StunBomb"))
+        else if(FindInventory("CryoASG_Select_StunBomb"))
 			return STUN_BOMB;
-		else if (FindInventory("PBX_CloseWheel"))
+		else if(FindInventory("PBX_CloseWheel"))
 			return CLOSE_WHEEL;
 		else
 			return ERROR_WHEEL;
