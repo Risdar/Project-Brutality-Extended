@@ -58,8 +58,8 @@ class PBX_NeoHMG : PBX_WeaponBase
 	const OVERHEATCOOLING_RATE 	= 4;	// How many tics before removing 5 overheat when not selected
 	const OVERHEATCOOLING_RATE2 = -5;	// Decrease overheat when the weapon is selected
 	const OVERHEATCOOLING_LAYER = 3;
-	const OVERHEAT_GIVE_OVR 	= 12;	// How much heat given when over Threshold
-	const OVERHEAT_GIVE_NORM	= 10;	// How much heat given when normal fire
+	const OVERHEAT_GIVE_OVR 	= Int(OVERHEAT_GIVE_NORM*1.5);	// How much heat given when over Threshold
+	const OVERHEAT_GIVE_NORM	= 5;	// How much heat given when normal fire
 
 	// Shield Variables
 	bool mShieldActive;
@@ -108,7 +108,6 @@ class PBX_NeoHMG : PBX_WeaponBase
 				PB_SetRoll(0);
 				PB_HandleCrosshair(52);
                 PBX_WeaponRaise("HMGUP");
-				cooldownOverheat();
 			    return PB_RespectIfNeeded();
 			}
 		SelectAnimation:
@@ -148,19 +147,6 @@ class PBX_NeoHMG : PBX_WeaponBase
 			HG0R MNOPQRS 1;
 			goto Ready3;
 
-		Overheat:
-			TNT1 A 0 A_StartSound("MG42HEAT", CHAN_WEAPON, CHANF_OVERLAP, 1.0);
-			TNT1 A 0 A_StartSound("weapons/chagan/stop", CHAN_WEAPON, CHANF_OVERLAP, 1.0);
-			TNT1 A 0 {
-				HMG_CoolDownBarrel();
-				cooldownOverheat();
-			}
-			HG0F A 45 {
-				setMagSprite("HG0F","XH04","XH03","XH02","XH01");
-				return A_DoPBWeaponAction(WRF_NOFIRE|WRF_NOSWITCH);
-			}
-			Goto Ready3;
-        
 //////////////////////////// FIRE ////////////////////////////////////////////////////////////////////////////////////
 		Fire:
 			// Load Sprites
@@ -169,13 +155,12 @@ class PBX_NeoHMG : PBX_WeaponBase
 			XH03 BCDEF 0;
 			XH04 EF 0;
 			// Actual Code
-			TNT1 A 0 A_JumpIf(PB_GetOverheat() >= MAX_OVERHEAT-5,"overheat");
 			TNT1 A 0 PB_HandleCrosshair(52);
             TNT1 A 0 PB_jumpIfNoAmmo("Reload",1,false);
+			TNT1 A 0 A_ClearOverlays(OVERHEATCOOLING_LAYER,OVERHEATCOOLING_LAYER);
 			TNT1 A 0 A_StartSound("weapons/chagan/start", CHAN_WEAPON, CHANF_OVERLAP, 1.0);
 			HG0F A 9;
 		Hold:
-			TNT1 A 0 A_JumpIf(PB_GetOverheat() >= MAX_OVERHEAT-5,"overheat");
             TNT1 A 0 PB_jumpIfNoAmmo("Reload",1,false);
 			HG0F B 1 bright {
 				setMagSprite("HG0F","HG0F","XH03","XH02","XH01");
@@ -186,6 +171,10 @@ class PBX_NeoHMG : PBX_WeaponBase
 			HG0F E 1 setMagSprite("HG0F","XH04","XH03","XH02","XH01");
 			"####" A 0 A_Weaponoffset(0,32);
 			"####" F 1 PB_Refire();
+		FinishFire:
+			TNT1 A 0 {
+                if(PB_GetOverheat() > 1) {cooldownOverheat();}
+            }
 			TNT1 A 0 A_StartSound("weapons/HMG/Stop", CHAN_WEAPON, CHANF_OVERLAP, 1.0);
 			TNT1 A 0 A_StartSound("weapons/chagan/stop", CHAN_WEAPON, CHANF_OVERLAP, 1.0);
 			HG0F A 7;
@@ -340,26 +329,21 @@ class PBX_NeoHMG : PBX_WeaponBase
 		
 //////////////////////////// FLASH STATES ////////////////////////////////////////////////////////////////////////////////////
 		FlashPunching:
-			TNT1 A 0 cooldownOverheat();
 			HG0K ABCDEFGHFEDCBA 1;
 			goto Ready3;
 		
 		FlashKicking:
-			TNT1 A 0 cooldownOverheat();
 			HG0K ABCDEFGHHFEDCBA 1;
 			goto Ready3;
 			
 		FlashAirKicking:
-			TNT1 A 0 cooldownOverheat();
 			HG0K ABCDEFGHHHFEDCBA 1;
 			goto Ready3;
 			
 		FlashSlideKicking:
-			TNT1 A 0 cooldownOverheat();
 			HG0K ABCDEFGHHHHHHHHHHHHHGFEDCBA 1;
 			goto Ready3;
 			
-			TNT1 A 0 cooldownOverheat();
 		FlashSlideKickingStop:
 			HG0K GFEDCBA 1;
 			goto Ready3;
@@ -367,10 +351,7 @@ class PBX_NeoHMG : PBX_WeaponBase
 //////////////////////////// OVERLAYS ////////////////////////////////////////////////////////////////////////////////////
 		Cooling:
 			TNT1 A 8;
-			TNT1 A 4 {
-				PBXCore_Debug.Print("Lowered Overheat");
-				PB_ModifyOverheat(OVERHEATCOOLING_RATE2);
-			}
+			TNT1 A 4 PB_ModifyOverheat(OVERHEATCOOLING_RATE2);
 			Wait;
 
 		MuzzleFlash:

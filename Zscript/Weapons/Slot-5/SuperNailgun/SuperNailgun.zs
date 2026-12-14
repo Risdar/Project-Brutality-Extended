@@ -43,18 +43,17 @@ class PBX_SuperNailgun : PBX_WeaponBase
     }
 
 //////////////////////////// VARIABLES ////////////////////////////////////////////////////////////////////////////////////
-    bool mWeaponIsSpinning;
     bool mChargedNailsMode;
 
     const MAGAZINE_SIZE         = 100; 
 
-    const MAX_OVERHEAT	 		= 450;
-	const OVERHEAT_THRESHOLD	= MAX_OVERHEAT/2;	// Overheat threshold for firing the special rounds
+    const MAX_OVERHEAT	 		= 500;
+	const OVERHEAT_THRESHOLD	= Int(MAX_OVERHEAT/3);	// Overheat threshold for firing the special rounds
 	const OVERHEATCOOLING_RATE 	= 4;	// How many tics before removing 5 overheat when not selected
 	const OVERHEATCOOLING_RATE2 = -5;	// Decrease overheat when the weapon is selected
 	const OVERHEATCOOLING_LAYER = 3;
-	const OVERHEAT_GIVE_OVR 	= OVERHEAT_GIVE_NORM*1.1;	// How much heat given when over Threshold
-	const OVERHEAT_GIVE_NORM	= 10;	// How much heat given when normal fire
+	const OVERHEAT_GIVE_OVR 	= Int(OVERHEAT_GIVE_NORM*1.5);	// How much heat given when over Threshold
+	const OVERHEAT_GIVE_NORM	= 5;	// How much heat given when normal fire
 
 //////////////////////////// FUNCTIONS ////////////////////////////////////////////////////////////////////////////////////
     action void superNailgun_setSprite(name mSprite)
@@ -67,12 +66,6 @@ class PBX_SuperNailgun : PBX_WeaponBase
 	{
 		A_Overlay(OVERHEATCOOLING_LAYER,"Cooling",true);
 	}
-
-    action state SuperNailgun_CheckSpin(StateLabel spin = "SpinLoop")
-    {
-        if(invoker.mWeaponIsSpinning) return resolvestate(spin);
-        return resolvestate(null);
-    }
 
     action void SuperNailgun_CoolDownBarrel()
 	{
@@ -141,11 +134,11 @@ class PBX_SuperNailgun : PBX_WeaponBase
 
         WeaponRespect:
             SNRE ABCDEFGHIIIIIIIJK 1 A_DoPBWeaponAction();
-            TNT1 A 0 A_PlaysoundEx("weapons/riflemagslap", "Auto");
+            TNT1 A 0 A_StartSound("weapons/riflemagslap", CHAN_WEAPON, CHANF_OVERLAP);
             SNRE LMNOPPPQRSTUVWXYZ  1 A_DoPBWeaponAction();
             SNR1 AB 1 A_DoPBWeaponAction();
-            TNT1 A 0 A_Playsound("weapons/shotgun/detach", 50);
-            TNT1 A 0 A_Playsound("weapons/minigun/respect1", 51);
+            TNT1 A 0 A_StartSound("weapons/shotgun/detach", CHAN_WEAPON, CHANF_OVERLAP);
+            TNT1 A 0 A_StartSound("weapons/minigun/respect1", CHAN_WEAPON, CHANF_OVERLAP);
             SNR1 CDEFGGGHIJKL 1 A_DoPBWeaponAction();
             SNLR A 6 A_DoPBWeaponAction();
             TNT1 A 0 SuperNailgun_PLaysound();
@@ -168,7 +161,8 @@ class PBX_SuperNailgun : PBX_WeaponBase
 				A_WeaponOffset(0,32);
 				PB_SetRoll(0);
 				PB_HandleCrosshair(39);
-                A_StopSound(1);
+                A_StopSound(CHAN_WEAPON);
+				A_ClearOverlays(OVERHEATCOOLING_LAYER,OVERHEATCOOLING_LAYER);
                 PBX_WeaponLower();
 			}
 			SNSE GECA 1 superNailgun_setSprite("SNSU");
@@ -181,7 +175,6 @@ class PBX_SuperNailgun : PBX_WeaponBase
 				PB_SetRoll(0);
 			    PB_HandleCrosshair(67);
 				A_ClearOverlays(OVERHEATCOOLING_LAYER,OVERHEATCOOLING_LAYER);
-				cooldownOverheat();
                 PBX_WeaponRaise("GENREADY");
 			    return PB_RespectIfNeeded();
 			}
@@ -189,9 +182,12 @@ class PBX_SuperNailgun : PBX_WeaponBase
             SNSE ACEG 1 superNailgun_setSprite("SNSU");
 //////////////////////////// READY ////////////////////////////////////////////////////////////////////////////////////
         Ready3:
-            TNT1 A 0 SuperNailgun_CheckSpin();
+            TNT1 A 0 {
+				A_WeaponOffset(0,32);
+				PB_SetRoll(0);
+			    PB_HandleCrosshair(67);
+			}
         ReadyToFire:
-            TNT1 A 0 {invoker.mWeaponIsSpinning = false;}
 			SNLR A 1 {
                 if(PB_GetOverheat() > 1) {cooldownOverheat();}
                 SuperNailgun_CoolDownBarrel();
@@ -203,60 +199,69 @@ class PBX_SuperNailgun : PBX_WeaponBase
 
         Cooling:
 			TNT1 A 8;
-			TNT1 A 4 {
-				PBXCore_Debug.Print("Lowered Overheat");
-				PB_ModifyOverheat(OVERHEATCOOLING_RATE2);
-			}
+			TNT1 A 4 PB_ModifyOverheat(OVERHEATCOOLING_RATE2);
 			Wait;
 
-        CheckSpin:
-            TNT1 A 0 SuperNailgun_CheckSpin();
-            goto Ready3;
+        Overheat:
+			TNT1 A 0 A_StartSound("MG42HEAT", CHAN_WEAPON, CHANF_OVERLAP, 1.0);
+			TNT1 A 0 A_StartSound("weapons/chagan/stop", CHAN_WEAPON, CHANF_OVERLAP, 1.0);
+			TNT1 A 0 {
+                SuperNailgun_CoolDownBarrel();
+                superNailgun_setSprite("SNXL");
+				cooldownOverheat();
+			}
+			SNLR A 45 A_DoPBWeaponAction(WRF_NOFIRE|WRF_NOSWITCH);
+			Goto Ready3;
 
 //////////////////////////// FIRE ////////////////////////////////////////////////////////////////////////////////////
         Fire:
+			TNT1 A 0 A_JumpIf(PB_GetOverheat() >= MAX_OVERHEAT-5,"overheat");
             TNT1 A 0 PB_jumpIfNoAmmo("StopSpin",1,false);
+			TNT1 A 0 A_ClearOverlays(OVERHEATCOOLING_LAYER,OVERHEATCOOLING_LAYER);
             SNLR F 1 BRIGHT SuperNailgun_Fire();
             SNLR GHI 1 A_ZoomFactor(1);
             TNT1 A 0 PB_ReFire("Fire");
-            TNT1 A 0 SuperNailgun_CheckSpin();
         StopSpin:
-            TNT1 A 0 {invoker.mWeaponIsSpinning = false;}
             TNT1 A 0 A_JumpIf(PB_GetMagUnloaded(),"Ready3");
+            TNT1 A 0 {
+                if(PB_GetOverheat() > 1) {cooldownOverheat();}
+            }
             SNLR CDECD 1 A_DoPBWeaponAction(WRF_ALLOWRELOAD);
             SNLR ECDE 2 A_DoPBWeaponAction(WRF_ALLOWRELOAD);
             goto Ready3;
   
 //////////////////////////// ALT FIRE ////////////////////////////////////////////////////////////////////////////////////
         AltFire:
+			TNT1 A 0 A_JumpIf(PB_GetOverheat() >= MAX_OVERHEAT-5,"overheat");
             TNT1 A 0 A_JumpIf(PB_GetMagUnloaded(),"Reload");
             TNT1 A 0 PB_jumpIfNoAmmo("StopSpin",1,false);
-            TNT1 A 0 SuperNailgun_CheckSpin("StopSpin");
-        SpinLoop:
-            TNT1 A 0 {
-                A_WeaponOffset(0,32);
-                PB_SetRoll(0);
-                PB_HandleCrosshair(39);
-                A_AlertMonsters();
-                invoker.mWeaponIsSpinning = true;
-            }
-            // This is the new AltFire
-            SNLR GHI 1 A_DoPBWeaponAction();
+			TNT1 A 0 A_ClearOverlays(OVERHEATCOOLING_LAYER,OVERHEATCOOLING_LAYER);
+            SNR1 MNO 1;
+            TNT1 A 0 A_ZoomFactor (0.96);
             TNT1 A 0 SuperNailgun_PLaysound();
-            TNT1 A 0 PB_ModifyOverheat(OVERHEAT_GIVE_NORM);
-            TNT1 A 0 PB_ReFire("SpinLoop");
-            goto CheckSpin;
+            SNLR F 1 BRIGHT {
+                A_StartSound("SNFIRE", CHAN_WEAPON, CHANF_OVERLAP);
+                for(int i = 0; i < 4; i++)
+                {
+                    SuperNailgun_Fire();
+                }
+                PB_WeaponRecoil(-2.5, 0);
+                A_ZoomFactor (1);
+            }
+            SNLR GHI 2;
+            TNT1 A 0 PB_ReFire("AltFire");
+            Goto Ready3;
 
 //////////////////////////// RELOAD ////////////////////////////////////////////////////////////////////////////////////
         Reload:
             TNT1 A 0 PB_CheckReload("ReloadUnloaded",null,null,"Ready3","Ready3",MAGAZINE_SIZE,invoker.ReserveToMagAmmoFactor);
             TNT1 A 0 A_ZoomFactor(1.0);
-            TNT1 A 0 A_StartSound("IronSights", 30);
+            TNT1 A 0 A_StartSound("IronSights", CHAN_WEAPON, CHANF_OVERLAP);
             SNRL ABCD 2 PB_SetRoll(roll-2);
             SNRL EF 2 PB_SetRoll(roll+2);
             TNT1 A 0 {
                 A_FireCustomMissile("EmptyASGDrum",-5,0,8,-4);
-                A_PlaysoundEx("weapons/shotgun/detach", "Auto");
+                A_StartSound("weapons/shotgun/detach", CHAN_WEAPON, CHANF_OVERLAP);
                 PB_SetMagUnloaded(true);
             }
             SNRL GH 2;
@@ -264,7 +269,7 @@ class PBX_SuperNailgun : PBX_WeaponBase
             SNRL IJKLM 2;
             SNRL NOP 2 PB_SetRoll(roll+2);
             TNT1 A 0 {
-                A_PlaysoundEx("weapons/riflemagslap", "Auto");
+                A_StartSound("weapons/riflemagslap", CHAN_WEAPON, CHANF_OVERLAP);
                 PB_AmmoIntoMag(
                     invoker.ammo2.getClassName(),
                     invoker.ammo1.getClassName(),
@@ -278,17 +283,17 @@ class PBX_SuperNailgun : PBX_WeaponBase
             SNRL QR 2;
             SNRL STUVWX 2 PB_SetRoll(roll-2);
             TNT1 A 0 PB_SetRoll(0);
-            goto CheckSpin;
+            goto Ready3;
             
 //////////////////////////// UNLOAD ////////////////////////////////////////////////////////////////////////////////////
         Unload:
 			TNT1 A 0 A_Jumpif(pb_getmagunloaded(),"Ready3");
             TNT1 A 0 A_ZoomFactor(1.0);
-            TNT1 A 0 A_StartSound("IronSights", 30);
+            TNT1 A 0 A_StartSound("IronSights", CHAN_WEAPON, CHANF_OVERLAP);
             SNRL ABCD 1 PB_SetRoll(roll-2);
             SNRL EF 1 PB_SetRoll(roll+2);
             TNT1 A 0 {
-                A_PlaysoundEx("weapons/shotgun/detach", "Auto");
+                A_StartSound("weapons/shotgun/detach", CHAN_WEAPON, CHANF_OVERLAP);
                 PB_UnloadMag(
                     invoker.ammo2.getclassname(),
                     invoker.ammo1.getclassname(),
@@ -299,7 +304,6 @@ class PBX_SuperNailgun : PBX_WeaponBase
                 PB_SetChamberEmpty(true);
                 PB_SetMagUnloaded(true);
                 PB_SetMagEmpty(true);
-                invoker.mWeaponIsSpinning = false;
             }
             SNRL GHI 1;
             goto Ready3;
@@ -309,10 +313,9 @@ class PBX_SuperNailgun : PBX_WeaponBase
             TNT1 A 0 {
                 A_TakeInventory("GoWeaponSpecialAbility", 1);
                 invoker.mChargedNailsMode = !invoker.mChargedNailsMode;
-                A_StartSound("MS/Button", 22);
+                A_StartSound("MS/Button", CHAN_WEAPON, CHANF_OVERLAP);
                 A_Print(invoker.mChargedNailsMode ? "$PBX_SuperNailgun_ChargedNails" : "$PBX_SuperNailgun_HeatedNails");
             }
-            TNT1 A 0 SuperNailgun_CheckSpin();
         SwitchAnimation:
             SNSE GFED 1 superNailgun_setSprite("SNSU");
             "####" C 3;
@@ -321,37 +324,32 @@ class PBX_SuperNailgun : PBX_WeaponBase
 
 //////////////////////////// FLASH STATES ////////////////////////////////////////////////////////////////////////////////////
         FlashPunching:
-			TNT1 A 0 cooldownOverheat();
             SNSE GFEDCB 1 superNailgun_setSprite("SNSU");
             "####" AA 1;
             "####" BCDEFG 1;      // 14 frames
-            goto CheckSpin;
+            goto Ready3;
 
         FlashKicking:
-			TNT1 A 0 cooldownOverheat();
             SNSE GFEDCB 1 superNailgun_setSprite("SNSU");
             "####" AAA 1;
             "####" BCDEFG 1;      
-            goto CheckSpin;        // 15 frames
+            goto Ready3;        // 15 frames
 
         FlashAirKicking:
-			TNT1 A 0 cooldownOverheat();
             SNSE GFEDCB 1 superNailgun_setSprite("SNSU");
             "####" A 4;
             "####" BCDEFG 1;      
-            goto CheckSpin;        // 16 frames
+            goto Ready3;        // 16 frames
 
         FlashSlideKicking:
-			TNT1 A 0 cooldownOverheat();
             SNSE GFEDCB 1 superNailgun_setSprite("SNSU");
             "####" A 15;
             "####" BCDEFG 1;      
-            goto CheckSpin; // 27 frames
+            goto Ready3; // 27 frames
 
         FlashSlideKickingStop:
-			TNT1 A 0 cooldownOverheat();
             SNSE A 1 superNailgun_setSprite("SNSU");
             "####" BCDEFG 1;             // 7 frames
-            goto CheckSpin;
+            goto Ready3;
     }
 }
