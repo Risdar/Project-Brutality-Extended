@@ -200,7 +200,7 @@ class PBX_XM21 : PBX_WeaponBase
                     bShadow = true;
                     bCantSeek = true;
                     self.player.cheats |= CF_NOTARGET;
-                    let holo = PBX_SniperTarget(Spawn("PBX_SniperTarget", pos));
+                    let holo = PBX_Hologram(Spawn("PBX_Hologram", pos));
                     if(holo)
                     {
                         holo.angle = angle;
@@ -625,36 +625,5 @@ class PBX_XM21 : PBX_WeaponBase
             // 7 frames
             X21G EEEEDCB 1;
             goto Ready3;
-    }
-}
-
-class PBX_SniperTarget : PBX_Hologram
-{
-    Default
-    {
-        +FRIENDLY
-        +THRUSPECIES
-        +THRUACTORS
-        BloodType '';
-        Species 'Marines';
-        Health 1000;
-    }
-
-    override void PostBeginPlay()
-	{
-		super.PostBeginPlay();
-		mLifetime = 5;
-	}
-
-    States
-    {
-        Spawn:
-            TNT1 A 1 A_HologramAlert();
-			Loop;
-
-        Death:
-			TNT1 A 1 A_XScream();
-			Stop;
-
     }
 }
