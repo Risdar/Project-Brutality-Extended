@@ -373,6 +373,7 @@ class PBX_WeaponsCache : switchabledecoration
 			CHCL A 1;
 			loop;
 
+		Pain.Extremepunches:
 		Pain.Kick:
 			CHCL A 1 A_FaceTarget;
 			CHCL A 0 ThrustThing(angle*256/360+128, 2, 0, 0);
