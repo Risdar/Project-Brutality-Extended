@@ -37,7 +37,7 @@ Class PBX_BDPRailgun : PBX_WeaponBase
 
     const MAGAZINE_SIZE = 5;
     const bdpraildamage = 500;
-    const HOLOGRAM_COOLDOWN = 30;
+    const HOLOGRAM_COOLDOWN = 5; // Seconds
     const MINZOOM = 2.0;
     const MAXZOOM = 15.0;
     const HANDLE_LAYER = -5;
