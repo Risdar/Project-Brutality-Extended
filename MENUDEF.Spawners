@@ -33,11 +33,10 @@ AddOptionMenu "AddonWeaponSpawns" after "SSGT3"
 
 // CHAINGUN /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 // TIER 1
-AddOptionMenu "AddonWeaponSpawns" after "CHNT1"
+/* AddOptionMenu "AddonWeaponSpawns" after "CHNT1"
 {
     // SLOT 4
-    FlagOption    "$PBX_WEAPONS_BATTLE_RIFLE",           "PBX_SPAWN_FLAGS_CHAINGUN",    "OffOn", 0, "PBX_MODULE_WEAPONS"
-}
+} */
 // TIER 2
 /* AddOptionMenu "AddonWeaponSpawns" after "CHNT2"
 {
@@ -130,6 +129,7 @@ AddOptionMenu "AddonWeaponSpawns" after "BFGT4"
     FlagOption    "$PBX_WEAPONS_44PDW",         "PBX_SPAWN_FLAGS_WEAPONS_CACHE",    "OffOn", 3, "PBX_MODULE_WEAPONS"
     FlagOption    "$PBX_WEAPONS_MP5",           "PBX_SPAWN_FLAGS_WEAPONS_CACHE",    "OffOn", 4, "PBX_MODULE_WEAPONS"
     FlagOption    "$PBX_WEAPONS_MP40",          "PBX_SPAWN_FLAGS_WEAPONS_CACHE",    "OffOn", 5, "PBX_MODULE_WEAPONS"
+    FlagOption    "$PBX_WEAPONS_BATTLE_RIFLE",  "PBX_SPAWN_FLAGS_WEAPONS_CACHE",    "OffOn", 6, "PBX_MODULE_WEAPONS"
 }
 
 // BACKPACK /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

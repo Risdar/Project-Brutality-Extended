@@ -49,12 +49,6 @@ extend class PBX_Injector
 		}
 
 //////////////////////////// CHAINGUN ////////////////////////////////////////////////////////////////////////////////////
-		// Battle Rifle
-		if(!CheckFlag(FLAG_CHAINGUN, DisablePBX_BattleRifle))
-		{
-			handler.InjectSpawn('PB_MGSpawnerT1', 'PBX_BDPBattleRifle', 255, 1);
-			handler.InjectSpawn('PB_MGSpawnerT2', 'PBX_BDPBattleRifle', 255, 1);
-		}
 		// Metal Sniper
 		if(!CheckFlag(FLAG_CHAINGUN, DisablePBX_MetalSniper))
 		{
@@ -423,22 +417,40 @@ class PBX_WeaponCache_Spawner : PB_WeaponSpawner
 		DropItem 'PBX_44PDW', 255, 1;
 		DropItem 'PBX_MP5', 255, 1;
 		DropItem 'PB_MP40', 255, 1;
+		DropItem 'PBX_BDPBattleRifle', 255, 1;
 	}
+
+	static const name SpawnExceptionNames[] =
+	{
+		"PBX_NormalRifle"
+		,"PBX_ProSurvPSG"
+		,"PBX_SPAS12"
+		,"PBX_44PDW"
+		,"PBX_MP5"
+		,"PB_MP40"
+		,"PBX_BDPBattleRifle"
+	};
+
+	static const int SpawnExceptionFlags[] =
+	{
+		DisablePBX_AssaultRifle
+		,DisablePBX_PSG
+		,DisablePBX_SPAS12
+		,DisablePBX_44PDW
+		,DisablePBX_MP5
+		,DisablePB_MP40
+		,DisablePBX_BattleRifle
+	};
 
 	override bool HandleSpawnExceptions(name toSpawn)
 	{
-		if(toSpawn == "PBX_NormalRifle" && (PBX_SPAWN_FLAGS_WEAPONS_CACHE & DisablePBX_AssaultRifle))
-			return false;
-		if(toSpawn == "PBX_ProSurvPSG" && (PBX_SPAWN_FLAGS_WEAPONS_CACHE & DisablePBX_PSG))
-			return false;
-		if(toSpawn == "PBX_SPAS12" && (PBX_SPAWN_FLAGS_WEAPONS_CACHE & DisablePBX_SPAS12))
-			return false;
-		if(toSpawn == "PBX_44PDW" && (PBX_SPAWN_FLAGS_WEAPONS_CACHE & DisablePBX_44PDW))
-			return false;
-		if(toSpawn == "PBX_MP5" && (PBX_SPAWN_FLAGS_WEAPONS_CACHE & DisablePBX_MP5))
-			return false;
-		if(toSpawn == "PB_MP40" && (PBX_SPAWN_FLAGS_WEAPONS_CACHE & DisablePB_MP40))
-			return false;
+		for(int i = 0; i < SpawnExceptionNames.Size(); i++)
+		{
+			if(toSpawn == SpawnExceptionNames[i])
+			{
+				return !(PBX_SPAWN_FLAGS_WEAPONS_CACHE & SpawnExceptionFlags[i]);
+			}
+		}
 		return true;
 	}
 

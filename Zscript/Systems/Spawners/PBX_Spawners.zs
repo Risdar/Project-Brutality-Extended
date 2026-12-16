@@ -54,7 +54,8 @@ enum PBX_Weapons_OthersSpawnFlags
 	,DisablePBX_SPAS12			    		= 1 << 2
 	,DisablePBX_44PDW			    		= 1 << 3
 	,DisablePBX_MP5			    			= 1 << 4
-	,DisablePB_MP40			    			= 1 << 4
+	,DisablePB_MP40			    			= 1 << 5
+	,DisablePBX_BattleRifle					= 1 << 6
 
 }
 
@@ -71,7 +72,7 @@ enum PBX_Weapons_SpawnFLags
 	,DisablePBX_CSSG			            = 1 << 0 // Slot 3
 
 ////// Chaingun Spawns /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-	,DisablePBX_BattleRifle					= 1 << 0 // Slot 4
+	// ,DisablePBX_BattleRifle					= 1 << 0 // Slot 4
 	,DisablePBX_MetalSniper			        = 1 << 1 // Slot 4
 	,DisablePBX_NeoHMG			        	= 1 << 2 // Slot 5
 	,DisablePBX_SuperNailgun			    = 1 << 3 // Slot 5
