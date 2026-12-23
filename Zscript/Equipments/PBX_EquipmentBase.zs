@@ -7,6 +7,7 @@
 #include "./JetPack.zs"
 #include "./VoidGrenade.zs"
 #include "./GasMask.zs"
+#include "./Cloak.zs"
 
 class PBX_Equipment : PB_Equipment
 {
@@ -21,7 +22,7 @@ class PBX_Equipment : PB_Equipment
 
     action void EQ_FinishAnimation()
     {
-        player.SetPSprite(1, player.readyweapon.ResolveState("GoingToReady2"));
+        player.SetPSprite(PSP_WEAPON, player.readyweapon.ResolveState("GoingToReady2"));
     }
 
     action void EQ_SetWeaponState(StateLabel st = "GoingToReady2")
@@ -52,6 +53,11 @@ class PBX_Equipment : PB_Equipment
     action void EQ_TakeAmmo(int amt = 1)
     {
         A_TakeInventory(invoker.AmmoType,amt,TIF_NOTAKEINFINITE);
+    }
+
+    action void EQ_GiveAmmo(int amt = 1)
+    {
+        A_GiveInventory(invoker.AmmoType,amt);
     }
 
     // For future use

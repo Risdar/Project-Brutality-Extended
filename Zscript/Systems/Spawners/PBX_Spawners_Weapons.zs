@@ -60,7 +60,7 @@ extend class PBX_Injector
 		// XM21
 		if(!CheckFlag(FLAG_CHAINGUN, DisablePBX_XM21))
 		{
-			handler.InjectSpawn('PB_MGSpawnerT4', 'PBX_XM21', 255, 1);
+			handler.InjectSpawn('PB_MGSpawnerT2', 'PBX_XM21', 255, 1);
 		}
 		// Neo HMG
 		if(!CheckFlag(FLAG_CHAINGUN, DisablePBX_NeoHMG))

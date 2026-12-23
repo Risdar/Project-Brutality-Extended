@@ -84,6 +84,11 @@ class PBX_GasMaskToken : PBX_Equipment
 
     action state checkGasMask()
     {
+		if (!player || level.isFrozen()) 
+        {
+            return resolvestate(null);
+        }
+        
         if(EQ_GetAmount() < 1)
         {
             // invoker.mActive = false;
@@ -121,24 +126,24 @@ class PBX_GasMaskToken : PBX_Equipment
             TNT1 A 0 {
                 a_startsound("GASIN1",GAS_MASK_CHAN);
                 EQ_TakeAmmo();
+                return checkGasMask();
             }
-            TNT1 A 0 checkGasMask();
             G4SM O 35;
             TNT1 A 0 {
                 EQ_TakeAmmo();
+                return checkGasMask();
             }
-            TNT1 A 0 checkGasMask();
             G4SM O 35;
             TNT1 A 0 {
                 a_startsound("GASOUT1",GAS_MASK_CHAN);
                 EQ_TakeAmmo();
+                return checkGasMask();
             }
-            TNT1 A 0 checkGasMask();
             G4SM O 35;
             TNT1 A 0 {
                 EQ_TakeAmmo();
+                return checkGasMask();
             }
-            TNT1 A 0 checkGasMask();
             G4SM O 35;
             loop;
 

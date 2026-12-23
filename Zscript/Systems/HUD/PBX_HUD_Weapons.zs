@@ -98,9 +98,9 @@ extend class PBX_HUD_Handler
 
         }
 
-        // So the overlay is always there even if you switch weapon
-        let snip = PBX_XM21(mo.FindInventory("PBX_XM21")); if(!snip) return;
-        if(snip.mCloakEngaged)
+        // Draw Cloak Overlay
+        let clk = PBX_CloakToken(mo.FindInventory("PBX_CloakToken")); if(!clk) return;
+        if(clk.mCloakEngaged)
         {
             // Draw
             phud.PBHud_DrawImageManualAlpha("RADSUIT", (topOffsets1.x, 0), flagsManualVisor1, 0.5 + 0.5 * abs(sin(level.MapTime)), scale: (0.3, 0.3), parallax: 1.5, parallax2: 1.5);
@@ -645,18 +645,9 @@ extend class PBX_HUD_Handler
                 let xm21 = PBX_XM21(pbWeap);
                 if(!xm21) return;
 
-                // Show Cloak Energy
-                PBX_DrawAmmoBar(
-                    DRAW_THIRD_BAR,
-                    "BARBACC3",
-                    "ABAR8",
-                    "CloakEnergy",
-                    Font.CR_CYAN
-                );
-
                 bool laserOn = xm21.GetLaserActive();
                 pbx_image   = laserOn ? IMAGE_DIRECTORY.."XM21/LaserOn.png" : IMAGE_DIRECTORY.."XM21/LaserOff.png";
-                adjustPos   = laserOn ? (0, -12) : (-7, -12);
+                adjustPos   = laserOn ? (0, 0) : (-7, 0);
                 adjustScale = laserOn ? 0.7 : 1.3;
                 break;
             }

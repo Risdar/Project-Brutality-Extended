@@ -38,10 +38,11 @@ AddOptionMenu "AddonWeaponSpawns" after "SSGT3"
     // SLOT 4
 } */
 // TIER 2
-/* AddOptionMenu "AddonWeaponSpawns" after "CHNT2"
+AddOptionMenu "AddonWeaponSpawns" after "CHNT2"
 {
     // SLOT 4
-} */
+    FlagOption    "$PBX_WEAPONS_XM21",                   "PBX_SPAWN_FLAGS_CHAINGUN",    "OffOn", 4, "PBX_MODULE_WEAPONS"
+}
 
 // TIER 3
 AddOptionMenu "AddonWeaponSpawns" after "CHNT3"
@@ -55,7 +56,6 @@ AddOptionMenu "AddonWeaponSpawns" after "CHNT4"
 {
     // SLOT 4
     FlagOption    "$PBX_WEAPONS_METAL_SNIPER",           "PBX_SPAWN_FLAGS_CHAINGUN",    "OffOn", 1, "PBX_MODULE_WEAPONS"
-    FlagOption    "$PBX_WEAPONS_XM21",                   "PBX_SPAWN_FLAGS_CHAINGUN",    "OffOn", 4, "PBX_MODULE_WEAPONS"
     // SLOT 5
     FlagOption    "$PBX_WEAPONS_SUPERNAILGUN",          "PBX_SPAWN_FLAGS_CHAINGUN",    "OffOn", 3, "PBX_MODULE_WEAPONS"
 }
