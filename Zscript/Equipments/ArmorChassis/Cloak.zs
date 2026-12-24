@@ -3,14 +3,25 @@
 ////// DATA /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 class CloakCard : equipmentCard
 {
-	override void InfoFiller(out array<string> tags,out array<string> tokens,out array<string> ammotypes,out array<string>img,out array<double>sx,out array<double>sy)
+	override void InfoFiller(out array<string> tags,out array<string> tokens,out array<string> ammotypes,out array<string>img,out array<double>sx,out array<double>sy,out array <int> slot)
 	{
 		tags.push("$PBX_CLOAK_TAG");
 		tokens.push("PBX_CloakToken");
 		ammotypes.push("PBX_CloakAmmo");
-		img.push("graphics/Equipments/ChangeName/Equip_Smoke.png");
-		sx.push(1.0);
-		sy.push(1.0);
+		img.push("graphics/Equipments/Cloak/Cloak.png");
+		sx.push(0.05);
+		sy.push(0.05);
+		slot.push(2);
+	}
+
+    override int getdestSlot()
+	{
+		return 2;
+	}
+
+    override double getpriority()
+	{
+		return 0.5;
 	}
 }
 
@@ -18,7 +29,7 @@ class PBX_CloakToken : PBX_Equipment
 {
 	Default 
     {
-		Inventory.Icon "SMKGRICO";
+		Inventory.Icon "CLOAKICO";
 		PB_Equipment.AmmoType "PBX_CloakAmmo";
 		PB_Equipment.SelectString "$PBX_CLOAK_WHEEL";
 		PB_Equipment.SelectSound "GRNPIN";
@@ -26,7 +37,7 @@ class PBX_CloakToken : PBX_Equipment
 		PB_Equipment.FontColor "Gray";
 	}
 
-	const CLOAK_DURATION = 30; // In seconds
+	const CLOAK_MAX_DURATION = 30; // In seconds
 	const CLOAK_ENERGY_GIVE = 1; // Given every seconds
 	const CLOAK_ENERGY_TAKE = 1; // Taken every seconds
 	const CLOAK_CHAN = 11; // The sound channel of the cloak activation/deactivation/etc.
@@ -38,13 +49,13 @@ class PBX_CloakToken : PBX_Equipment
 
 	action void checkCloak()
 	{
-		if (!player || level.isFrozen()) return;
+		if(!player || level.isFrozen()) return;
 
 
-		if(!invoker.mCloakEngaged && EQ_GetAmount() < CLOAK_DURATION)
+		if(!invoker.mCloakEngaged && EQ_GetAmount() < CLOAK_MAX_DURATION)
 		{
 			EQ_GiveAmmo(CLOAK_ENERGY_GIVE);
-			if(EQ_GetAmount() >= CLOAK_DURATION)
+			if(EQ_GetAmount() >= CLOAK_MAX_DURATION)
 			{
 				PBXCore_Debug.Print("Cloak Full");
 				A_StartSound("Sniper/CloakFull", CLOAK_CHAN, CHANF_OVERLAP, 5, ATTN_NONE);
@@ -79,14 +90,14 @@ class PBX_CloakToken : PBX_Equipment
 		{
 			A_SetRenderStyle(.5, STYLE_Subtract);
 			A_StartSound("Sniper/CloakActive",CLOAK_CHAN,CHANF_OVERLAP,volume:5.0);
-			A_StartSound("Sniper/CloakLoop",CLOAK_CHAN_LOOP,CHANF_LOOP|CHANF_OVERLAP);
+			A_StartSound("Sniper/CloakLoop",CLOAK_CHAN_LOOP,CHANF_LOOP);
 			A_Print("$PBX_CLOAK_ON");
 			bShadow = bCantSeek = true;
 			self.player.cheats |= CF_NOTARGET;
         	A_overlay(CLOAK_LAYER,"CheckCloak",false);
 			let it = ThinkerIterator.Create("Actor");
 			Actor mo;
-			while (mo = Actor(it.Next()))
+			while(mo = Actor(it.Next()))
 			{
 				if(!mo.bIsMonster || mo.health <= 0) continue;
 
@@ -99,7 +110,7 @@ class PBX_CloakToken : PBX_Equipment
 				{
 					mo.SetState(mo.SpawnState);
 					let w = PBX_CloakWander(mo.AddBehavior("PBX_CloakWander"));
-					if (w) w.cloaker = self;
+					if (w) w.token = invoker;
 				}
 			}
 		}
@@ -111,7 +122,6 @@ class PBX_CloakToken : PBX_Equipment
 			A_Print("$PBX_CLOAK_OFF");
 			bShadow = bCantSeek = false;
 			self.player.cheats &= ~CF_NOTARGET;
-            // A_clearoverlays(CLOAK_LAYER,CLOAK_LAYER);
 		}
 	}
 	
@@ -133,20 +143,25 @@ class PBX_CloakAmmo : PB_Ammo
 {
 	Default
 	{
-		Scale 0.4;
+		Scale 0.2;
 		Tag "$PBX_CLOAK_TAG";
-		Inventory.Amount 1;
-		Inventory.MaxAmount 10;
-		Inventory.PickupSound "GRNPIN";
-		Inventory.Icon "STNDA0";
-		Ammo.BackpackAmount 1;
-		Ammo.BackpackMaxAmount 15;
+		Inventory.Amount PBX_CloakToken.CLOAK_MAX_DURATION;
+		Inventory.MaxAmount PBX_CloakToken.CLOAK_MAX_DURATION;
+		Inventory.PickupSound "ARMOR";
+		Inventory.Icon "ARM3B0";
+		Ammo.BackpackAmount PBX_CloakToken.CLOAK_MAX_DURATION;
+		Ammo.BackpackMaxAmount PBX_CloakToken.CLOAK_MAX_DURATION;
 	}
 	
 	override void PB_SetAmmoSprite()
 	{
-		sprite = GetSpriteIndex("STND");
-		frame = 0;
+		sprite = GetSpriteIndex("ARM3");
+		frame = 1;
+	}
+
+	override string PickupMessage()
+	{
+		return "$PBX_CLOAK_PICKUP";
 	}
 	
 	override void AttachToOwner(actor other) //we have to do this here so that cheats will give the tokens
@@ -159,26 +174,22 @@ class PBX_CloakAmmo : PB_Ammo
 ////// ACTORS /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 class PBX_CloakWander : Behavior
 {
-    Actor cloaker;
+    PBX_CloakToken token;
 
     override void Tick()
     {
-        if(!owner || !cloaker || !cloaker.player) return;
+        if(!owner || !token || owner.isFrozen()) return;
 
-		let cloakEQ = PBX_CloakToken(cloaker.FindInventory("PBX_CloakToken"));
-		if(!cloakEQ) return;
-
-        if(!cloakEQ.mCloakEngaged || owner.health <= 0 || owner.target)
+        if(!token.mCloakEngaged || owner.health <= 0 || owner.target)
         {
             owner.RemoveBehavior("PBX_CloakWander");
             return;
         }
 
-        if(owner.isFrozen()) return;
-
-        if(level.maptime % 4 == 0)
+        if(level.maptime % random(1,4) == 0)
         {
             owner.A_Wander();
+			// owner.frame = random(0,1);
         }
     }
 }

@@ -104,6 +104,7 @@ enum PBX_Equipments_SpawnFlags
 	,DisableEQ_JetPack				= 1 << 6
 	,DisableEQ_VoidGrenade			= 1 << 7
 	,DisableEQ_GasMask				= 1 << 8
+	,DisableEQ_Cloak				= 1 << 9
 }
 
 enum PBX_Armors_SpawnFlags

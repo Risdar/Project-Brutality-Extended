@@ -1,16 +1,27 @@
 // CREDITS HERE
 
 ////// DATA /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-class SmokeGrenCard : equipmentCard
+class TripmineCard : equipmentCard
 {
-	override void InfoFiller(out array<string> tags,out array<string> tokens,out array<string> ammotypes,out array<string>img,out array<double>sx,out array<double>sy)
+	override void InfoFiller(out array<string> tags,out array<string> tokens,out array<string> ammotypes,out array<string>img,out array<double>sx,out array<double>sy,out array <int> slot)
 	{
-		tags.push("$PBX_CHANGELANG_TAG");
-		tokens.push("PBX_ChangeNameToken");
-		ammotypes.push("PBX_ChangeNameAmmo");
-		img.push("graphics/Equipments/ChangeName/Equip_Smoke.png");
-		sx.push(1.0);
-		sy.push(1.0);
+		tags.push("$PBX_TRIPMINE_TAG");
+		tokens.push("PBX_TripmineToken");
+		ammotypes.push("PBX_TripmineAmmo");
+		img.push("graphics/Equipments/Tripmine/TripmineIcon.png");
+		sx.push(0.4);
+		sy.push(0.4);
+        slot.push(3);
+	}
+
+    override int getdestSlot()
+	{
+		return 3;
+	}
+
+    override double getpriority()
+	{
+		return 0.5;
 	}
 }
 

@@ -1,7 +1,7 @@
 ////// DATA /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 class IncenGrenCard : equipmentCard
 {
-	override void InfoFiller(out array<string> tags,out array<string> tokens,out array<string> ammotypes,out array<string>img,out array<double>sx,out array<double>sy)
+	override void InfoFiller(out array<string> tags,out array<string> tokens,out array<string> ammotypes,out array<string>img,out array<double>sx,out array<double>sy,out array <int> slot)
 	{
 		tags.push("$PB_INCENDIARYGRENADE_TAG");
 		tokens.push("PB_IncendiaryGrenadeToken");
@@ -9,6 +9,17 @@ class IncenGrenCard : equipmentCard
 		img.push("graphics/Equipments/IncendiaryGrenade/Equip_Incen.png");
 		sx.push(0.5);
 		sy.push(0.5);
+        slot.push(1);
+	}
+
+    override int getdestSlot()
+	{
+		return 1;
+	}
+
+    override double getpriority()
+	{
+		return 0.5;
 	}
 }
 

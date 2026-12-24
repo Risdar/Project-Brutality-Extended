@@ -6,7 +6,7 @@
 ////// DATA /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 class SmokeGrenCard : equipmentCard
 {
-	override void InfoFiller(out array<string> tags,out array<string> tokens,out array<string> ammotypes,out array<string>img,out array<double>sx,out array<double>sy)
+	override void InfoFiller(out array<string> tags,out array<string> tokens,out array<string> ammotypes,out array<string>img,out array<double>sx,out array<double>sy,out array <int> slot)
 	{
 		tags.push("$PBX_SMOKEGRENADE_TAG");
 		tokens.push("PBX_SmokeGrenadeToken");
@@ -14,6 +14,17 @@ class SmokeGrenCard : equipmentCard
 		img.push("graphics/Equipments/SmokeGrenade/Equip_Smoke.png");
 		sx.push(1.0);
 		sy.push(1.0);
+		slot.push(1);
+	}
+
+    override int getdestSlot()
+	{
+		return 1;
+	}
+
+    override double getpriority()
+	{
+		return 0.5;
 	}
 }
 

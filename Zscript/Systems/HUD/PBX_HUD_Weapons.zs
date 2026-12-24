@@ -647,8 +647,8 @@ extend class PBX_HUD_Handler
 
                 bool laserOn = xm21.GetLaserActive();
                 pbx_image   = laserOn ? IMAGE_DIRECTORY.."XM21/LaserOn.png" : IMAGE_DIRECTORY.."XM21/LaserOff.png";
-                adjustPos   = laserOn ? (0, 0) : (-7, 0);
-                adjustScale = laserOn ? 0.7 : 1.3;
+                adjustPos   = laserOn ? (0, 10) : (-7, 10);
+                adjustScale = laserOn ? 0.8 : 1.3;
                 break;
             }
 

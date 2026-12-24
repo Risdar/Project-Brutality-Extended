@@ -1,7 +1,7 @@
 ////// DATA /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 class MedPackCard : equipmentCard
 {
-	override void InfoFiller(out array<string> tags,out array<string> tokens,out array<string> ammotypes,out array<string>img,out array<double>sx,out array<double>sy)
+	override void InfoFiller(out array<string> tags,out array<string> tokens,out array<string> ammotypes,out array<string>img,out array<double>sx,out array<double>sy,out array <int> slot)
 	{
 		tags.push("$PBX_MEDPACK_TAG");
 		tokens.push("PBX_MedPackToken");
@@ -9,6 +9,17 @@ class MedPackCard : equipmentCard
 		img.push("graphics/Equipments/MedPack/MedPackIcon.png");
 		sx.push(1.0);
 		sy.push(1.0);
+		slot.push(7);
+	}
+
+    override int getdestSlot()
+	{
+		return 7;
+	}
+
+    override double getpriority()
+	{
+		return 0.5;
 	}
 }
 

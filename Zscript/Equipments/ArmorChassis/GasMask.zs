@@ -4,7 +4,7 @@
 ////// DATA /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 class GasMaskCard : equipmentCard
 {
-	override void InfoFiller(out array<string> tags,out array<string> tokens,out array<string> ammotypes,out array<string>img,out array<double>sx,out array<double>sy)
+	override void InfoFiller(out array<string> tags,out array<string> tokens,out array<string> ammotypes,out array<string>img,out array<double>sx,out array<double>sy,out array <int> slot)
 	{
 		tags.push("$PBX_GASMASK_TAG");
 		tokens.push("PBX_GASMASKToken");
@@ -12,6 +12,17 @@ class GasMaskCard : equipmentCard
 		img.push("graphics/Equipments/GasMask/GasMaskIcon.png");
 		sx.push(1.0);
 		sy.push(1.0);
+        slot.push(2);
+	}
+
+    override int getdestSlot()
+	{
+		return 2;
+	}
+
+    override double getpriority()
+	{
+		return 0.5;
 	}
 }
 

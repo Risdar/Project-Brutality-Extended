@@ -75,7 +75,7 @@ PBX_GASMASK_WHEEL = "Equipment Selected: \chGas Mask";
 PBX_GASMASK_OUT = "\chGas Mask\c- Depleted";
 
 PBX_GASMASK_PICKUP = "You Found a Wearable Gas Mask";
-PBX_GASMASK_ALREADYSUIT     = "You have an active \cdRad Suit\c-";
+PBX_GASMASK_ALREADYSUIT = "You have an active \cdRad Suit\c-";
 
 //////////////////////////// CLOAK ///////////////////////////////////////////////////////////////////////////////
 PBX_CLOAK_TAG = "Active Cloak";
@@ -85,3 +85,4 @@ PBX_CLOAK_OUT = "Insufficient Energy";
 PBX_CLOAK_ON = "\czCloak\c- Enabled";
 PBX_CLOAK_OFF = "\czCloak\c- Disabled ";
 
+PBX_CLOAK_PICKUP = "You Found an Active Cloak Suit (Equipment)";

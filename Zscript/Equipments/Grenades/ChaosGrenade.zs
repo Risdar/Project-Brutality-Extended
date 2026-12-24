@@ -6,7 +6,7 @@
 ////// DATA /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 class ChaosGrenadeCard : equipmentCard
 {
-	override void InfoFiller(out array<string> tags,out array<string> tokens,out array<string> ammotypes,out array<string>img,out array<double>sx,out array<double>sy)
+	override void InfoFiller(out array<string> tags,out array<string> tokens,out array<string> ammotypes,out array<string>img,out array<double>sx,out array<double>sy,out array <int> slot)
 	{
 		tags.push("$PBX_CHAOSGREN_TAG");
 		tokens.push("PBX_ChaosGrenadeToken");
@@ -14,6 +14,17 @@ class ChaosGrenadeCard : equipmentCard
 		img.push("graphics/Equipments/ChaosGrenade/ChaosGrenadeIcon.png");
 		sx.push(0.5);
 		sy.push(0.5);
+        slot.push(1);
+	}
+
+    override int getdestSlot()
+	{
+		return 1;
+	}
+
+    override double getpriority()
+	{
+		return 0.5;
 	}
 }
 

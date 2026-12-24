@@ -1,15 +1,15 @@
-#include "./IncendiaryGrenade.zs"
-#include "./ChaosGrenade.zs"
-#include "./SmokeGrenade.zs"
-#include "./MedPack.zs"
+#include "./Grenades/IncendiaryGrenade.zs"
+#include "./Grenades/ChaosGrenade.zs"
+#include "./Grenades/SmokeGrenade.zs"
+#include "./Health/MedPack.zs"
 #include "./Charges/ChargesBase.zs"
-#include "./Tripmine.zs"
-#include "./JetPack.zs"
-#include "./VoidGrenade.zs"
-#include "./GasMask.zs"
-#include "./Cloak.zs"
+#include "./Traps/Tripmine.zs"
+#include "./ArmorChassis/JetPack.zs"
+#include "./Grenades/VoidGrenade.zs"
+#include "./ArmorChassis/GasMask.zs"
+#include "./ArmorChassis/Cloak.zs"
 
-class PBX_Equipment : PB_Equipment
+class PBX_Equipment : PB_Equipment abstract
 {
     // override bool UseEquipment()
     // {

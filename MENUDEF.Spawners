@@ -204,6 +204,7 @@ AddOptionMenu "AddonAmmoSpawns" after "BROKT3"
 AddOptionMenu "AddonAmmoSpawns" after "CELLT3"
 {
     FlagOption    "$PBX_EQUIPMENTS_VoidGrenade",            "PBX_SPAWN_FLAGS_EQUIPMENTS",    "OffOn", 7, "PBX_MODULE_EQUIPMENTS"
+    FlagOption    "$PBX_EQUIPMENTS_Cloak",                  "PBX_SPAWN_FLAGS_EQUIPMENTS",    "OffOn", 9, "PBX_MODULE_EQUIPMENTS"
 }
 
 //////////////////////////// GREEN ARMOR SPAWNER ////////////////////////////////////////////////////////////////////////////////////

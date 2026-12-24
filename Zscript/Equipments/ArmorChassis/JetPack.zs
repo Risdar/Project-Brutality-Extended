@@ -5,7 +5,7 @@
 ////// DATA /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 class JetPackCard : equipmentCard
 {
-	override void InfoFiller(out array<string> tags,out array<string> tokens,out array<string> ammotypes,out array<string>img,out array<double>sx,out array<double>sy)
+	override void InfoFiller(out array<string> tags,out array<string> tokens,out array<string> ammotypes,out array<string>img,out array<double>sx,out array<double>sy,out array <int> slot)
 	{
 		tags.push("$PBX_JETPACK_TAG");
 		tokens.push("PBX_JetPackToken");
@@ -13,6 +13,17 @@ class JetPackCard : equipmentCard
 		img.push("graphics/Equipments/JetPack/JetpackIcon.png");
 		sx.push(0.8);
 		sy.push(0.8);
+		slot.push(2);
+	}
+
+    override int getdestSlot()
+	{
+		return 2;
+	}
+
+    override double getpriority()
+	{
+		return 0.5;
 	}
 }
 

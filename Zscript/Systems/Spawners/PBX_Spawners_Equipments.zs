@@ -62,6 +62,12 @@ extend class PBX_Injector
         {
             handler.InjectSpawn('PB_RadSuitSpawnerT1', 'PBX_GasMaskAmmo', 255, 1);
         }
+
+		// Cloak
+		if(!CheckFlag(FLAG_EQUIPMENTS,DisableEQ_Cloak))
+        {
+            handler.InjectSpawn('PB_CellSpawnerT3', 'PBX_CloakAmmo', 255, 1);
+        }
 	}
 }
 
