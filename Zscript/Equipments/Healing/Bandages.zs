@@ -39,6 +39,7 @@ class PBX_BandagesToken : PBX_HealingBase
 	}
 	
 	const BANDAGE_LAYER = 433;
+    const HEAL_AMOUNT = 10;
 
 	States 
     {
@@ -72,7 +73,7 @@ class PBX_BandagesToken : PBX_HealingBase
 			BND3 XYZ 1 ;
 			BND4 ABCDEFGH 1;
 			BND4 H 4;
-			TNT1 A 0 HealPlayer(25);
+			TNT1 A 0 HealPlayer(HEAL_AMOUNT);
 			BND4 I 1 A_setpitch(75, SPF_INTERPOLATE);
 			BND4 J 1 A_setpitch(70, SPF_INTERPOLATE);
 			BND4 K 1 A_setpitch(65, SPF_INTERPOLATE);
@@ -100,19 +101,16 @@ class PBX_BandagesToken : PBX_HealingBase
 				a_overlayflags(PB_WeaponBase.PSP_EQUIPMENTLAYER, pspf_flip, n); 
 				a_overlayflags(PB_WeaponBase.PSP_EQUIPMENTLAYER, pspf_mirror, n);
 			}
-            BND1 ABCDEFGHIJ 1 A_setangle(angle+2.0);
-            BND1 KLMNOPQR 1 A_setpitch(PITCH+2);
+            BND1 ABCDEFGHIJ 1;
+            BND1 KLMNOPQR 1;
 			BND3 A 0 A_StartSound("BANDAGE2",CHAN_AUTO);
-            BND1 STUVXYZ 1 A_setpitch(PITCH+2);
+            BND1 STUVXYZ 1;
             BND2 ABCDE 1;
             BND2 FGHIJK 3;
-			TNT1 A 0 HealPlayer(25);
+			TNT1 A 0 HealPlayer(HEAL_AMOUNT);
             BND2 KK 10;
-            BND2 LMNO 1 A_setpitch(pitch-6);
-            TNT1 A 1 A_setpitch(pitch-6);
-            TNT1 A 1 A_setpitch(0, SPF_INTERPOLATE);
-            TNT1 A 3;
-            TNT1 AAAAAAAAAA 1 A_setangle(angle-2);
+            BND2 LMNO 1;
+            TNT1 A 15;
             goto FinishHealing;
 
 		BandageCrouch:

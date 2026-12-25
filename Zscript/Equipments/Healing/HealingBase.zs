@@ -1,6 +1,7 @@
 #include "./MedPack.zs"
 #include "./IFAK.zs"
 #include "./Bandages.zs"
+#include "./Stimpack.zs"
 
 class PBX_HealingBase : PBX_Equipment abstract
 {

@@ -94,6 +94,13 @@ class PBX_ChangeNameAmmo : PB_Ammo
 		other.GiveInventory("PBX_ChangeNameToken",1);
 		Super.AttachToOwner(other);
 	}
+
+	States
+	{
+		CacheSprites:
+			BNDG B 0;
+			Stop;
+	}
 }
 
 class PBX_ChangeNamePack : CustomInventory

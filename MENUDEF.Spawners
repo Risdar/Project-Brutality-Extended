@@ -160,7 +160,8 @@ AddOptionMenu "AddonAmmoSpawns" after "PACKT3"
 // TIER 1
 AddOptionMenu "AddonHealthArmorSpawns" after "STIMT1"
 {
-    FlagOption    "$PBX_EQUIPMENTS_Bandages",                "PBX_SPAWN_FLAGS_EQUIPMENTS",   "OffOn", 11, "PBX_MODULE_WEAPONS"
+    FlagOption    "$PBX_EQUIPMENTS_Bandages",                 "PBX_SPAWN_FLAGS_EQUIPMENTS",   "OffOn", 11, "PBX_MODULE_WEAPONS"
+    FlagOption    "$PBX_EQUIPMENTS_Stimpacks",                "PBX_SPAWN_FLAGS_EQUIPMENTS",   "OffOn", 12, "PBX_MODULE_WEAPONS"
 }
 
 // TIER 2
@@ -223,7 +224,6 @@ AddOptionMenu "AddonAmmoSpawns" after "BROKT3"
 AddOptionMenu "AddonAmmoSpawns" after "CELLT3"
 {
     FlagOption    "$PBX_EQUIPMENTS_VoidGrenade",            "PBX_SPAWN_FLAGS_EQUIPMENTS",    "OffOn", 7, "PBX_MODULE_EQUIPMENTS"
-    FlagOption    "$PBX_EQUIPMENTS_Cloak",                  "PBX_SPAWN_FLAGS_EQUIPMENTS",    "OffOn", 9, "PBX_MODULE_EQUIPMENTS"
 }
 
 //////////////////////////// GREEN ARMOR SPAWNER ////////////////////////////////////////////////////////////////////////////////////
@@ -385,6 +385,7 @@ AddOptionMenu "AddonPowerupSpawns" after "INVST1"
 AddOptionMenu "AddonPowerupSpawns" after "INVST3"
 {
     FlagOption    "$PBX_POWERUPS_QUAD_DAMAGE",      "PBX_SPAWN_FLAGS_POWERUPS",    "OffOn", 20, "PBX_MODULE_POWERUPS"
+    FlagOption    "$PBX_EQUIPMENTS_Cloak",          "PBX_SPAWN_FLAGS_EQUIPMENTS",    "OffOn", 9, "PBX_MODULE_EQUIPMENTS"
 }
 
 

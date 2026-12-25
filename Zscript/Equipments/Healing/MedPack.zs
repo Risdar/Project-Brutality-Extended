@@ -35,11 +35,13 @@ class PBX_MedPackToken : PBX_HealingBase
 		PB_Equipment.FontColor "White";
 	}
 
+    const HEAL_AMOUNT = 1;
+
     action state syringeLoop()
     {
         if(EQ_GetAmount() >= 1 && PressingUser1() && player.health < 100)
         {
-            HealPlayer(1);
+            HealPlayer(HEAL_AMOUNT);
             return resolvestate("HoldSyringe");
         }
         return resolvestate(null);

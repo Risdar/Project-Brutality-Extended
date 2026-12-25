@@ -38,6 +38,7 @@ class PBX_IFAKToken : PBX_HealingBase
 		PB_Equipment.FontColor "Blue";
 	}
 
+    const HEAL_AMOUNT = 25;
 
 	States 
     {
@@ -52,9 +53,9 @@ class PBX_IFAKToken : PBX_HealingBase
 			TNT1 A 0 A_StartSound("BANDAGE2",CHAN_AUTO);
 			HAL2 HIJKL 1;
 			TNT1 A 0 A_StartSound("BANDAGE4",CHAN_AUTO);
-			HAL2 MNOPQRSTUV 1;
-			TNT1 A 10;
-			TNT1 A 0 HealPlayer(50);
+			HAL2 MNOPQRSTU 1;
+			TNT1 A 11;
+			TNT1 A 0 HealPlayer(HEAL_AMOUNT);
 			TNT1 A 1;
 			TNT1 A 0 PBX_ReThrow();
             Stop;

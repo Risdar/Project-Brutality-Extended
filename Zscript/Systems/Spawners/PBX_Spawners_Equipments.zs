@@ -66,7 +66,7 @@ extend class PBX_Injector
 		// Cloak
 		if(!CheckFlag(FLAG_EQUIPMENTS,DisableEQ_Cloak))
         {
-            handler.InjectSpawn('PB_CellSpawnerT3', 'PBX_CloakAmmo', 255, 1);
+            handler.InjectSpawn('PB_BlurSpawnerT3', 'PBX_CloakAmmo', 255, 1);
         }
 
 		// IFAK
@@ -79,6 +79,12 @@ extend class PBX_Injector
 		if(!CheckFlag(FLAG_EQUIPMENTS,DisableEQ_Bandages))
         {
             handler.InjectSpawn('PB_StimSpawnerT1', 'PBX_BandagesAmmo', 255, 1);
+        }
+
+		// Stimpacks
+		if(!CheckFlag(FLAG_EQUIPMENTS,DisableEQ_Stimpack))
+        {
+            handler.InjectSpawn('PB_StimSpawnerT1', 'PBX_StimpackAmmo', 255, 1);
         }
 	}
 }

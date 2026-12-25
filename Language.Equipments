@@ -89,14 +89,22 @@ PBX_CLOAK_PICKUP = "You Found an Active Cloak Suit (Equipment)";
 
 //////////////////////////// IFAK ///////////////////////////////////////////////////////////////////////////////
 PBX_IFAK_TAG = "Individual First Aid Kit";
-PBX_IFAK_WHEEL = "Equipment Selected: \cyIFAK (+50)";
+PBX_IFAK_WHEEL = "Equipment Selected: \cyIFAK (+25)";
 PBX_IFAK_OUT = "No \cyIFAKs\c- Remaining";
 
 PBX_IFAK_PICKUP = "You Found an Individual First Aid Kit (IFAK)";
 
 //////////////////////////// BANDAGES ///////////////////////////////////////////////////////////////////////////////
 PBX_BANDAGES_TAG = "Bandages";
-PBX_BANDAGES_WHEEL = "Equipment Selected: \cjBandages (+25)";
+PBX_BANDAGES_WHEEL = "Equipment Selected: \cjBandages (+10)";
 PBX_BANDAGES_OUT = "No \cjBandages\c- Reamining";
 
 PBX_BANDAGES_PICKUP = "You Found some Bandages";
+
+//////////////////////////// STIMPACKS ///////////////////////////////////////////////////////////////////////////////
+PBX_STIMPACK_TAG = "Stimpack";
+PBX_STIMPACK_WHEEL = "Equipment Selected: \cvStimpack \n\n(10 Seconds Healing)";
+PBX_STIMPACK_OUT = "No \cvStimpacks\c- Reamining";
+
+PBX_STIMPACK_PICKUP = "You Found a Stimpack";
+PBX_STIMPACK_ALREADYREGEN = "\cvRegeneration\c- is already in effect";
