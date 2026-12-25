@@ -67,7 +67,7 @@ class PBX_IFAKAmmo : PB_Ammo
 {
 	Default
 	{
-		Scale 1.0;
+		Scale 0.4;
 		Tag "$PBX_IFAK_TAG";
 		Inventory.Amount 1;
 		Inventory.MaxAmount 5;
@@ -92,6 +92,13 @@ class PBX_IFAKAmmo : PB_Ammo
 	{
 		other.GiveInventory("PBX_IFAKToken",1);
 		Super.AttachToOwner(other);
+	}
+
+	States
+	{
+		CacheSprites:
+			IFAK A 0;
+			Stop;
 	}
 }
 

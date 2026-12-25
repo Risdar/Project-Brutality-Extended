@@ -144,7 +144,6 @@ AddOptionMenu "AddonAmmoSpawns" after "PACKT1"
 AddOptionMenu "AddonAmmoSpawns" after "PACKT2"
 {
     FlagOption    "$PBX_WEAPONS_CROSSBOW_BALLISTA_UPGRADE",     "PBX_SPAWN_FLAGS_BACKPACK",     "OffOn", 3, "PBX_MODULE_WEAPONS"
-    FlagOption    "$PBX_EQUIPMENTS_MedPack",                    "PBX_SPAWN_FLAGS_EQUIPMENTS",   "OffOn", 2, "PBX_MODULE_WEAPONS"
     FlagOption    "$PBX_ITEMS_SHOULDERCANNON",                  "PBX_SPAWN_FLAGS_ITEMS",        "OffOn", 1, "PBX_MODULE_ITEMS"
     FlagOption    "$PBX_ITEMS_UPGRADEBOT",                      "PBX_SPAWN_FLAGS_ITEMS",        "OffOn", 3, "PBX_MODULE_ITEMS"
 }
@@ -155,6 +154,26 @@ AddOptionMenu "AddonAmmoSpawns" after "PACKT3"
 	FlagOption    "$PBX_WEAPONS_SGL_EDIT",                       "PBX_SPAWN_FLAGS_BACKPACK",    "OffOn", 7, "PBX_MODULE_WEAPONS"
 	FlagOption    "$PBX_WEAPONS_LMG_EDIT",                       "PBX_SPAWN_FLAGS_BACKPACK",    "OffOn", 8, "PBX_MODULE_WEAPONS"
     FlagOption    "$PBX_EQUIPMENTS_JET_PACK",                    "PBX_SPAWN_FLAGS_EQUIPMENTS",  "OffOn", 6, "PBX_MODULE_EQUIPMENTS"
+}
+
+// STIMPACK /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+// TIER 1
+AddOptionMenu "AddonHealthArmorSpawns" after "STIMT1"
+{
+    FlagOption    "$PBX_EQUIPMENTS_Bandages",                "PBX_SPAWN_FLAGS_EQUIPMENTS",   "OffOn", 11, "PBX_MODULE_WEAPONS"
+}
+
+// TIER 2
+AddOptionMenu "AddonHealthArmorSpawns" after "STIMT2"
+{
+    FlagOption    "$PBX_EQUIPMENTS_IFAK",                    "PBX_SPAWN_FLAGS_EQUIPMENTS",   "OffOn", 10, "PBX_MODULE_WEAPONS"
+}
+
+// MEDKIT /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+// TIER 2
+AddOptionMenu "AddonHealthArmorSpawns" after "MEDIT2"
+{
+    FlagOption    "$PBX_EQUIPMENTS_MedPack",                    "PBX_SPAWN_FLAGS_EQUIPMENTS",   "OffOn", 2, "PBX_MODULE_WEAPONS"
 }
 
 // RADSUIT /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

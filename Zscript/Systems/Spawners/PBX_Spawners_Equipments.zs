@@ -20,8 +20,8 @@ extend class PBX_Injector
 		// Med Pack
 		if(!CheckFlag(FLAG_EQUIPMENTS, DisableEQ_MedPack))
 		{
-			handler.InjectSpawn('PB_PackSpawnerT2', 'PBX_MedPackAmmo', 255, 1);
-			handler.InjectSpawn('PB_PackSpawnerT3', 'PBX_MedPackAmmo', 255, 1);
+			handler.InjectSpawn('PB_MediSpawnerT2', 'PBX_MedPackAmmo', 255, 1);
+			handler.InjectSpawn('PB_MediSpawnerT3', 'PBX_MedPackAmmo', 255, 1);
 		}
 
         // Charges
@@ -67,6 +67,18 @@ extend class PBX_Injector
 		if(!CheckFlag(FLAG_EQUIPMENTS,DisableEQ_Cloak))
         {
             handler.InjectSpawn('PB_CellSpawnerT3', 'PBX_CloakAmmo', 255, 1);
+        }
+
+		// IFAK
+		if(!CheckFlag(FLAG_EQUIPMENTS,DisableEQ_IFAK))
+        {
+            handler.InjectSpawn('PB_StimSpawnerT2', 'PBX_IFAKAmmo', 255, 1);
+        }
+
+		// Bandages
+		if(!CheckFlag(FLAG_EQUIPMENTS,DisableEQ_Bandages))
+        {
+            handler.InjectSpawn('PB_StimSpawnerT1', 'PBX_BandagesAmmo', 255, 1);
         }
 	}
 }

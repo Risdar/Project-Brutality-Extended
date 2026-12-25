@@ -30,7 +30,7 @@ class PBX_BandagesToken : PBX_HealingBase
 {
 	Default 
     {
-		Inventory.Icon "SMKGRICO";
+		Inventory.Icon "BNDGICON";
 		PB_Equipment.AmmoType "PBX_BandagesAmmo";
 		PB_Equipment.SelectString "$PBX_BANDAGES_WHEEL";
 		PB_Equipment.SelectSound "BANDAGE2";
@@ -46,7 +46,7 @@ class PBX_BandagesToken : PBX_HealingBase
             TNT1 A 0 A_JumpIf(player.health > 50,"BandageWrists");
 			TNT1 A 0 LockPlayer(true);
         BandageLegs:
-            TNT1 A 0 A_ClearOverlays(PB_WeaponBase.PSP_FIRSPERSONLEGS,PB_WeaponBase.PSP_FIRSPERSONLEGS);
+            TNT1 A 0 A_ClearOverlays(PB_WeaponBase.PSP_FIRSPERSONLEGS, PB_WeaponBase.PSP_FIRSPERSONLEGS);
             TNT1 A 0 A_StartSound("BANDAGE1",CHAN_AUTO,CHANF_OVERLAP);
 			BND3 A 0 A_StartSound("BANDAGE3",CHAN_AUTO);
 			TNT1 A 15;
@@ -93,7 +93,7 @@ class PBX_BandagesToken : PBX_HealingBase
             Stop;
 
         BandageWrists:
-            TNT1 A 8 ;
+            TNT1 A 8;
 			BND3 A 1 A_StartSound("BANDAGE4",CHAN_AUTO);
             TNT1 A 1 {
                 int n = random[sfx](0,1);
@@ -116,12 +116,12 @@ class PBX_BandagesToken : PBX_HealingBase
             goto FinishHealing;
 
 		BandageCrouch:
-			TNT1 A 1  ChangeViewHeight(35);
-			TNT1 A 1  ChangeViewHeight(30);
+			TNT1 A 1 ChangeViewHeight(35);
+			TNT1 A 1 ChangeViewHeight(30);
 			TNT1 A 60 ChangeViewHeight(22);
-			TNT1 A 1  ChangeViewHeight(30);
-			TNT1 A 1  ChangeViewHeight(35);
-			TNT1 A 0  ChangeViewHeight(invoker.owner.player.mo.default.ViewHeight);
+			TNT1 A 1 ChangeViewHeight(30);
+			TNT1 A 1 ChangeViewHeight(35);
+			TNT1 A 0 ChangeViewHeight(invoker.owner.player.mo.default.ViewHeight);
 			Stop;
 	}
 }
@@ -131,7 +131,7 @@ class PBX_BandagesAmmo : PB_Ammo
 {
 	Default
 	{
-		Scale 1.0;
+		Scale 0.4;
 		Tag "$PBX_BANDAGES_TAG";
 		Inventory.Amount 3;
 		Inventory.MaxAmount 5;
@@ -156,6 +156,13 @@ class PBX_BandagesAmmo : PB_Ammo
 	{
 		other.GiveInventory("PBX_BandagesToken",1);
 		Super.AttachToOwner(other);
+	}
+
+    States
+	{
+		CacheSprites:
+			BNDG B 0;
+			Stop;
 	}
 }
 

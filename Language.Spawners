@@ -67,6 +67,9 @@ PBX_EQUIPMENTS_JET_PACK = "Enable Jet Pack";
 PBX_EQUIPMENTS_VoidGrenade = "Enable Void Grenades";
 PBX_EQUIPMENTS_GasMask = "Enable Gas Masks";
 PBX_EQUIPMENTS_Cloak = "Enable Active Cloaks";
+PBX_EQUIPMENTS_IFAK = "Enable Individual First Aid Kits";
+PBX_EQUIPMENTS_Bandages = "Enable Bandages";
+PBX_EQUIPMENTS_Stimpacks = "Enable Stimpacks";
 
 //////////////////////////// ARMORS ///////////////////////////////////////////////////////////////////////////////
 PBX_ARMORS_GRAY = "Enable Gray Armor";
