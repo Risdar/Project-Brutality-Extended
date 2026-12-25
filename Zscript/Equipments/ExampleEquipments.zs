@@ -86,7 +86,7 @@ class PBX_ChangeNameAmmo : PB_Ammo
 
 	override string PickupMessage()
 	{
-		return "$PBX_MEDPACK_PICKUP";
+		return "$PBX_CHANGELANG_PICKUP";
 	}
 	
 	override void AttachToOwner(actor other) //we have to do this here so that cheats will give the tokens

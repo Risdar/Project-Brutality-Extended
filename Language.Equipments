@@ -95,6 +95,8 @@ PBX_IFAK_OUT = "No \cyIFAKs\c- Remaining";
 PBX_IFAK_PICKUP = "You Found an Individual First Aid Kit (IFAK)";
 
 //////////////////////////// BANDAGES ///////////////////////////////////////////////////////////////////////////////
-PBX_BANDAGE50_TAG = "Void Grenade";
-PBX_BANDAGE50_WHEEL = "Equipment Selected: \cgBandages (+50)";
-PBX_BANDAGE50_OUT = "No \ctVoid Grenades\c- Reamining";
+PBX_BANDAGES_TAG = "Bandages";
+PBX_BANDAGES_WHEEL = "Equipment Selected: \cjBandages (+25)";
+PBX_BANDAGES_OUT = "No \cjBandages\c- Reamining";
+
+PBX_BANDAGES_PICKUP = "You Found some Bandages";

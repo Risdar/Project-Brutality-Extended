@@ -39,8 +39,7 @@ class PBX_MedPackToken : PBX_HealingBase
     {
         if(EQ_GetAmount() >= 1 && PressingUser1() && player.health < 100)
         {
-            GiveBody(1,100);
-			EQ_TakeAmmo();
+            HealPlayer(1);
             return resolvestate("HoldSyringe");
         }
         return resolvestate(null);
@@ -58,8 +57,7 @@ class PBX_MedPackToken : PBX_HealingBase
             SYRI M 1 syringeLoop();
             SYRI LK 1;
             SYRI JIHGFEDCBA 1;
-        FinishHeal:
-		    TNT1 A 0 PBX_ReThrow();
+            TNT1 A 0 PBX_ReThrow();
             Stop;
 	}
 }

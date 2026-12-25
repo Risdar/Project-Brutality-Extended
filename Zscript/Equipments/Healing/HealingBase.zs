@@ -1,16 +1,9 @@
 #include "./MedPack.zs"
 #include "./IFAK.zs"
+#include "./Bandages.zs"
 
 class PBX_HealingBase : PBX_Equipment abstract
 {
-	action void ChangeViewHeight(double h)
-	{
-		let pp = PlayerPawn(self);
-		if (!pp || !pp.player) return;
-		pp.ViewHeight = h;
-		pp.player.viewheight = h;
-	}
-
     override bool UseEquipment() 
 	{
 		if(owner.CountInv(AmmoType) >= ammoUse && owner.player.health < 100) 
@@ -24,4 +17,34 @@ class PBX_HealingBase : PBX_Equipment abstract
 			return false;
 		}
 	}
+
+	action void ChangeViewHeight(double h)
+	{
+		let pp = PlayerPawn(self);
+		if (!pp || !pp.player) return;
+		pp.ViewHeight = h;
+		pp.player.viewheight = h;
+	}
+
+	action void HealPlayer(int amt)
+	{
+		GiveBody(amt,100);
+		EQ_TakeAmmo();
+	}
+
+	action void LockPlayer(bool locked)
+	{
+		if(!player) return;
+
+		if(locked)
+		{
+			player.cheats |= CF_FROZEN;
+			vel.xy = player.vel = (0, 0); // stop any movement
+		}
+		else
+		{
+			player.cheats &= ~CF_FROZEN;
+		}
+	}
+
 }
