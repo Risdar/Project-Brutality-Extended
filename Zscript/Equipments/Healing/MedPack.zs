@@ -6,7 +6,7 @@ class MedPackCard : equipmentCard
 		tags.push("$PBX_MEDPACK_TAG");
 		tokens.push("PBX_MedPackToken");
 		ammotypes.push("PBX_MedPackAmmo");
-		img.push("graphics/Equipments/MedPack/MedPackIcon.png");
+		img.push("graphics/Equipments/Healing/MedPack/MedPackIcon.png");
 		sx.push(1.0);
 		sy.push(1.0);
 		slot.push(7);
@@ -23,7 +23,7 @@ class MedPackCard : equipmentCard
 	}
 }
 
-class PBX_MedPackToken : PBX_Equipment 
+class PBX_MedPackToken : PBX_HealingBase 
 {
 	Default 
     {
@@ -33,20 +33,6 @@ class PBX_MedPackToken : PBX_Equipment
 		PB_Equipment.SelectSound "BACKPCK";
 		PB_Equipment.FailString "$PBX_MEDPACK_OUT";
 		PB_Equipment.FontColor "White";
-	}
-
-	override bool UseEquipment() 
-	{
-		if(owner.CountInv(AmmoType) >= ammoUse && owner.player.health < 100) 
-		{
-			Use(false);
-			return true;
-		}
-		else 
-		{
-			owner.A_Print(owner.player.health >= 100 ? "$PBX_MEDPACK_FULL" : failString);
-			return false;
-		}
 	}
 
     action state syringeLoop()

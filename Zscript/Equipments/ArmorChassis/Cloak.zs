@@ -8,7 +8,7 @@ class CloakCard : equipmentCard
 		tags.push("$PBX_CLOAK_TAG");
 		tokens.push("PBX_CloakToken");
 		ammotypes.push("PBX_CloakAmmo");
-		img.push("graphics/Equipments/Cloak/Cloak.png");
+		img.push("graphics/Equipments/Cloak/CloakIcon.png");
 		sx.push(0.05);
 		sy.push(0.05);
 		slot.push(2);
@@ -29,7 +29,7 @@ class PBX_CloakToken : PBX_Equipment
 {
 	Default 
     {
-		Inventory.Icon "CLOAKICO";
+		Inventory.Icon "CLOAKICN";
 		PB_Equipment.AmmoType "PBX_CloakAmmo";
 		PB_Equipment.SelectString "$PBX_CLOAK_WHEEL";
 		PB_Equipment.SelectSound "GRNPIN";

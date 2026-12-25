@@ -1,14 +1,14 @@
 // CREDITS HERE
 
 ////// DATA /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-class TripmineCard : equipmentCard
+class ChangeNameCard : equipmentCard
 {
 	override void InfoFiller(out array<string> tags,out array<string> tokens,out array<string> ammotypes,out array<string>img,out array<double>sx,out array<double>sy,out array <int> slot)
 	{
-		tags.push("$PBX_TRIPMINE_TAG");
-		tokens.push("PBX_TripmineToken");
-		ammotypes.push("PBX_TripmineAmmo");
-		img.push("graphics/Equipments/Tripmine/TripmineIcon.png");
+		tags.push("$PBX_CHANGELANG_TAG");
+		tokens.push("PBX_ChangeNameToken");
+		ammotypes.push("PBX_ChangeNameAmmo");
+		img.push("graphics/Equipments/ChangeName/ChangeNameIcon.png");
 		sx.push(0.4);
 		sy.push(0.4);
         slot.push(3);
@@ -82,6 +82,11 @@ class PBX_ChangeNameAmmo : PB_Ammo
 	{
 		sprite = GetSpriteIndex("STND");
 		frame = 0;
+	}
+
+	override string PickupMessage()
+	{
+		return "$PBX_MEDPACK_PICKUP";
 	}
 	
 	override void AttachToOwner(actor other) //we have to do this here so that cheats will give the tokens

@@ -148,6 +148,7 @@ class PBX_Jetpack : PB_Ammo
 		Inventory.PickupSound "7LSPICK";
 		Ammo.BackpackAmount 0;
 		Tag "$PBX_JETPACK_TAG";
+		Scale 0.8;
     }
 
 	override string PickupMessage()

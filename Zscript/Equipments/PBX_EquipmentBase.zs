@@ -1,7 +1,7 @@
 #include "./Grenades/IncendiaryGrenade.zs"
 #include "./Grenades/ChaosGrenade.zs"
 #include "./Grenades/SmokeGrenade.zs"
-#include "./Health/MedPack.zs"
+#include "./Healing/HealingBase.zs"
 #include "./Charges/ChargesBase.zs"
 #include "./Traps/Tripmine.zs"
 #include "./ArmorChassis/JetPack.zs"
