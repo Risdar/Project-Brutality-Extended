@@ -7,7 +7,6 @@
 #include "./XM21_Wheel.zs"
 
 class XM21_Toggle_Firemode : inventory {default{inventory.maxamount 1;}}
-class XM21_Toggle_Cloak : inventory {default{inventory.maxamount 1;}}
 
 // Actual Weapon
 class PBX_XM21 : PBX_WeaponBase
@@ -19,7 +18,6 @@ class PBX_XM21 : PBX_WeaponBase
         PB_WeaponBase.WheelInfo "XM21Wheel";
         PB_WeaponBase.ReserveToMagAmmoFactor 2;
         PBX_WeaponBase.ScopeConfiguration true, MINZOOM, MAXZOOM; 
-        PBX_WeaponBase.TakeWeaponDowngrade "PBX_BDPBattleRifle";
 	    Inventory.AltHUDIcon "WM14B0";
 
 //////////////////////////// AMMO ////////////////////////////////////////////////////////////////////////////////////
@@ -39,23 +37,14 @@ class PBX_XM21 : PBX_WeaponBase
         +WEAPON.NOAUTOAIM;
         +WEAPON.NOAUTOFIRE;
         +WEAPON.NO_AUTO_SWITCH;
-		+WEAPON.CHEATNOTWEAPON;
     }
 
 //////////////////////////// VARIABLES ////////////////////////////////////////////////////////////////////////////////////
     bool mSemiAuto;
 	bool mSemiClear;
-	bool mCloakEngaged;
 	int mBurstCount;
 
     const MAGAZINE_SIZE = 11;
-    const CLOAK_DURATION = 30; // In seconds
-    const CLOAK_ENERGY_GIVE = 1; // Given every seconds
-    const CLOAK_ENERGY_TAKE = 2; // Taken every seconds
-    const CLOAK_ENERGY = "CloakEnergy"; // Just so its easier if I want to change the name later
-    const CLOAK_CHAN = 11; // The sound channel of the cloak activation/deactivation/etc.
-    const CLOAK_CHAN_LOOP = 12; // The sound channel of the cloak loop sound
-    const CLOAK_MIN = 10; // Minimum energy to activate cloak
 
     // Change these if you want to edit how strong the zoom modes are
 	const MAXZOOM = 12.0;
@@ -63,13 +52,12 @@ class PBX_XM21 : PBX_WeaponBase
 
     enum SniperWheel
     {
-        ERROR_WHEEL = -1,
-        CLOSE_WHEEL,
-        TOGGLE_FIREMODE,
-        TOGGLE_LASER,
-        TOGGLE_SCOPE,
-        TOGGLE_NVG,
-        TOGGLE_CLOAK
+        ERROR_WHEEL = -1
+        ,CLOSE_WHEEL
+        ,TOGGLE_FIREMODE
+        ,TOGGLE_LASER
+        ,TOGGLE_SCOPE
+        ,TOGGLE_NVG
     }
 
 //////////////////////////// OVERRIDES ////////////////////////////////////////////////////////////////////////////////////
@@ -78,44 +66,6 @@ class PBX_XM21 : PBX_WeaponBase
         mSemiAuto = true;
         super.PostBeginPlay();
     }
-
-    override void DoEffect() 
-	{
-        super.DoEffect();
-		if(level.isFrozen() || !owner || !owner.player || !owner.player.readyweapon) 
-		{
-			return;
-		}
-
-        if(level.time % TICRATE != 0)
-        {
-            return;
-        }
-
-        if(CountInv(CLOAK_ENERGY) < CLOAK_DURATION && !mCloakEngaged)
-        {
-            GiveInventory(CLOAK_ENERGY,CLOAK_ENERGY_GIVE);
-            if(CountInv(CLOAK_ENERGY) == CLOAK_DURATION)
-            {
-                PBXCore_Debug.Print("Cloak Full");
-                owner.a_startsound("Sniper/CloakFull",CLOAK_CHAN,CHANF_OVERLAP,5,ATTN_NONE);
-            }
-        }
-        else if(CountInv(CLOAK_ENERGY) != 0 && mCloakEngaged)
-        {
-            TakeInventory(CLOAK_ENERGY,CLOAK_ENERGY_TAKE);
-            if(CountInv(CLOAK_ENERGY) < CLOAK_ENERGY_TAKE)
-            {
-                PBXCore_Debug.Print("Cloak Empty");
-                owner.a_startsound("Sniper/CloakEmpty",CLOAK_CHAN,CHANF_OVERLAP,1,ATTN_NONE);
-                mCloakEngaged = false;
-                owner.A_SetRenderstyle(1.0, STYLE_Normal);
-                owner.bShadow = false;
-                owner.bCantSeek = false;
-                owner.player.cheats &= ~CF_NOTARGET;
-            }
-        }
-	}
 
     // Laser sight stuff
 	mixin PBX_LaserSight;
@@ -180,46 +130,6 @@ class PBX_XM21 : PBX_WeaponBase
                 if(PB_GetZoom()) A_StartSound("MS/Button",CHAN_AUTO);
                 break;
 
-            case TOGGLE_CLOAK:
-                cleanTokens();
-                // If cloak is not active and no energy
-                if(!invoker.mCloakEngaged && CountInv(CLOAK_ENERGY) < CLOAK_MIN)
-                {
-                    A_StartSound("Sniper/CloakLow",CLOAK_CHAN,CHANF_OVERLAP);
-                    A_Print("$PBX_XM21_CloakNoEnergy");
-                    return ResolveState("Ready3");
-                }
-
-                invoker.mCloakEngaged = !invoker.mCloakEngaged;
-                bool isEngaged = invoker.mCloakEngaged; // Save the var
-                if(isEngaged) 
-                {
-                    A_SetRenderStyle(.5, STYLE_Subtract);
-                    A_StartSound("Sniper/CloakActive",CLOAK_CHAN,CHANF_OVERLAP,volume:5.0);
-                    A_StartSound("Sniper/CloakLoop",CLOAK_CHAN_LOOP,CHANF_LOOP|CHANF_OVERLAP);
-                    bShadow = true;
-                    bCantSeek = true;
-                    self.player.cheats |= CF_NOTARGET;
-                    let holo = PBX_Hologram(Spawn("PBX_Hologram", pos));
-                    if(holo)
-                    {
-                        holo.angle = angle;
-                        holo.targetPos = pos;
-                        holo.tracer = self;
-                        holo.angle = angle;
-                    }
-                }
-                else if(!isEngaged)
-                {
-                    A_StopSound(CLOAK_CHAN_LOOP);
-                    A_SetRenderstyle(1.0, STYLE_Normal);
-                    A_StartSound("Sniper/CloakDisabled",CLOAK_CHAN,CHANF_OVERLAP);
-                    bShadow = false;
-                    bCantSeek = false;
-                    self.player.cheats &= ~CF_NOTARGET;
-                }
-                return ResolveState("Ready3");
-
             case TOGGLE_SCOPE:
                 cleanTokens();
                 PBX_ToggleSmartScope();
@@ -245,8 +155,6 @@ class PBX_XM21 : PBX_WeaponBase
             return TOGGLE_SCOPE;
         else if(FindInventory("PBX_Toggle_NVG"))
             return TOGGLE_NVG;
-        else if(FindInventory("XM21_Toggle_Cloak"))
-			return TOGGLE_CLOAK;
 		else if(FindInventory("PBX_CloseWheel"))
 			return CLOSE_WHEEL;
 		else
@@ -255,7 +163,6 @@ class PBX_XM21 : PBX_WeaponBase
 
     action void cleanTokens()
     {
-        A_SetInventory("XM21_Toggle_Cloak",0);
         A_SetInventory("XM21_Toggle_Firemode",0);
         A_SetInventory("PBX_Toggle_Laser",0);
         A_SetInventory("PBX_Toggle_Scope",0);

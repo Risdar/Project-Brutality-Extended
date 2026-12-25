@@ -227,11 +227,7 @@ PBX_XM21_Pickup                     = "XM-21 (Slot 4)";
 PBX_XM21_Tag                        = "UAC XM-21 'Ghost' Sniper Rifle";
 OB_WEAP_XM21                        = "\cr%o\c- got headshotted by \cr%k's \c-XM21 Sniper Rifle.";
 
-PBX_XM21_CloakOn                    = "\czCloak\c- Enabled";
-PBX_XM21_CloakOff                   = "\czCloak\c- Disabled ";
-
-PBX_XM21_CloakNoEnergy              = "Insufficient Energy";
-
+// PB LMG
 PBX_Weapons_LMGUpgrade_NoUpgrade     = "Need the \crMicro Missile Conversion Kit";
 PBX_Weapons_LMGUpgrade_Pickup        = "Light Machine Gun Micro Missiles Conversion Kit (Slot 4, Upgrade)";
 PBX_Weapons_LMGUpgrade_Tag           = "LMG Upgrade";

@@ -1,7 +1,7 @@
 ////// DATA /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 class AcidChargeCard : equipmentCard
 {
-	override void InfoFiller(out array<string> tags,out array<string> tokens,out array<string> ammotypes,out array<string>img,out array<double>sx,out array<double>sy)
+	override void InfoFiller(out array<string> tags,out array<string> tokens,out array<string> ammotypes,out array<string>img,out array<double>sx,out array<double>sy,out array <int> slot)
 	{
 		tags.push("$PB_ACIDCHR_TAG");
 		tokens.push("PBX_AcidChargeToken");
@@ -9,6 +9,17 @@ class AcidChargeCard : equipmentCard
 		img.push("graphics/Equipments/Charges/AcidCharge/AcidChargeIcon.png");
 		sx.push(0.8);
 		sy.push(0.8);
+        slot.push(6);
+	}
+
+    override int getdestSlot()
+	{
+		return 6;
+	}
+
+    override double getpriority()
+	{
+		return 0.5;
 	}
 }
 

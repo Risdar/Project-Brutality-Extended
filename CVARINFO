@@ -129,7 +129,7 @@ server bool PBX_CVAR_SECRET_WEAPONS = true;
 server int PBX_CVAR_SECRET_WEAPONS_SPAWN_CHANCE = 5;
 
 server bool PBX_CVAR_WEAPONS_CACHE = true;
-server int PBX_CVAR_WEAPONS_CACHE_SPAWN_CHANCE = 25;
+server int PBX_CVAR_WEAPONS_CACHE_SPAWN_CHANCE = 15;
 
 server bool PBX_CVAR_KEEP_WEAPONS = false;
 server bool PBX_CVAR_LASER_SIGHT_BEAM = true;

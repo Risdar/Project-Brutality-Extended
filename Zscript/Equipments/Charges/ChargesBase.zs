@@ -7,7 +7,7 @@
 
 class RemoteChargeDetonator : inventory {default{inventory.maxamount 1;}}
 
-class PBX_ChargesBase : PBX_Equipment
+class PBX_ChargesBase : PBX_Equipment abstract
 {
 	Default
 	{

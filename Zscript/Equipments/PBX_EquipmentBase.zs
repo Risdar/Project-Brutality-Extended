@@ -1,14 +1,15 @@
-#include "./IncendiaryGrenade.zs"
-#include "./ChaosGrenade.zs"
-#include "./SmokeGrenade.zs"
-#include "./MedPack.zs"
+#include "./Grenades/IncendiaryGrenade.zs"
+#include "./Grenades/ChaosGrenade.zs"
+#include "./Grenades/SmokeGrenade.zs"
+#include "./Healing/HealingBase.zs"
 #include "./Charges/ChargesBase.zs"
-#include "./Tripmine.zs"
-#include "./JetPack.zs"
-#include "./VoidGrenade.zs"
-#include "./GasMask.zs"
+#include "./Traps/Tripmine.zs"
+#include "./ArmorChassis/JetPack.zs"
+#include "./Grenades/VoidGrenade.zs"
+#include "./ArmorChassis/GasMask.zs"
+#include "./ArmorChassis/Cloak.zs"
 
-class PBX_Equipment : PB_Equipment
+class PBX_Equipment : PB_Equipment abstract
 {
     // override bool UseEquipment()
     // {
@@ -21,7 +22,7 @@ class PBX_Equipment : PB_Equipment
 
     action void EQ_FinishAnimation()
     {
-        player.SetPSprite(1, player.readyweapon.ResolveState("GoingToReady2"));
+        player.SetPSprite(PSP_WEAPON, player.readyweapon.ResolveState("GoingToReady2"));
     }
 
     action void EQ_SetWeaponState(StateLabel st = "GoingToReady2")
@@ -52,6 +53,11 @@ class PBX_Equipment : PB_Equipment
     action void EQ_TakeAmmo(int amt = 1)
     {
         A_TakeInventory(invoker.AmmoType,amt,TIF_NOTAKEINFINITE);
+    }
+
+    action void EQ_GiveAmmo(int amt = 1)
+    {
+        A_GiveInventory(invoker.AmmoType,amt);
     }
 
     // For future use

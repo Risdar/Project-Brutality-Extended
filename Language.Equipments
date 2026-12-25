@@ -14,12 +14,12 @@ PBX_SMOKEGRENADE_PICKUP = "You got a Box of Smoke Grenades";
 PBX_SMOKEGRENADE_TAG2 = "Box of Smoke Grenades";
 
 //////////////////////////// MED PACK ///////////////////////////////////////////////////////////////////////////////
-PBX_MEDPACK_TAG = "First Aid Kit";
-PBX_MEDPACK_WHEEL = "Equipment Selected: \cgFirst Aid Kit";
-PBX_MEDPACK_OUT = "First Aid Kit is Empty";
+PBX_MEDPACK_TAG = "Medic Backpack";
+PBX_MEDPACK_WHEEL = "Equipment Selected: \cgMedic Backpack";
+PBX_MEDPACK_OUT = "\cgMedic Backpack\c- is Empty";
 
 PBX_MEDPACK_FULL = "You're already at \cdMax HP\c-";
-PBX_MEDPACK_PICKUP = "You found a First Aid Kit";
+PBX_MEDPACK_PICKUP = "You found a Medic Backpack";
 
 //////////////////////////// CHARGES ///////////////////////////////////////////////////////////////////////////////
 PBX_EXPRCHRG_TIP = "Double Tap %s to Remote Detonate";
@@ -75,5 +75,36 @@ PBX_GASMASK_WHEEL = "Equipment Selected: \chGas Mask";
 PBX_GASMASK_OUT = "\chGas Mask\c- Depleted";
 
 PBX_GASMASK_PICKUP = "You Found a Wearable Gas Mask";
-PBX_GASMASK_ALREADYSUIT     = "You have an active \cdRad Suit\c-";
+PBX_GASMASK_ALREADYSUIT = "You have an active \cdRad Suit\c-";
 
+//////////////////////////// CLOAK ///////////////////////////////////////////////////////////////////////////////
+PBX_CLOAK_TAG = "Active Cloak";
+PBX_CLOAK_WHEEL = "Equipment Selected: \czActive Cloak";
+PBX_CLOAK_OUT = "Insufficient Energy";
+
+PBX_CLOAK_ON = "\czCloak\c- Enabled";
+PBX_CLOAK_OFF = "\czCloak\c- Disabled ";
+
+PBX_CLOAK_PICKUP = "You Found an Active Cloak Suit (Equipment)";
+
+//////////////////////////// IFAK ///////////////////////////////////////////////////////////////////////////////
+PBX_IFAK_TAG = "Individual First Aid Kit";
+PBX_IFAK_WHEEL = "Equipment Selected: \cyIFAK (+25)";
+PBX_IFAK_OUT = "No \cyIFAKs\c- Remaining";
+
+PBX_IFAK_PICKUP = "You Found an Individual First Aid Kit (IFAK)";
+
+//////////////////////////// BANDAGES ///////////////////////////////////////////////////////////////////////////////
+PBX_BANDAGES_TAG = "Bandages";
+PBX_BANDAGES_WHEEL = "Equipment Selected: \cjBandages (+10)";
+PBX_BANDAGES_OUT = "No \cjBandages\c- Reamining";
+
+PBX_BANDAGES_PICKUP = "You Found some Bandages";
+
+//////////////////////////// STIMPACKS ///////////////////////////////////////////////////////////////////////////////
+PBX_STIMPACK_TAG = "Stimpack";
+PBX_STIMPACK_WHEEL = "Equipment Selected: \cvStimpack \n\n(10 Seconds Healing)";
+PBX_STIMPACK_OUT = "No \cvStimpacks\c- Reamining";
+
+PBX_STIMPACK_PICKUP = "You Found a Stimpack";
+PBX_STIMPACK_ALREADYREGEN = "\cvRegeneration\c- is already in effect";

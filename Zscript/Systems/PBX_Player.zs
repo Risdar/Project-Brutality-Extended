@@ -58,7 +58,7 @@ class PBX_PlayerPawn : PB_PlayerPrawn
 		,"PBX_MetalSniper"
 		,"PBX_NormalRifle"
 		,"PB_Carbine"
-		,"PB_LMG"
+		// ,"PB_LMG"
 		,"PBX_LMGEdited"
 		;
 		

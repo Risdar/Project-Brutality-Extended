@@ -609,7 +609,7 @@ class HellFireProjectile : PB_10GAPellet
 { 
     Default
     {
-        PB_Projectile.BaseDamage 35;
+        PB_Projectile.BaseDamage 50;
 		+PB_PROJECTILE.NOCRITICALS
         RenderStyle "Add";
 		Height 6;

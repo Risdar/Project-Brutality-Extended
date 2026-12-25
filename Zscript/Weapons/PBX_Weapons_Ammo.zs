@@ -372,16 +372,6 @@ class XM21Ammo : Ammo
     }
 }
 
-class CloakEnergy : PB_Ammo 
-{
-    Default 
-	{
-        Inventory.MaxAmount PBX_XM21.CLOAK_DURATION;
-		ammo.backpackmaxamount PBX_XM21.CLOAK_DURATION;
-        +INVENTORY.IGNORESKILL;
-    }
-}
-
 //////////////////////////// SLOT 5 ////////////////////////////////////////////////////////////////////////////////////
 // Neo HMG
 Class HMGChamberAmmo : PB_Ammo

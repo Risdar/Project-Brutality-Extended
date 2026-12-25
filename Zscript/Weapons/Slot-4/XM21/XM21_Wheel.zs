@@ -25,16 +25,6 @@ Class XM21Wheel : wheelinfocontainer
 			PBX_AddWheel(spw, img:"XM21/XM21_Semi",		alias:"$PB_WHEEL_SEMI",		token:"XM21_Toggle_Firemode");	
 		}
 
-		// Toggle CLoak
-		if(snp.mCloakEngaged)
-		{
-			PBX_AddWheel(spw, img:"XM21/XM21_CloakOff",	alias:"$PBX_XM21_CloakOff",	token:"XM21_Toggle_Cloak", scale:(0.3,0.3));
-		}
-		else
-		{
-			PBX_AddWheel(spw, img:"XM21/XM21_CloakOn",	alias:"$PBX_XM21_CloakOn",	token:"XM21_Toggle_Cloak", scale:(0.3,0.3));	
-		}
-
 		PBX_GenericWheel(spw,"XM21");
 	}
 
