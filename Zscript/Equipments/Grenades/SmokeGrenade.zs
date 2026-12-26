@@ -28,7 +28,7 @@ class SmokeGrenCard : equipmentCard
 	}
 }
 
-class PBX_SmokeGrenadeToken : PBX_Equipment 
+class PBX_SmokeGrenadeToken : PBX_GrenadesBase 
 {
 	Default 
     {
@@ -38,15 +38,17 @@ class PBX_SmokeGrenadeToken : PBX_Equipment
 		PB_Equipment.SelectSound "GRNPIN";
 		PB_Equipment.FailString "$PBX_SMOKEGRENADE_OUT";
 		PB_Equipment.FontColor "Gray";
+        PBX_GrenadesBase.ThrownType "PBX_ThrownSmokeGrenade";
 	}
 	
 	States 
     {
         UseEquipment:
+            TNT1 A 0 GR_StartCook();
             STGR MLKJ 1 PB_SetRoll(roll+0.5);
 		HoldEquipment:
 			STGR I 1;
-            TNT1 A 0 EQ_JumpIfHold();
+            TNT1 A 0 GR_CheckCooked();
         Release:
 			STGR H 1 PB_SetRoll(roll+0.5);
             TNT1 A 0 A_StartSound("OPNGRN",CHAN_AUTO,CHANF_OVERLAP);
@@ -55,11 +57,7 @@ class PBX_SmokeGrenadeToken : PBX_Equipment
             TNT1 A 1 PB_SetRoll(roll-18.0);
 			HND1 I 1 A_StartSound("THRGRN",CHAN_AUTO,CHANF_OVERLAP);
 			HND1 J 1;
-            TNT1 A 0 {
-				A_FireProjectile("PBX_ThrownSmokeGrenade",0,0,0,0,0,0);
-				EQ_TakeAmmo();
-				A_FireProjectile("Alerter",0,0,0,0,0,0);
-			}
+            TNT1 A 0 GR_Throw();
 			HND1 KLMNOPQ 1 PB_SetRoll(roll-5.0);
             TNT1 A 0 PBX_ReThrow();
             Stop;
@@ -120,20 +118,18 @@ class PBX_SmokeGrenadePack : CustomInventory
 }
 
 ////// ACTORS /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-class PBX_ThrownSmokeGrenade : PB_ThrownGrenade 
+class PBX_ThrownSmokeGrenade : PBX_ThrownGrenade 
 {
-	string explosionActor;
-	property ExplosionActor : explosionActor;
-	
 	Default 
     {
 		Scale 0.6;
 		BounceSound "GBOUNCE";
 		
+        PB_ThrownGrenade.FuseLength TICRATE * 2; // 2 Seconds
 		PB_ThrownGrenade.GrenadeExplosionParams 0, 0;
 		PB_ThrownGrenade.FlareActorName 'PB_GrenadeWarningFlare_Blue';
 		PB_ThrownGrenade.GrenadeBeepSound "";
-		PBX_ThrownSmokeGrenade.ExplosionActor "PBX_MistBurst";
+		PBX_ThrownGrenade.ExplosionActor "PBX_MistBurst";
 	}
 
 	States

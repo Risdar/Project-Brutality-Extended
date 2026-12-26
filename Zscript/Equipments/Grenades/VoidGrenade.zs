@@ -26,7 +26,7 @@ class VoidGrenCard : equipmentCard
 	}
 }
 
-class PBX_VoidGrenadeToken : PBX_Equipment 
+class PBX_VoidGrenadeToken : PBX_GrenadesBase 
 {
 	Default 
     {
@@ -36,25 +36,23 @@ class PBX_VoidGrenadeToken : PBX_Equipment
 		PB_Equipment.SelectSound "GRNPIN";
 		PB_Equipment.FailString "$PBX_VOIDGREN_OUT";
 		PB_Equipment.FontColor "Purple";
+        PBX_GrenadesBase.ThrownType "PBX_ThrownVoidGrenade";
 	}
 	
 	States 
     {
         UseEquipment:
+            TNT1 A 0 GR_StartCook();
             VGRN NOPQ 1;
 			TNT1 A 0 A_StartSound("grenade/arm/void",CHAN_AUTO);
         HoldEquipment:
             VGRN Q 1;
-            TNT1 A 0 EQ_JumpIfHold();
+            TNT1 A 0 GR_CheckCooked();
         Release:
 			VGRN VWXCD 1;
 			GRTH OPQ 1 A_StartSound("THRGRN",CHAN_AUTO);
 			GRTH Q 1;
-			TNT1 A 0 {
-				EQ_TakeAmmo();
-				A_FireProjectile("PBX_ThrownVoidGrenade",0,0,0,0,0,0);
-				A_FireProjectile("Alerter",0,0,0,0,0,0);
-            }
+			TNT1 A 0 GR_Throw();
 			GRTH RSTU 1;
             TNT1 A 0 PBX_ReThrow();
             Stop;
@@ -92,17 +90,17 @@ class PBX_VoidGrenadeAmmo : PB_Ammo
 
 
 ////// ACTORS /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-class PBX_ThrownVoidGrenade : PB_ThrownGrenade 
+class PBX_ThrownVoidGrenade : PBX_ThrownGrenade 
 {
     Default
     {
-        Scale 0.2;
+        PB_ThrownGrenade.FuseLength TICRATE * 3; // 3 Seconds
 		PB_ThrownGrenade.GrenadeExplosionParams 0, 0;
 		PB_ThrownGrenade.FlareActorName 'PBX_GrenadeWarningFlare_Purple';
-        PB_ThrownGrenade.FuseLength TICRATE*3; // 3 Seconds
 		PB_ThrownGrenade.BeepDelay 8;
 		PB_ThrownGrenade.GrenadeBeepSound "grenade/beep/void";
         DeathSound "grenade/beep/void";
+        Scale 0.2;
     }
 
     private

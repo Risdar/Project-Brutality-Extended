@@ -23,7 +23,7 @@ class IncenGrenCard : equipmentCard
 	}
 }
 
-class PB_IncendiaryGrenadeToken : PBX_Equipment 
+class PB_IncendiaryGrenadeToken : PBX_GrenadesBase 
 {
 	Default 
     {
@@ -33,25 +33,24 @@ class PB_IncendiaryGrenadeToken : PBX_Equipment
 		PB_Equipment.SelectSound "GRNPIN";
 		PB_Equipment.FailString "$PB_INCENDIARYGRENADE_OUT";
 		PB_Equipment.FontColor "Red";
+        PBX_GrenadesBase.ThrownType "PB_ThrownIncendiaryGrenade";
 	}
 	
 	States 
     {
         UseEquipment:
+            TNT1 A 0 GR_StartCook();
             ICND ABCDEFGH 1;
             TNT1 A 0 A_StartSound("OPNGRN",CHAN_AUTO,CHANF_OVERLAP);
             ICND IJKLM 1;
         HoldEquipment:
             ICND N 1; 
-            TNT1 A 0 EQ_JumpIfHold();
+            TNT1 A 0 GR_CheckCooked();
         Release:
             ICND OP 1;
             2RTH C 1 A_StartSound("THRGRN",CHAN_AUTO,CHANF_OVERLAP);
-            2RTH D 1 {
-                A_FireProjectile("PB_ThrownIncendiaryGrenade");
-                EQ_TakeAmmo();
-                A_FireProjectile("Alerter");
-            }
+            2RTH D 1;
+            TNT1 A 0 GR_Throw();
             2RTH EFG 1;
             TNT1 A 0 PBX_ReThrow();
             Stop;
@@ -86,13 +85,14 @@ class PB_IncendiaryGrenadeAmmo : PB_Ammo
 }
 
 ////// ACTORS /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-class PB_ThrownIncendiaryGrenade : PB_ThrownGrenade
+class PB_ThrownIncendiaryGrenade : PBX_ThrownGrenade
 {
 	Default 
     {
-		Scale 0.15;
+        PB_ThrownGrenade.FuseLength TICRATE * 2; // 2 Seconds
 		PB_ThrownGrenade.FlareActorName 'PB_GrenadeWarningFlare_Red';
 		PB_ThrownGrenade.GrenadeBeepSound "pb/incendiary_grenade_beep";
+		Scale 0.15;
 	}
 
 	States 

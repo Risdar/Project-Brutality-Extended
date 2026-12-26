@@ -36,9 +36,8 @@ class PBX_IFAKToken : PBX_HealingBase
 		PB_Equipment.SelectSound "ZIPPER";
 		PB_Equipment.FailString "$PBX_IFAK_OUT";
 		PB_Equipment.FontColor "Blue";
+        PBX_HealingBase.HealAmount 25;
 	}
-
-    const HEAL_AMOUNT = 25;
 
 	States 
     {
@@ -55,7 +54,7 @@ class PBX_IFAKToken : PBX_HealingBase
 			TNT1 A 0 A_StartSound("BANDAGE4",CHAN_AUTO);
 			HAL2 MNOPQRSTU 1;
 			TNT1 A 11;
-			TNT1 A 0 HealPlayer(HEAL_AMOUNT);
+			TNT1 A 0 HealPlayer();
 			TNT1 A 1;
 			TNT1 A 0 PBX_ReThrow();
             Stop;
