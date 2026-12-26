@@ -28,7 +28,7 @@ class ChaosGrenadeCard : equipmentCard
 	}
 }
 
-class PBX_ChaosGrenadeToken : PBX_Equipment 
+class PBX_ChaosGrenadeToken : PBX_GrenadesBase 
 {
 	Default 
     {
@@ -38,25 +38,24 @@ class PBX_ChaosGrenadeToken : PBX_Equipment
 		PB_Equipment.SelectSound "GRNPIN";
 		PB_Equipment.FailString "$PBX_CHAOSGREN_OUT";
 		PB_Equipment.FontColor "Purple";
+        PBX_GrenadesBase.ThrownType "PBX_ThrownChaosGrenade";
 	}
 
 	States 
     {
         UseEquipment:
+            TNT1 A 0 GR_StartCook();
             4RTH ABCDEFGH 1;
             TNT1 A 0 A_StartSound("OPNGRN",CHAN_AUTO,CHANF_OVERLAP);
             4RTH IJKLM 1;
         HoldEquipment:
             4RTH N 1; 
-            TNT1 A 0 EQ_JumpIfHold();
+            TNT1 A 0 GR_CheckCooked();
         Release:
             4RTH OP 1;
             2RTH C 1 A_StartSound("THRGRN",CHAN_AUTO,CHANF_OVERLAP);
-            2RTH D 1 {
-                A_FireProjectile("PBX_ThrownChaosGrenade");
-                EQ_TakeAmmo();
-                A_FireProjectile("Alerter");
-            }
+            2RTH D 1;
+            TNT1 A 0 GR_Throw();
             2RTH EFG 1;
             TNT1 A 0 PBX_ReThrow();
             Stop;
@@ -144,14 +143,15 @@ Class ChaosInfighter : CustomInventory
 	}
 }
 
-class PBX_ThrownChaosGrenade : PB_ThrownGrenade
+class PBX_ThrownChaosGrenade : PBX_ThrownGrenade
 {
 	Default
 	{
-		Scale 0.15;
+        PB_ThrownGrenade.FuseLength TICRATE * 2; // 2 Seconds
 		PB_ThrownGrenade.GrenadeExplosionParams 0, 0;
 		PB_ThrownGrenade.FlareActorName 'PBX_GrenadeWarningFlare_Purple';
 		PB_ThrownGrenade.GrenadeBeepSound "pb/incendiary_grenade_beep";
+		Scale 0.15;
 	}
 
 	States

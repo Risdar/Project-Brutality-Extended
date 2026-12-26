@@ -5,6 +5,14 @@
 
 class PBX_HealingBase : PBX_Equipment abstract
 {
+	int mHealAmount;
+    property HealAmount : mHealAmount;
+
+    Default
+    {
+        PBX_HealingBase.HealAmount 0;
+    }
+
     override bool UseEquipment() 
 	{
 		if(owner.CountInv(AmmoType) >= ammoUse && owner.player.health < 100) 
@@ -27,9 +35,9 @@ class PBX_HealingBase : PBX_Equipment abstract
 		pp.player.viewheight = h;
 	}
 
-	action void HealPlayer(int amt)
+	action void HealPlayer()
 	{
-		GiveBody(amt,100);
+		GiveBody(invoker.mHealAmount,100);
 		EQ_TakeAmmo();
 	}
 
@@ -41,10 +49,12 @@ class PBX_HealingBase : PBX_Equipment abstract
 		{
 			player.cheats |= CF_FROZEN;
 			vel.xy = player.vel = (0, 0); // stop any movement
+			A_SetInventory("Kicking",1);
 		}
 		else
 		{
 			player.cheats &= ~CF_FROZEN;
+			A_SetInventory("Kicking",0);
 		}
 	}
 

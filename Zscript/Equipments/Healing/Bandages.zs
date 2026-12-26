@@ -36,10 +36,10 @@ class PBX_BandagesToken : PBX_HealingBase
 		PB_Equipment.SelectSound "BANDAGE2";
 		PB_Equipment.FailString "$PBX_BANDAGES_OUT";
 		PB_Equipment.FontColor "White";
+        PBX_HealingBase.HealAmount 10;
 	}
 	
 	const BANDAGE_LAYER = 433;
-    const HEAL_AMOUNT = 10;
 
 	States 
     {
@@ -73,7 +73,7 @@ class PBX_BandagesToken : PBX_HealingBase
 			BND3 XYZ 1 ;
 			BND4 ABCDEFGH 1;
 			BND4 H 4;
-			TNT1 A 0 HealPlayer(HEAL_AMOUNT);
+			TNT1 A 0 HealPlayer();
 			BND4 I 1 A_setpitch(75, SPF_INTERPOLATE);
 			BND4 J 1 A_setpitch(70, SPF_INTERPOLATE);
 			BND4 K 1 A_setpitch(65, SPF_INTERPOLATE);
@@ -107,7 +107,7 @@ class PBX_BandagesToken : PBX_HealingBase
             BND1 STUVXYZ 1;
             BND2 ABCDE 1;
             BND2 FGHIJK 3;
-			TNT1 A 0 HealPlayer(HEAL_AMOUNT);
+			TNT1 A 0 HealPlayer();
             BND2 KK 10;
             BND2 LMNO 1;
             TNT1 A 15;

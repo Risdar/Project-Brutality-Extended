@@ -1,6 +1,4 @@
-#include "./Grenades/IncendiaryGrenade.zs"
-#include "./Grenades/ChaosGrenade.zs"
-#include "./Grenades/SmokeGrenade.zs"
+#include "./Grenades/GrenadesBase.zs"
 #include "./Healing/HealingBase.zs"
 #include "./Charges/ChargesBase.zs"
 #include "./Traps/Tripmine.zs"

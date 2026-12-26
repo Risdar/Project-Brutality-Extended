@@ -33,15 +33,14 @@ class PBX_MedPackToken : PBX_HealingBase
 		PB_Equipment.SelectSound "BACKPCK";
 		PB_Equipment.FailString "$PBX_MEDPACK_OUT";
 		PB_Equipment.FontColor "White";
+        PBX_HealingBase.HealAmount 1;
 	}
-
-    const HEAL_AMOUNT = 1;
 
     action state syringeLoop()
     {
         if(EQ_GetAmount() >= 1 && PressingUser1() && player.health < 100)
         {
-            HealPlayer(HEAL_AMOUNT);
+            HealPlayer();
             return resolvestate("HoldSyringe");
         }
         return resolvestate(null);
