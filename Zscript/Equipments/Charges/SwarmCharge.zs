@@ -64,7 +64,7 @@ class PBX_SwarmChargeAmmo : PB_Ammo
 		Inventory.Amount 1;
 		Inventory.MaxAmount 3;
 		Inventory.Icon "SWRMR0";
-		Ammo.BackpackAmount 1;
+		Ammo.BackpackAmount 0;
 		Ammo.BackpackMaxAmount 5;
 		Inventory.PickupSound "Ammocase/Open";
 		Scale 0.45;

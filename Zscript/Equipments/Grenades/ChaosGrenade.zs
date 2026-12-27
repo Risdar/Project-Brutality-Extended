@@ -74,7 +74,7 @@ class PBX_ChaosGrenadeAmmo : PB_Ammo
 		Inventory.MaxAmount 3;
 		Inventory.PickupSound "GRNPIN";
 		Inventory.Icon "IPKPB0";
-		Ammo.BackpackAmount 1;
+		Ammo.BackpackAmount 0;
 		Ammo.BackpackMaxAmount 5;
 	}
 	
