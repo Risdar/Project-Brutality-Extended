@@ -63,7 +63,7 @@ class PBX_LaserChargeAmmo : PB_Ammo
         Inventory.Amount 1;
 		Inventory.MaxAmount 5;
 		Inventory.Icon "LSRCS0";
-		Ammo.BackpackAmount 1;
+		Ammo.BackpackAmount 0;
 		Ammo.BackpackMaxAmount 8;
 		Inventory.PickupSound "Ammocase/Open";
 		Scale 0.45;

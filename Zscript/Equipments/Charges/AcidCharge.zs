@@ -63,7 +63,7 @@ class PBX_AcidChargeAmmo : PB_Ammo
         Inventory.Amount 1;
 		Inventory.MaxAmount 5;
 		Inventory.Icon "REMTR0";
-		Ammo.BackpackAmount 1;
+		Ammo.BackpackAmount 0;
 		Ammo.BackpackMaxAmount 10;
 		Inventory.PickupSound "Ammocase/Open";
 		Scale 0.45;

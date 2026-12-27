@@ -16,8 +16,6 @@ class PBX_GrenadesBase : PBX_Equipment abstract
     int mCookTime;
     int mNextBeep;
 
-    const DEFAULT_FUSE = 3 * TICRATE;
-
     action void GR_StartCook()
     {
         invoker.mCookTime = 0;
@@ -26,23 +24,28 @@ class PBX_GrenadesBase : PBX_Equipment abstract
 
     action state GR_CheckCooked()
     {
+        // Get the fuse length from the grenade type
         let def = GetDefaultByType(invoker.mThrownType);
         double fuse = def.fuseLength;
+
+        // Increase the timer
         invoker.mCookTime++;
 
+        // If the timer reaches the fuse, spawn it directly at the player
         if(invoker.mCookTime >= fuse)
         {
             let g = PBX_ThrownGrenade(Spawn(invoker.mThrownType, pos + (0, 0, height / 2)));
             if (g)
             {
                 g.target = self;
-                g.Detonate();
+                g.Detonate(); // and then detonate it
             }
             EQ_TakeAmmo();
             A_FireProjectile("Alerter");
             return ResolveState("GrenadeExplode");
         }
 
+        // Play sounds, this is from PB's GrenadeTimer mixin
         if(invoker.mCookTime >= invoker.mNextBeep)
         {
             A_StartSound(def.grenadeBeepSound, CHAN_AUTO);
@@ -51,9 +54,11 @@ class PBX_GrenadesBase : PBX_Equipment abstract
             invoker.mNextBeep = invoker.mCookTime + int(delay * def.beepDelay);
         }
 
+        // Check if the player is still holding the use equipment key
         return EQ_JumpIfHold();
     }
 
+    // This is used to transfer the reamining fuse to the thrown grenade
     action void GR_Throw(double zofs = 0, double pitchofs = 0)
     {
         let [a, b] = A_FireProjectile(invoker.mThrownType, spawnheight: zofs, pitch: pitchofs);
@@ -83,9 +88,9 @@ class PBX_ThrownGrenade : PB_ThrownGrenade abstract
         PBX_ThrownGrenade.ExplosionActor "";
     }
 
-    void SetCooked(int cooked, int nextBeep)
+    void SetCooked(int remainingtime, int nextBeep)
     {
-        grenadeTicks = cooked;
+        grenadeTicks = remainingtime;
         nextBeepTime = nextBeep;
     }
 

@@ -149,7 +149,7 @@ class PBX_CloakAmmo : PB_Ammo
 		Inventory.MaxAmount PBX_CloakToken.CLOAK_MAX_DURATION;
 		Inventory.PickupSound "ARMOR";
 		Inventory.Icon "ARM3B0";
-		Ammo.BackpackAmount PBX_CloakToken.CLOAK_MAX_DURATION;
+		Ammo.BackpackAmount 0;
 		Ammo.BackpackMaxAmount PBX_CloakToken.CLOAK_MAX_DURATION;
 	}
 	
