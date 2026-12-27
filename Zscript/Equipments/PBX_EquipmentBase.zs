@@ -3,7 +3,6 @@
 #include "./Charges/ChargesBase.zs"
 #include "./Traps/Tripmine.zs"
 #include "./ArmorChassis/JetPack.zs"
-#include "./Grenades/VoidGrenade.zs"
 #include "./ArmorChassis/GasMask.zs"
 #include "./ArmorChassis/Cloak.zs"
 
