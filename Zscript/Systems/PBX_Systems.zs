@@ -49,7 +49,7 @@ class PBX_Handler : EventHandler
             pm.giveinventory("PBX_Prosurv_Ballista",1);
         }
 
-		if(PBX_CVAR_SC_START) 
+		if(PBX_CVAR_SC_START && !PBX_COMPAT_GLORYKILL) 
         {
             pm.giveinventory("PBX_ShoulderCannon",1);
         }

@@ -1,6 +1,7 @@
 #include "./IncendiaryGrenade.zs"
 #include "./ChaosGrenade.zs"
 #include "./SmokeGrenade.zs"
+#include "./VoidGrenade.zs"
 
 class PBX_GrenadesBase : PBX_Equipment abstract
 {

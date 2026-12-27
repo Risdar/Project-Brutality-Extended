@@ -4,10 +4,10 @@
 PBX_ITEMS_SHOULDCANNON_USEAMMO = "Shoulder Cannon Use Ammo";
 PBX_SC_FlameBelchAmmoUse = "Flame Belch Ammo Use";
 PBX_SC_IceBombAmmoUse = "Ice Bomb Ammo Use";
-PBX_PBX_CVAR_SC_START = "Start with the Shoulder Cannon";
+PBX_CVAR_SC_START = "Start with the Shoulder Cannon";
+PBX_CVAR_SC_START = "If enabled, the player will start with the Shoulder Cannon equipped. (Automatically disabled if GloryKill is loaded)";
 
 PBX_ITEMS_MENU_RESET_SETTINGS = "Reset PBX Items Settings";
-TIP_PBX_Items_ShouldCanStart = "If enabled, the player will start with the Shoulder Cannon equipped. (Automatically disabled if GloryKill is loaded)";
 
 //////////////////////////// ITEMS ///////////////////////////////////////////////////////////////////////////////
 REPAIRKIT_PICKUP        = "Weapon Supply Kit";
