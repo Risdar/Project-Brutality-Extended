@@ -18,6 +18,7 @@ class PBX_XM21 : PBX_WeaponBase
         PB_WeaponBase.WheelInfo "XM21Wheel";
         PB_WeaponBase.ReserveToMagAmmoFactor 2;
         PBX_WeaponBase.ScopeConfiguration true, MINZOOM, MAXZOOM; 
+        PBX_WeaponBase.SelectWeaponUpgrade "PBX_MetalSniper"; 
 	    Inventory.AltHUDIcon "WM14B0";
 
 //////////////////////////// AMMO ////////////////////////////////////////////////////////////////////////////////////

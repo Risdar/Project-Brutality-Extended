@@ -128,9 +128,7 @@ extend class PBX_MetalSniper
 
     action MS_WheelMode MS_GetTokens()
     {
-        if(FindInventory("MS_Select_NO"))
-            return NO_UPGRADE;
-        else if(FindInventory("MS_Select_Resonance"))
+        if(FindInventory("MS_Select_Resonance"))
             return TOGGLE_RESONANCE;
 
         else if(FindInventory("MS_Select_AimMode"))
@@ -169,11 +167,6 @@ extend class PBX_MetalSniper
             case CLOSE_WHEEL:
                 cleanmodetokens();
                 return PBX_ReturnReady();
-
-            case NO_UPGRADE:
-                cleanmodetokens();
-                A_Print("$PBX_AmmoNotAvailable");
-                return resolvestate("Ready3");
 
             case TOGGLE_RESONANCE:
 			    // The actual weapon switch is at the end of the unload > reload > chamber sequence
@@ -215,7 +208,6 @@ extend class PBX_MetalSniper
         A_TakeInventory("MS_Select_AimMode",      1);
         A_TakeInventory("MS_Select_GrenMode",     1);
         A_TakeInventory("MS_Select_Resonance",    1);
-        A_TakeInventory("MS_Select_NO",           1);
         A_TakeInventory("PBX_Toggle_Laser",       1);
         A_TakeInventory("PBX_Toggle_Scope",       1);
         A_TakeInventory("PBX_Toggle_NVG",         1);

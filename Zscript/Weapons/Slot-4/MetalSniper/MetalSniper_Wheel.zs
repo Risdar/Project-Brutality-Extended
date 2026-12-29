@@ -25,17 +25,10 @@ Class MetalSniperWheel : wheelinfocontainer
 		
 		// Resonance Ammo Toggle
 		mIconScale = (1.0, 1.0);
-		if(PBX_CheckInv("MetalSniperUpgraded")) 
-		{
-			if(weap && weap.resonanceAmmoLoaded)
-				PBX_AddWheel(spw, img:"MetalSniper/StandardAlt",	alias:"$PBX_MetalSniper_Standard",	token:"MS_Select_Resonance");
-			else
-				PBX_AddWheel(spw, img:"MetalSniper/ResonanceAlt",	alias:"$PBX_MetalSniper_Resonance",	token:"MS_Select_Resonance");
-		} 
-		else 
-		{
-			PBX_AddWheel(spw, img:"MetalSniper/ResonanceNo",		alias:"$PBX_AmmoNotAvailable",		token:"MS_Select_NO");
-		}
+		if(weap && weap.resonanceAmmoLoaded)
+			PBX_AddWheel(spw, img:"MetalSniper/StandardAlt",	alias:"$PBX_MetalSniper_Standard",	token:"MS_Select_Resonance");
+		else
+			PBX_AddWheel(spw, img:"MetalSniper/ResonanceAlt",	alias:"$PBX_MetalSniper_Resonance",	token:"MS_Select_Resonance");
 		
 	}
 }

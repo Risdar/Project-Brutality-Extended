@@ -206,8 +206,7 @@ PBX_MetalSniper_UpgradeTag          = "Metal Sniper Upgrade";
 PBX_MetalSniper_Tip1                = "You can switch Secondary modes using %s.";
 PBX_MetalSniper_Tip2                = "\ciGrenade Launcher\c- Secondary needs to be primed first by pressing %s and then %s.";
 PBX_MetalSniper_Tip3                = "Opening the \chWeapon Special\c- Wheel when \cdzoomed \c-in will let you select the Advanced Targeting Scope Modes.";
-
-PBX_MetalSniperUpgrade_Tip1         = "Firing the Resonance Ammo at an Arachnotron shield will detonate it and \cnstun\c- nearby enemies.";
+PBX_MetalSniper_Tip4                = "Firing the Resonance Ammo at an Arachnotron shield will detonate it and \cnstun\c- nearby enemies.";
 
 // Crossbow Ballista
 PBX_CrossbowBallista_Pickup         = "Crossbow (Slot 4)";

@@ -183,18 +183,7 @@ Class PBX_Cheats_Handler : Eventhandler
 			
 		if(e.Name ~== "CM_AllShells")
 		{
-			pm.giveinventory("ExplosiveShellsUpgrade",1);
-			pm.giveinventory("WPShellsUpgrade",1);
-			pm.giveinventory("DoomShellsUpgrade",1);
-			pm.giveinventory("DragonBreathUpgrade",1);
-			pm.giveinventory("DanmakuUpgrade",1);
-			pm.giveinventory("SubZeroUpgrade",1);
-			console.printf("[PBX] Gave all CSSG shells");
-			let minisg = PBX_MiniShotgun(pm.FindInventory("PBX_MiniShotgun"));
-			if(minisg)
-			{
-				minisg.buildShellArray(); // So it updates
-			}
+			giveCSSGShells(pm);
 		}
 
 		if(e.Name ~== "PBX_AllUpgrades")
@@ -203,17 +192,7 @@ Class PBX_Cheats_Handler : Eventhandler
 			pm.giveinventory("LeverAction_Upgrade",1);
 
 			// CSSG
-			pm.giveinventory("ExplosiveShellsUpgrade",1);
-			pm.giveinventory("WPShellsUpgrade",1);
-			pm.giveinventory("DoomShellsUpgrade",1);
-			pm.giveinventory("DragonBreathUpgrade",1);
-			pm.giveinventory("DanmakuUpgrade",1);
-			pm.giveinventory("SubZeroUpgrade",1);
-			pm.giveinventory("HellFireShellsUpgrade",1);
-			pm.giveinventory("AcidShellsUpgradePickup",1);
-
-			// Metal Sniper
-			pm.giveinventory("MetalSniper_Upgrade",1);
+			giveCSSGShells(pm);
 
 			// Crossbow Ballista
 			pm.giveinventory("PBX_DemonicBallistaUpgrade",1);
@@ -262,6 +241,25 @@ Class PBX_Cheats_Handler : Eventhandler
 			pm.giveinventory("PBX_PowerFireAura",1);
 
 			console.printf("[PBX] Gave all powerups");
+		}
+	}
+
+	private
+	void giveCSSGShells(PlayerPawn pm)
+	{
+		if(!pm) return;
+		pm.giveinventory("ExplosiveShellsUpgrade",1);
+		pm.giveinventory("WPShellsUpgrade",1);
+		pm.giveinventory("DoomShellsUpgrade",1);
+		pm.giveinventory("DragonBreathUpgrade",1);
+		pm.giveinventory("DanmakuUpgrade",1);
+		pm.giveinventory("SubZeroUpgrade",1);
+		pm.giveinventory("HellFireShellsUpgrade",1);
+		pm.giveinventory("AcidShellsUpgradePickup",1);
+		let minisg = PBX_MiniShotgun(pm.FindInventory("PBX_MiniShotgun"));
+		if(minisg)
+		{
+			minisg.buildShellArray(); // So it updates
 		}
 	}
 }

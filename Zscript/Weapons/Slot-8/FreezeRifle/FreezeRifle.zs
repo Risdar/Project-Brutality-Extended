@@ -388,7 +388,7 @@ class PBX_FreezeRifle : PBX_WeaponBase
             TNT1 A 0 PB_JumpIfNoAmmo(min:getAmmoTake(),emptysound:"RAILDRY");
             // Charge
             TNT1 A 0 A_StartSound("weapons/CryoRifle/powerup", CHAN_WEAPON, CHANF_OVERLAP);
-            F10R AAAAABBBBBBCCCCCCDDDDD 1 setSprite('F11R');
+            F10R ABCD 1 setSprite('F11R');
 			TNT1 AAAAAAAAAA 0 A_FireCustomMissile("BluePlasmaParticle",random(10,-10),0,0,random(-3,3),0,random(7,-7) );
             TNT1 A 0 jumpIfAttackMode("HoldLaser");
         HoldMissile:

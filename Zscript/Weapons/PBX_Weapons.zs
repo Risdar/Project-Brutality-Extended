@@ -15,9 +15,16 @@
 // Others
 #include "./Others/FunnyCaco.zs" // Cacodemon 
 
+// Slot 0
+#include "./Slot-0/NukeLauncher/NukeLauncher.zs" // Nuke Launcher
+#include "./Slot-0/HexaShotgun/HexaShotgun.zs" // Hexa Shotgun
+#include "./Slot-0/MiniShotgun/MiniShotgun.zs" // Mini Shotgun
+#include "./Slot-0/RipperChaingun/RipperChaingun.zs" // Ripper Chaingun
+#include "./Slot-0/ShotVolver/ShotVolver.zs" // Shotvolver 
+#include "./Slot-0/EternalChaingun/EternalChaingun.zs" // Eternal Chaingun
+
 // Slot 1
 #include "./Slot-1/Chainsaw_Edit/Chainsaw_Edit.zs" // Chainsaw Edit 
-
 
 // Slot 2
 #include "./Slot-2/Plasma_Blaster/PlasmaBlaster.zs" // PLasma Blaster 
@@ -42,7 +49,6 @@
 
 // Slot 5
 #include "./Slot-5/NeoHMG/NeoHMG.zs" // NeoHMG
-#include "./Slot-5/EternalChaingun/EternalChaingun.zs" // Eternal Chaingun
 #include "./Slot-5/SuperNailgun/SuperNailgun.zs" // Super Nailgun
 
 // Slot 6
@@ -63,10 +69,6 @@
 
 // Slot 9
 #include "./Slot-9/DemonicExterminator/DemonicExt.zs" // Demonic Exterminator
-#include "./Slot-9/NukeLauncher/NukeLauncher.zs" // Nuke Launcher
-#include "./Slot-9/HexaShotgun/HexaShotgun.zs" // Hexa Shotgun
-#include "./Slot-9/MiniShotgun/MiniShotgun.zs" // Mini Shotgun
-#include "./Slot-9/RipperChaingun/RipperChaingun.zs" // Ripper Chaingun
-#include "./Slot-9/ShotVolver/ShotVolver.zs" // Shotvolver 
+
 
 

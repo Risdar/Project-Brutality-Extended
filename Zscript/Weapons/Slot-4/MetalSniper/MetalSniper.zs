@@ -12,9 +12,6 @@
 class MS_Select_AimMode : inventory {default{inventory.maxamount 1;}}
 class MS_Select_GrenMode : inventory {default{inventory.maxamount 1;}}
 class MS_Select_Resonance : inventory {default{inventory.maxamount 1;}}
-class MS_Select_NO : inventory {default{inventory.maxamount 1;}}
-// Other Tokens
-class MetalSniperUpgraded : inventory {default{inventory.maxamount 1;}}
 
 Class PBX_MetalSniper : PBX_WeaponBase
 {
@@ -30,11 +27,13 @@ Class PBX_MetalSniper : PBX_WeaponBase
         PB_WeaponBase.WheelInfo "MetalSniperWheel";
 		PB_WeaponBase.ReserveToMagAmmoFactor AMMO_TAKE_NORMAL;
         PBX_WeaponBase.ScopeConfiguration true, MINZOOM, MAXZOOM; 
+        PBX_WeaponBase.TakeWeaponDowngrade "PBX_XM21"; 
         Tag "$PBX_MetalSniper_Tag";
 		Obituary "$OB_WEAP_METALSNIPER";
         scale 0.62;
         +weapon.noalert;
         +weapon.noautofire;
+		+WEAPON.CHEATNOTWEAPON;
     }
 
     // ── Constants ────────────────────────────────────────────────────────────
@@ -54,9 +53,8 @@ Class PBX_MetalSniper : PBX_WeaponBase
 
     enum MS_WheelMode
     {
-        ERROR_WHEEL = -3,
+        ERROR_WHEEL = -2,
         CLOSE_WHEEL,
-        NO_UPGRADE,
         ZOOM_ALTFIRE,
         GRENADE_ALTFIRE,
         TOGGLE_RESONANCE,
@@ -72,7 +70,7 @@ Class PBX_MetalSniper : PBX_WeaponBase
     {
         // ── Spawn ─────────────────────────────────────────────────────────
         Spawn:
-            MSNW A -1;
+            MSUR A -1;
             stop;
 
         // ── Weapon Respect ──────────────────────

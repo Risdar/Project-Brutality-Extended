@@ -43,8 +43,8 @@ class PBX_PlayerPawn : PB_PlayerPrawn
 		,"PB_Shotgun"
 		,"PBX_ProSurvPSG"
 		,"PB_AutoShotgun"
-		,"PB_SSG"
 		,"PBX_SPAS12"
+		,"PB_SSG"
 		,"PB_QuadSG"
 		,"PBX_CSSG"
 		;
@@ -52,14 +52,14 @@ class PBX_PlayerPawn : PB_PlayerPrawn
 		Player.WeaponSlot 4
 		,"PB_ChexRifle"
 		,"PB_DMR"
-		,"PBX_Prosurv_Ballista"
 		,"PBX_BDPBattleRifle"
-		,"PBX_XM21"
-		,"PBX_MetalSniper"
+		,"PBX_Prosurv_Ballista"
 		,"PBX_NormalRifle"
 		,"PB_Carbine"
 		// ,"PB_LMG"
+		,"PBX_XM21"
 		,"PBX_LMGEdited"
+		,"PBX_MetalSniper"
 		;
 		
 		Player.WeaponSlot 5
@@ -71,9 +71,9 @@ class PBX_PlayerPawn : PB_PlayerPrawn
 		;
 		
 		Player.WeaponSlot 6
-		,"PB_RocketLauncher"
-		,"PB_SuperGL"
+		// ,"PB_SuperGL"
 		,"PBX_SGLEdited"
+		,"PB_RocketLauncher"
 		,"PBX_Paingiver"
 		,"PBX_Excavator"
 		,"PBX_CyberdemonRL"
@@ -81,19 +81,19 @@ class PBX_PlayerPawn : PB_PlayerPrawn
 		;
 
 		Player.WeaponSlot 7
-		,"PBX_CryoSG"
-		,"PBX_CryoASG"
-		,"PB_M1Plasma"
-		,"PB_M2Plasma"
 		,"PB_DTechRifle"
+		,"PBX_CryoSG"
+		,"PB_M1Plasma"
+		,"PBX_CryoASG"
+		,"PB_M2Plasma"
 		,"PBX_BDPRailgun"
 		;
 		
 		Player.WeaponSlot 8
 		,"PB_CryoRifle"
 		,"PB_Flamethrower"
-		,"PBX_TeslaGun"
 		,"PBX_FreezeRifle"
+		,"PBX_TeslaGun"
 		;
 
 		Player.WeaponSlot 9
