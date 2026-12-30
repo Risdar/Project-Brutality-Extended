@@ -115,6 +115,12 @@ class PBX_WeaponBase : PB_WeaponBase abstract
 		return ResolveState(null);
     }
 
+	// GetZoom from Data Context
+	clearscope bool PBX_CheckADS() const
+	{
+		return owner.FindInventory("Zoomed");
+	}
+
 //////////////////////////// FIREMODES ////////////////////////////////////////////////////////////////////////////////////
 	protected int mBurstCount, mBurstCountLeft, mSemiClear;
 
@@ -156,6 +162,11 @@ class PBX_WeaponBase : PB_WeaponBase abstract
     private bool mNightVisionActivated;
     action void PBX_ToggleNightVision()
     {
+		if(FindInventory("PBX_NVGToken"))
+		{
+			A_Print("$PBX_nvgAlready");
+			return;
+		}
         invoker.mNightVisionActivated = !invoker.mNightVisionActivated;
         A_Print(invoker.mNightVisionActivated ? "$PBX_nvgOn" : "$PBX_nvgOff");
         A_SetInventory("PBX_Infrared", invoker.mNightVisionActivated);
@@ -166,7 +177,7 @@ class PBX_WeaponBase : PB_WeaponBase abstract
         A_SetBlend("Black",0.75,16);
     }
 
-    clearscope bool IsNVGActive()
+    clearscope bool IsNVGActive() const
     {
         return mNightVisionActivated;
     }
@@ -175,7 +186,9 @@ class PBX_WeaponBase : PB_WeaponBase abstract
     private bool mShouldPlayNVGSound;
     void PBX_HandleNightVision()
     {
-        bool isZoomed = owner.FindInventory("Zoomed");
+		if(owner.FindInventory("PBX_NVGToken")) return;
+
+        bool isZoomed = PBX_CheckADS();
 
         if(IsNVGActive() && isZoomed)
         {

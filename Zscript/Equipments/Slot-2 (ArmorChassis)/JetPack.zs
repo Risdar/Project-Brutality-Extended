@@ -5,20 +5,23 @@
 ////// DATA /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 class JetPackCard : equipmentCard
 {
+    const EQ_SLOT = 2;
+    const EQ_SCALE = 0.8;
+
 	override void InfoFiller(out array<string> tags,out array<string> tokens,out array<string> ammotypes,out array<string>img,out array<double>sx,out array<double>sy,out array <int> slot)
 	{
 		tags.push("$PBX_JETPACK_TAG");
 		tokens.push("PBX_JetPackToken");
 		ammotypes.push("PB_Fuel");
 		img.push("graphics/Equipments/JetPack/JetpackIcon.png");
-		sx.push(0.8);
-		sy.push(0.8);
-		slot.push(2);
+		sx.push(EQ_SCALE);
+		sy.push(EQ_SCALE);
+		slot.push(EQ_SLOT);
 	}
 
     override int getdestSlot()
 	{
-		return 2;
+		return EQ_SLOT;
 	}
 
     override double getpriority()

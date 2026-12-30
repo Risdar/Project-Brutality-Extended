@@ -6,20 +6,23 @@
 ////// DATA /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 class SmokeGrenCard : equipmentCard
 {
+    const EQ_SLOT = 1;
+    const EQ_SCALE = 1.0;
+
 	override void InfoFiller(out array<string> tags,out array<string> tokens,out array<string> ammotypes,out array<string>img,out array<double>sx,out array<double>sy,out array <int> slot)
 	{
 		tags.push("$PBX_SMOKEGRENADE_TAG");
 		tokens.push("PBX_SmokeGrenadeToken");
 		ammotypes.push("PBX_SmokeGrenadeAmmo");
 		img.push("graphics/Equipments/SmokeGrenade/Equip_Smoke.png");
-		sx.push(1.0);
-		sy.push(1.0);
-		slot.push(1);
+		sx.push(EQ_SCALE);
+		sy.push(EQ_SCALE);
+		slot.push(EQ_SLOT);
 	}
 
     override int getdestSlot()
 	{
-		return 1;
+		return EQ_SLOT;
 	}
 
     override double getpriority()

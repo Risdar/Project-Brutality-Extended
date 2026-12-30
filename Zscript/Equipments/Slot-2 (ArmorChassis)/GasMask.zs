@@ -4,20 +4,23 @@
 ////// DATA /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 class GasMaskCard : equipmentCard
 {
+    const EQ_SLOT = 2;
+    const EQ_SCALE = 1.0;
+
 	override void InfoFiller(out array<string> tags,out array<string> tokens,out array<string> ammotypes,out array<string>img,out array<double>sx,out array<double>sy,out array <int> slot)
 	{
 		tags.push("$PBX_GASMASK_TAG");
 		tokens.push("PBX_GASMASKToken");
 		ammotypes.push("PBX_GasMaskAmmo");
 		img.push("graphics/Equipments/GasMask/GasMaskIcon.png");
-		sx.push(1.0);
-		sy.push(1.0);
-        slot.push(2);
+		sx.push(EQ_SCALE);
+		sy.push(EQ_SCALE);
+        slot.push(EQ_SLOT);
 	}
 
     override int getdestSlot()
 	{
-		return 2;
+		return EQ_SLOT;
 	}
 
     override double getpriority()

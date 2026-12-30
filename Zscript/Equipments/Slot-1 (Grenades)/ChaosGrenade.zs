@@ -6,20 +6,23 @@
 ////// DATA /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 class ChaosGrenadeCard : equipmentCard
 {
+    const EQ_SLOT = 1;
+    const EQ_SCALE = 0.5;
+
 	override void InfoFiller(out array<string> tags,out array<string> tokens,out array<string> ammotypes,out array<string>img,out array<double>sx,out array<double>sy,out array <int> slot)
 	{
 		tags.push("$PBX_CHAOSGREN_TAG");
 		tokens.push("PBX_ChaosGrenadeToken");
 		ammotypes.push("PBX_ChaosGrenadeAmmo");
 		img.push("graphics/Equipments/ChaosGrenade/ChaosGrenadeIcon.png");
-		sx.push(0.5);
-		sy.push(0.5);
-        slot.push(1);
+		sx.push(EQ_SCALE);
+		sy.push(EQ_SCALE);
+        slot.push(EQ_SLOT);
 	}
 
     override int getdestSlot()
 	{
-		return 1;
+		return EQ_SLOT;
 	}
 
     override double getpriority()

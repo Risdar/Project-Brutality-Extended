@@ -24,7 +24,7 @@ extend class PBX_MetalSniper
 	{
         PBX_SpawnLaserSight(GREEN_DOT);
 
-        if(!owner.FindInventory("Zoomed") && mShouldResetVariables)
+        if(!PBX_CheckADS() && mShouldResetVariables)
         {
             enableScopeHUD = false;
             owner.A_SetRenderstyle(1.0, STYLE_Normal);

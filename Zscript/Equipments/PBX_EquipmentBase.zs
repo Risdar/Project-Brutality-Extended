@@ -1,10 +1,11 @@
-#include "./Grenades/GrenadesBase.zs"
-#include "./Healing/HealingBase.zs"
-#include "./Charges/ChargesBase.zs"
-#include "./Traps/Tripmine.zs"
-#include "./ArmorChassis/JetPack.zs"
-#include "./ArmorChassis/GasMask.zs"
-#include "./ArmorChassis/Cloak.zs"
+#include "./Slot-1 (Grenades)/GrenadesBase.zs"
+#include "./Slot-2 (ArmorChassis)/JetPack.zs"
+#include "./Slot-2 (ArmorChassis)/GasMask.zs"
+#include "./Slot-2 (ArmorChassis)/Cloak.zs"
+#include "./Slot-2 (ArmorChassis)/NVG.zs"
+#include "./Slot-3 (Traps)/Tripmine.zs"
+#include "./Slot-6 (Charges)/ChargesBase.zs"
+#include "./Slot-7 (Healing)/HealingBase.zs"
 
 class PBX_Equipment : PB_Equipment abstract
 {

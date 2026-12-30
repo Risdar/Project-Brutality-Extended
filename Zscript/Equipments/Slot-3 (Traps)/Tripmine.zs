@@ -1,20 +1,23 @@
 ////// DATA /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 class TripmineCard : equipmentCard
 {
+    const EQ_SLOT = 3;
+    const EQ_SCALE = 0.4;
+
 	override void InfoFiller(out array<string> tags,out array<string> tokens,out array<string> ammotypes,out array<string>img,out array<double>sx,out array<double>sy,out array <int> slot)
 	{
 		tags.push("$PBX_TRIPMINE_TAG");
 		tokens.push("PBX_TripmineToken");
 		ammotypes.push("PBX_TripmineAmmo");
 		img.push("graphics/Equipments/Tripmine/TripmineIcon.png");
-		sx.push(0.4);
-		sy.push(0.4);
-        slot.push(3);
+		sx.push(EQ_SCALE);
+		sy.push(EQ_SCALE);
+        slot.push(EQ_SLOT);
 	}
 
     override int getdestSlot()
 	{
-		return 3;
+		return EQ_SLOT;
 	}
 
     override double getpriority()

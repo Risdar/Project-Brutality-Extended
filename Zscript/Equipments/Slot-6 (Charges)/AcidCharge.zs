@@ -1,20 +1,23 @@
 ////// DATA /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 class AcidChargeCard : equipmentCard
 {
+    const EQ_SLOT = 6;
+    const EQ_SCALE = 0.8;
+
 	override void InfoFiller(out array<string> tags,out array<string> tokens,out array<string> ammotypes,out array<string>img,out array<double>sx,out array<double>sy,out array <int> slot)
 	{
 		tags.push("$PB_ACIDCHR_TAG");
 		tokens.push("PBX_AcidChargeToken");
 		ammotypes.push("PBX_AcidChargeAmmo");
 		img.push("graphics/Equipments/Charges/AcidCharge/AcidChargeIcon.png");
-		sx.push(0.8);
-		sy.push(0.8);
-        slot.push(6);
+		sx.push(EQ_SCALE);
+		sy.push(EQ_SCALE);
+        slot.push(EQ_SLOT);
 	}
 
     override int getdestSlot()
 	{
-		return 6;
+		return EQ_SLOT;
 	}
 
     override double getpriority()

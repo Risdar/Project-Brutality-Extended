@@ -4,20 +4,23 @@
 ////// DATA /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 class IFAKCard : equipmentCard
 {
+    const EQ_SLOT = 7;
+    const EQ_SCALE = 0.5;
+
 	override void InfoFiller(out array<string> tags,out array<string> tokens,out array<string> ammotypes,out array<string>img,out array<double>sx,out array<double>sy,out array <int> slot)
 	{
 		tags.push("$PBX_IFAK_TAG");
 		tokens.push("PBX_IFAKToken");
 		ammotypes.push("PBX_IFAKAmmo");
 		img.push("graphics/Equipments/Healing/IFAK/IFAKIco.png");
-		sx.push(0.5);
-		sy.push(0.5);
-        slot.push(7);
+		sx.push(EQ_SCALE);
+		sy.push(EQ_SCALE);
+        slot.push(EQ_SLOT);
 	}
 
     override int getdestSlot()
 	{
-		return 7;
+		return EQ_SLOT;
 	}
 
     override double getpriority()

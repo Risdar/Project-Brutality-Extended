@@ -3,20 +3,23 @@
 ////// DATA /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 class CloakCard : equipmentCard
 {
+    const EQ_SLOT = 2;
+    const EQ_SCALE = 0.05;
+
 	override void InfoFiller(out array<string> tags,out array<string> tokens,out array<string> ammotypes,out array<string>img,out array<double>sx,out array<double>sy,out array <int> slot)
 	{
 		tags.push("$PBX_CLOAK_TAG");
 		tokens.push("PBX_CloakToken");
 		ammotypes.push("PBX_CloakAmmo");
 		img.push("graphics/Equipments/Cloak/CloakIcon.png");
-		sx.push(0.05);
-		sy.push(0.05);
-		slot.push(2);
+		sx.push(EQ_SCALE);
+		sy.push(EQ_SCALE);
+		slot.push(EQ_SLOT);
 	}
 
     override int getdestSlot()
 	{
-		return 2;
+		return EQ_SLOT;
 	}
 
     override double getpriority()

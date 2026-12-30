@@ -1,20 +1,23 @@
 ////// DATA /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 class IncenGrenCard : equipmentCard
 {
+    const EQ_SLOT = 1;
+    const EQ_SCALE = 0.5;
+
 	override void InfoFiller(out array<string> tags,out array<string> tokens,out array<string> ammotypes,out array<string>img,out array<double>sx,out array<double>sy,out array <int> slot)
 	{
 		tags.push("$PB_INCENDIARYGRENADE_TAG");
 		tokens.push("PB_IncendiaryGrenadeToken");
 		ammotypes.push("PB_IncendiaryGrenadeAmmo");
 		img.push("graphics/Equipments/IncendiaryGrenade/Equip_Incen.png");
-		sx.push(0.5);
-		sy.push(0.5);
-        slot.push(1);
+		sx.push(EQ_SCALE);
+		sy.push(EQ_SCALE);
+        slot.push(EQ_SLOT);
 	}
 
     override int getdestSlot()
 	{
-		return 1;
+		return EQ_SLOT;
 	}
 
     override double getpriority()

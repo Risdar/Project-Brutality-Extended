@@ -4,20 +4,23 @@
 ////// DATA /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 class BandagesCard : equipmentCard
 {
+    const EQ_SLOT = 7;
+    const EQ_SCALE = 0.6;
+
 	override void InfoFiller(out array<string> tags,out array<string> tokens,out array<string> ammotypes,out array<string>img,out array<double>sx,out array<double>sy,out array <int> slot)
 	{
 		tags.push("$PBX_BANDAGES_TAG");
 		tokens.push("PBX_BandagesToken");
 		ammotypes.push("PBX_BandagesAmmo");
 		img.push("graphics/Equipments/Healing/Bandages/BandagesIcon.png");
-		sx.push(0.6);
-		sy.push(0.6);
-        slot.push(7);
+		sx.push(EQ_SCALE);
+		sy.push(EQ_SCALE);
+        slot.push(EQ_SLOT);
 	}
 
     override int getdestSlot()
 	{
-		return 7;
+		return EQ_SLOT;
 	}
 
     override double getpriority()

@@ -1,20 +1,23 @@
 ////// DATA /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 class SwarmChargeCard : equipmentCard
 {
+    const EQ_SLOT = 6;
+    const EQ_SCALE = 0.8;
+
 	override void InfoFiller(out array<string> tags,out array<string> tokens,out array<string> ammotypes,out array<string>img,out array<double>sx,out array<double>sy,out array <int> slot)
 	{
 		tags.push("$PBX_SWARMCHR_TAG");
 		tokens.push("PBX_SwarmChargeToken");
 		ammotypes.push("PBX_SwarmChargeAmmo");
 		img.push("graphics/Equipments/Charges/SwarmCharge/SwarmChargeIcon.png");
-		sx.push(0.8);
-		sy.push(0.8);
-		slot.push(6);
+		sx.push(EQ_SCALE);
+		sy.push(EQ_SCALE);
+		slot.push(EQ_SLOT);
 	}
 
     override int getdestSlot()
 	{
-		return 6;
+		return EQ_SLOT;
 	}
 
     override double getpriority()

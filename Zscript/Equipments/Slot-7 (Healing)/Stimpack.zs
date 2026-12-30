@@ -5,20 +5,23 @@
 ////// DATA /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 class StimpackCard : equipmentCard
 {
+    const EQ_SLOT = 7;
+    const EQ_SCALE = 1.5;
+
 	override void InfoFiller(out array<string> tags,out array<string> tokens,out array<string> ammotypes,out array<string>img,out array<double>sx,out array<double>sy,out array <int> slot)
 	{
 		tags.push("$PBX_STIMPACK_TAG");
 		tokens.push("PBX_StimpackToken");
 		ammotypes.push("PBX_StimpackAmmo");
 		img.push("graphics/Equipments/Healing/Stimpack/StimpackIcon.png");
-		sx.push(1.5);
-		sy.push(1.5);
-        slot.push(7);
+		sx.push(EQ_SCALE);
+		sy.push(EQ_SCALE);
+        slot.push(EQ_SLOT);
 	}
 
     override int getdestSlot()
 	{
-		return 7;
+		return EQ_SLOT;
 	}
 
     override double getpriority()
