@@ -42,9 +42,14 @@ mixin class PBX_GenericSpecialWheel
 		spw.push(newWheel);
     }
 
-    bool PBX_CheckInv(name inv, bool checkDisabled = true)
+    bool PBX_CheckInv(name inv)
     {
         return mRequester && mRequester.CountInv(inv) > 0;
+    }
+
+    clearscope bool PBX_CheckADS() const
+    {
+        return mRequester && mRequester.CountInv("Zoomed") > 0;
     }
 
     void PBX_CloseWheel(in out array <PB_SpecialWheel_Mode> spw)

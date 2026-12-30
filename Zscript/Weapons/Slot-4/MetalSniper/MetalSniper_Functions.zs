@@ -28,7 +28,6 @@ extend class PBX_MetalSniper
         {
             enableScopeHUD = false;
             owner.A_SetRenderstyle(1.0, STYLE_Normal);
-            wheelinfo = "MetalSniperWheel";
             mShouldResetVariables = false;
         }
 	}
@@ -36,18 +35,6 @@ extend class PBX_MetalSniper
     // ═════════════════════════════════════════════════════════════════════════
     // ACTION FUNCTIONS
     // ═════════════════════════════════════════════════════════════════════════
-    action state MS_ReadyZoom()
-    {
-        A_SetRoll(0);
-        A_SetCrosshair(-1);
-        PB_CoolDownBarrel(-5, 0, 7, 0,  1);
-        PB_CoolDownBarrel( 5, 0, 7, 0, -1);
-        A_ZoomFactor(PBX_GetZoomLevel());
-        MS_SetTransparency();
-        invoker.mShouldResetVariables = true;
-        return PB_ReadyFire(ads:true);
-    }
-
     action void MS_SetTransparency()
     {
         switch(PBX_GetSmartScopeMode())
@@ -179,7 +166,7 @@ extend class PBX_MetalSniper
                 break;
 
             case TOGGLE_LASER:
-                PBX_ToggleLaserSight();
+                PBX_ToggleLaserSight(playsound:PB_GetZoom());
                 // Basically only play the change animation if the player is not in ADS
                 // Since the laser can be toggled from both the normal and ads wheel
                 if(!PB_GetZoom()) 
@@ -190,7 +177,7 @@ extend class PBX_MetalSniper
                 break;
 
             case TOGGLE_SCOPE:
-                PBX_ToggleSmartScope();
+                PBX_ToggleSmartScope(playsound:false);
                 break;
 
             case TOGGLE_NVG:
@@ -229,38 +216,25 @@ extend class PBX_MetalSniper
         }
     }
 
-    action void MetalSniperFireADS()
-    {
-        A_WeaponOffset(0, 32);
-        A_AlertMonsters();
-        PB_DynamicTail("lmg", "lmg");
-        A_Overlay(muzzlelayer, "MuzzleFlash_ADS");
-        MS_FireActual();
-        PB_TakeAmmo(invoker.ammotype2, 1);
-        // A_SetInventory("CantDoAction", 1);
-        PB_IncrementHeat(4);
-        PB_IncrementHeat(4, true);
-        PB_FireOffset();
-        PB_GunSmoke(0, 0, -2);
-        PB_WeaponRecoil(-1, frandom[sfx](-1.0, 1.0));
-        PB_SpawnCasing("LMGCasingStandard", 26, 2, 28, 0, frandom(5, 8), frandom(1, 4));
-    }
-
     action void MetalSniperFire()
     {
+        bool ads = PB_GetZoom();
+        int smoke = ads ? -2 : -1;
+        int recoil = ads ? -1 : -3;
+
         A_WeaponOffset(0, 32);
         A_AlertMonsters();
         PB_DynamicTail("lmg", "lmg");
-        A_Overlay(muzzlelayer, "MuzzleFlash");
+        A_FlashOverlay(muzzlelayer, "MuzzleFlash");
         MS_FireActual();
-        // PB_LowAmmoSoundWarning("lmg");
-        PB_TakeAmmo(invoker.ammotype2, 1);
+        PB_TakeAmmo(invoker.ammotype2);
+        PB_LowAmmoSoundWarning("lmg");
         PB_IncrementHeat(4);
         PB_IncrementHeat(4, true);
         PB_FireOffset();
-        PB_GunSmoke(0, 0, -1);
-        PB_WeaponRecoil(-3, frandom[sfx](-0.5, 0.5));
         PB_SpawnCasing("LMGCasingStandard", 26, 2, 28, 0, frandom(5, 8), frandom(1, 4));
+        PB_GunSmoke(0, 0, smoke);
+        PB_WeaponRecoil(recoil, frandom[sfx](-1.0, 1.0));
     }
 
     // ── Grenade helpers ───────────────────────────────────────────────────────

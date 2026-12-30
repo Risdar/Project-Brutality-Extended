@@ -115,6 +115,43 @@ class PBX_WeaponBase : PB_WeaponBase abstract
 		return ResolveState(null);
     }
 
+//////////////////////////// FIREMODES ////////////////////////////////////////////////////////////////////////////////////
+	protected int mBurstCount, mBurstCountLeft, mSemiClear;
+
+	action state PBX_CheckButtonRelease()
+	{
+		// Track button release
+		if(!(player.cmd.buttons & BT_ATTACK))
+		{
+			invoker.mSemiClear = true;
+		}
+
+		// Refire only if button was released and pressed again
+		if(invoker.mSemiClear && PlayerPressedOnce(BT_ATTACK))
+		{
+			return resolvestate("Fire");
+		}
+		
+		return A_DoPBWeaponAction(WRF_ALLOWRELOAD | WRF_NOFIRE | WRF_NOPRIMARY);
+	}
+
+	action void PBX_ResetButtonCheck()
+	{
+		invoker.mSemiClear = false;
+	}
+
+    action int PBX_GetBurstCount(bool isLeft = false)
+    {
+        if(!isLeft) return invoker.mBurstCount;
+        else        return invoker.mBurstCountLeft;
+    }
+
+	action void PBX_ResetBurstCount(bool isLeft = false)
+	{
+		if(!isLeft) invoker.mBurstCount = 0;
+        else        invoker.mBurstCountLeft = 0;
+	}
+
 //////////////////////////// NVG ////////////////////////////////////////////////////////////////////////////////////
     private bool mNightVisionActivated;
     action void PBX_ToggleNightVision()

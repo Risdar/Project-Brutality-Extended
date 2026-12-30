@@ -12,10 +12,10 @@ extend class PBX_WeaponBase
     }
 
     // Call in wherever the function to handle the weapon special is located
-    action void PBX_ToggleSmartScope()
+    action void PBX_ToggleSmartScope(bool playsound = true)
     {
         invoker.mSmartScopeMode = (invoker.mSmartScopeMode + 1) % 3;
-        A_StartSound("MS/Button", CHAN_WEAPON, CHANF_OVERLAP, 1.0);
+        if(playsound) A_StartSound("MS/Button", CHAN_WEAPON, CHANF_OVERLAP, 1.0);
         A_SetBlend(0x00a100, 0.2, 3);
         switch(PBX_GetSmartScopeMode())
         {

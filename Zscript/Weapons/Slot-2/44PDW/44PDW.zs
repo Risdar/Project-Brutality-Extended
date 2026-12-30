@@ -227,7 +227,7 @@ class PBX_44PDW : PBX_WeaponBase
         if(tokens == TOGGLE_LASER)
         {
 			cleanTokens();
-            PBX_ToggleLaserSight(skipPlaySound:!PB_GetZoom());
+            PBX_ToggleLaserSight(playsound:PB_GetZoom());
 			return PBX_ReturnReady(normal:null);
         }
 

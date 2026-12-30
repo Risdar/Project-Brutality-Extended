@@ -47,14 +47,11 @@ extend class PBX_WeaponBase
 
 // methods section ////////////////////////////////////////////////////////
     // Call in wherever the function to handle the weapon special is located
-    action void PBX_ToggleLaserSight(bool skipPlaySound = false)
+    action void PBX_ToggleLaserSight(bool playsound = true)
     {
         invoker.mLaserSightActivated = !invoker.mLaserSightActivated;
         A_Print(invoker.mLaserSightActivated ? "$PBX_LaserOn" : "$PBX_LaserOff");
-        if(!skipPlaySound) 
-        {
-            A_StartSound("MS/Button", CHAN_WEAPON, CHANF_OVERLAP, 1.0);
-        }
+        if(playsound) A_StartSound("MS/Button", CHAN_WEAPON, CHANF_OVERLAP, 1.0);
     }
 
     clearscope bool GetLaserActive() const

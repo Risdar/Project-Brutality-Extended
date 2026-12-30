@@ -40,8 +40,6 @@ Class PBX_NormalRifle : PBX_WeaponBase
     }
 
     bool doBurst;
-    int burstcount;
-    int burstcountLeft;
 
     const MAGAZINE_SIZE = 31;
     const RIGHT_MUZZLE_LAYER = -6;
@@ -108,7 +106,7 @@ Class PBX_NormalRifle : PBX_WeaponBase
                 PB_ClearDualWield();
 			    PB_HandleCrosshair(55);
                 PBX_WeaponRaise("CLIPIN");
-                invoker.burstcount = 0;
+                invoker.mBurstCount = 0;
 			    return PB_RespectIfNeeded();
 			}
         SelectAnimation:
@@ -163,15 +161,15 @@ Class PBX_NormalRifle : PBX_WeaponBase
 				PB_SetRoll(0);
 				A_ZoomFactor(1.0);
             }
-			TNT1 A 0 setBurstCount(0);
+			TNT1 A 0 PBX_ResetBurstCount();
         FireLoop:
             TNT1 A 0 PB_JumpIfNoAmmo();
             RIFL D 1 BRIGHT fireweapon(1);
             RIFL E 1        fireweapon(2);
             RIFL F 1        fireweapon(3);
-			TNT1 A 0 A_JumpIf(getBurstCount() < 3 && getBurst(), "FireLoop");
+			TNT1 A 0 A_JumpIf(PBX_GetBurstCount() < 3 && getBurst(), "FireLoop");
         FireEnd:
-			TNT1 A 0 setBurstCount(0);
+			TNT1 A 0 PBX_ResetBurstCount();
             RIFL G 1;
             RIFL CCC 1 {
                 if(!getBurst()) return PB_ReadyFire(ads:false);
@@ -185,15 +183,15 @@ Class PBX_NormalRifle : PBX_WeaponBase
                 A_SetCrosshair(-1);
 				PB_SetRoll(0);
 			}
-			TNT1 A 0 setBurstCount(0);
+			TNT1 A 0 PBX_ResetBurstCount();
         Fire2Loop:
             TNT1 A 0 PB_JumpIfNoAmmo();
             RIFZ E 1 BRIGHT fireweapon(1);
             RIFZ F 1        fireweapon(2);
             RIFZ G 1;
-			TNT1 A 0 A_JumpIf(getBurstCount() < 3 && getBurst(), "Fire2Loop");
+			TNT1 A 0 A_JumpIf(PBX_GetBurstCount() < 3 && getBurst(), "Fire2Loop");
         Fire2End:
-			TNT1 A 0 setBurstCount(0);
+			TNT1 A 0 PBX_ResetBurstCount();
             RIFZ H 1;
             RIFZ DDD 1 {
                 if(!getBurst()) return PB_ReadyFire(ads:true);
@@ -202,12 +200,12 @@ Class PBX_NormalRifle : PBX_WeaponBase
             Goto Ready2;
 
         FireRight_Overlay:
-            TNT1 A 0 setBurstCount(0);
+            TNT1 A 0 PBX_ResetBurstCount();
         BurstRight_Overlay:
             DURI P 1 BRIGHT NormalRifle_FireOverlay(1);
             DURI Q 1        NormalRifle_FireOverlay(2);
             DURI R 1        NormalRifle_FireOverlay(3);
-			TNT1 A 0 A_JumpIf(getBurstCount() < 3 && getBurst() && !PB_GetChamberEmpty(), "BurstRight_Overlay");
+			TNT1 A 0 A_JumpIf(PBX_GetBurstCount() < 3 && getBurst() && !PB_GetChamberEmpty(), "BurstRight_Overlay");
             DURI S 1        NormalRifle_FireOverlay(4);
             DURI SSSS 1 {
                 if(!getBurst())
@@ -226,12 +224,12 @@ Class PBX_NormalRifle : PBX_WeaponBase
             Goto IdleRight_Overlay;
 
         FireLeft_Overlay:
-            TNT1 A 0 setBurstCount(0,true);
+            TNT1 A 0 PBX_ResetBurstCount(isLeft:true);
         BurstLeft_Overlay:
             DURI L 1 BRIGHT NormalRifle_FireOverlay(1,true);
             DURI M 1        NormalRifle_FireOverlay(2,true);
             DURI N 1        NormalRifle_FireOverlay(3,true);
-		    TNT1 A 0 A_JumpIf(getBurstCount(true) < 3 && getBurst() && !PB_GetChamberEmpty(true), "BurstLeft_Overlay");
+		    TNT1 A 0 A_JumpIf(PBX_GetBurstCount(true) < 3 && getBurst() && !PB_GetChamberEmpty(true), "BurstLeft_Overlay");
 		    DURI O 1        NormalRifle_FireOverlay(4,true); 
             DURI OOOO 1 {
                 if(!getBurst())

@@ -29,28 +29,11 @@ extend class PBX_NormalRifle
 		PBX_SpawnLaserSight(RED_DOT);
     }
 
-    action void setBurstCount(int set, bool isLeft = false)
-    {
-        if(!isLeft) invoker.burstcount  = set;
-        else        invoker.burstcountLeft = set;
-    }
-
-    action int getBurstCount(bool isLeft = false)
-    {
-        if(!isLeft) return invoker.burstcount;
-        else        return invoker.burstcountLeft;
-    }
-
     action bool getBurst()
     {
         return invoker.doBurst;
     }
 
-    action void setBurst(bool set)
-    {
-        invoker.doBurst = set;
-    }
- 
     action void NormalRifle_FireOverlay(int tic, bool isLeft = false)
     {
         bool burst          = getBurst();
@@ -80,7 +63,7 @@ extend class PBX_NormalRifle
                     A_SetFiringLeftWeapon(true);
                     A_FlashOverlay(LEFT_MUZZLE_LAYER,"LeftMuzzleFlash");
                     A_OverlayOffset(LEFT_MUZZLE_LAYER,-10,20);
-                    invoker.burstcountLeft++;
+                    invoker.mBurstCountLeft++;
                 }
                 else {
                     PB_LowAmmoSoundWarning();
@@ -88,7 +71,7 @@ extend class PBX_NormalRifle
                     A_SetFiringRightWeapon(true);
                     A_FlashOverlay(RIGHT_MUZZLE_LAYER,"RightMuzzleFlash");
                     A_OverlayOffset(RIGHT_MUZZLE_LAYER,10,20);
-                    invoker.burstcount++;
+                    invoker.mBurstCount++;
                 }
                 A_AlertMonsters();
                 PB_GunSmoke(smokeOfs, 0, 1.6);
@@ -113,7 +96,7 @@ extend class PBX_NormalRifle
 
             case 4:
                 // Reset burst
-                setBurstCount(0, isLeft ? true : false);
+                PBX_ResetBurstCount(isLeft);
                 break;
         }
     }
@@ -152,7 +135,7 @@ extend class PBX_NormalRifle
             case 2:
                 PB_WeaponRecoil(-1.0,0);
                 A_ZoomFactor(zoomB);
-                invoker.burstCount++;
+                invoker.mBurstCount++;
                 break;
 
             // Everything below here is not called by ADS
@@ -169,7 +152,7 @@ extend class PBX_NormalRifle
 
 		bool toggleFireMode     = countinv("NR_Select_FireMode")    > 0;
 		bool toggleDualWield  	= countinv("NR_Select_DualWield")   > 0;
-		bool toggleLaser 	    = countinv("PBX_Toggle_Laser")       > 0;
+		bool toggleLaser 	    = countinv("PBX_Toggle_Laser")      > 0;
 
         if(countinv("PBX_CloseWheel") > 0)
 		{
@@ -185,7 +168,7 @@ extend class PBX_NormalRifle
 
 		if(toggleLaser) 
         {
-            PBX_ToggleLaserSight(skipPlaySound:true);
+            PBX_ToggleLaserSight(playsound:false);
         }
 
         if(toggleDualWield)
