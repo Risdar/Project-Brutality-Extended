@@ -149,38 +149,20 @@ class PBX_UpgradeBotHandler : StaticEventHandler
 }
 
 // Plays an animation and actually gives the upgrade
-class UpgradeBotAnimation : PB_WeaponBase
+class UpgradeBotAnimation : PBX_AnimationBase
 {
     PBX_UpgradeBotHandler handler;
-    Weapon savedWeapon; // what the player was holding before force switch
-
-    Default
-    {
-        Weapon.SelectionOrder 999999999; // never picked by weapon-cycling
-        +WEAPON.NOAUTOFIRE
-        +WEAPON.NO_AUTO_SWITCH
-        +WEAPON.CHEATNOTWEAPON
-        +INVENTORY.UNDROPPABLE
-        +INVENTORY.UNTOSSABLE
-    }
 
     override void PostBeginPlay()
     {
-        Super.PostBeginPlay();
-
         // Get the Handler
         handler = PBX_UpgradeBotHandler.Get();
         if(!handler)
         {
             Console.Printf("PB_UpgradeAnimWeapon: PBX_UpgradeBotHandler not found!");
+            
         }
-
-        // Save the last weapon used so we can switch back to it
-        savedWeapon = owner.player.ReadyWeapon; 
-
-        // Force switch
-        if(owner.player.readyweapon != self)
-            owner.player.PendingWeapon = self;
+        Super.PostBeginPlay();
     }
 
     States

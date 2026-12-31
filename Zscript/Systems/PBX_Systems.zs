@@ -11,6 +11,7 @@
 #include "./MathsNMixins/Includes.zsc"
 
 // Gameplay
+#include "./Gameplay/PBX_Keys.zs"
 #include "./Gameplay/PBX_BackpackReload.zs"
 #include "./Gameplay/PBX_PrevWeapon.zs"
 #include "./Gameplay/PBX_DamageIndicators.zs"
@@ -310,4 +311,30 @@ struct PBXCore_Debug
 }
 
 
+// Used for pseudo animations
+class PBX_AnimationBase : PBX_WeaponBase abstract
+{
+    Weapon savedWeapon; // what the player was holding before force switch
 
+	Default
+    {
+        Weapon.SelectionOrder 999999999; // never picked by weapon-cycling
+        +WEAPON.NOAUTOFIRE
+        +WEAPON.NO_AUTO_SWITCH
+        +WEAPON.CHEATNOTWEAPON
+        +INVENTORY.UNDROPPABLE
+        +INVENTORY.UNTOSSABLE
+    }
+
+	override void PostBeginPlay()
+    {
+        Super.PostBeginPlay();
+
+        // Save the last weapon used so we can switch back to it
+        savedWeapon = owner.player.ReadyWeapon; 
+
+        // Force switch
+        if(owner.player.readyweapon != self)
+            owner.player.PendingWeapon = self;
+    }
+}

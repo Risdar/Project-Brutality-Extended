@@ -267,6 +267,9 @@ class PBX_PlayerPawn : PB_PlayerPrawn
 	int grapplesidespeed;
 	double lasttickrope;
 
+	int doorTics;
+	Line curDoor;
+
     vector3 SafeUnit3(Vector3 VecToUnit)
 	{
 		if(VecToUnit.Length()) { VecToUnit /= VecToUnit.Length(); }
@@ -357,53 +360,78 @@ class PBX_PlayerPawn : PB_PlayerPrawn
             Grappled = False; 
         }
     } 
-
-    // The 400 and 1600 are arbitrary numbers
+    
+	// The 400 and 1600 are arbitrary numbers
     // I think they're used for the crosshairs
+	private
+	void HandleHook()
+	{
+		FLineTraceData lt;
+        If(!player) return;
+        
+		LineTrace(angle, 400, pitch, 0, player.viewz-pos.z, 0, data:lt);
+		
+		aimpos = lt.HitLocation;
+		aimActor = lt.HitActor;
+
+		aimActor2 = null;
+		double lastAim = -1;
+		BlockThingsIterator CheckForTargets = BlockThingsIterator.create(Self,1600); 
+		Actor CurrentActor; //A pointer to whatever actor the iterator is iterating through.
+		While (CheckForTargets.Next()) 
+		{
+			CurrentActor = CheckForTargets.Thing;
+			If(CurrentActor && (CurrentActor.bIsMonster && currentactor.bshootable && !currentactor.bfriendly || currentactor is "PBX_PlayerPawn") && CheckSight(CurrentActor,SF_IGNOREWATERBOUNDARY) && currentactor != self)
+			{
+				double dist = Distance3D(CurrentActor);
+				if(dist < 1.0) continue; // skip actors stacked on us
+				double scale = dist / 100;
+
+				vector3 targetpos = LevelLocals.SphericalCoords((pos.x,pos.y,player.viewz),currentactor.pos+(0,0,currentactor.default.height*0.5),(angle,pitch));
+				let tr = new("HookTracer");
+				if(tr)
+				{
+					tr.Trace((pos.x,pos.y,player.viewz),cursector,(AngleToVector(angle - targetpos.x, cos(pitch - targetpos.y)), -sin(pitch - targetpos.y)),1600,0,ignore:self);
+					if(tr.results.HitActor == CurrentActor
+						&& abs(targetpos.x) <= CurrentActor.Radius * 2 / scale
+						&& abs(targetpos.y) <= CurrentActor.Height / scale
+						&& (lastAim == -1 || abs(targetpos.x) + abs(targetpos.y) <= lastAim))
+					{
+						lastAim = abs(targetpos.x) + abs(targetpos.y);
+						aimActor2 = currentactor;
+					}
+				}
+			}
+		}
+	}
+
+	private
+	void HandleKeys()
+	{
+		if(doorTics > 0)
+		{
+			doorTics--;
+		}
+		else
+		{
+			if(doorTics != -1)
+			{
+				doorTics = -1;
+				if(curDoor)
+				{
+					curDoor.Activate(self, 1, SPAC_Use);
+					curDoor = null; // Resetting after use to avoid stale references
+				}
+			}
+		}
+	}
+
 	Override void Tick()
     {
         super.Tick();
 
-        FLineTraceData lt;
-        If(player)
-        {
-            LineTrace(angle, 400, pitch, 0, player.viewz-pos.z, 0, data:lt);
-            
-            aimpos = lt.HitLocation;
-            aimActor = lt.HitActor;
-            if(1600 > 0)
-            {
-                aimActor2 = null;
-                double lastAim = -1;
-                BlockThingsIterator CheckForTargets = BlockThingsIterator.create(Self,1600); 
-                Actor CurrentActor; //A pointer to whatever actor the iterator is iterating through.
-                While (CheckForTargets.Next()) 
-				{
-					CurrentActor = CheckForTargets.Thing;
-					If(CurrentActor && (CurrentActor.bIsMonster && currentactor.bshootable && !currentactor.bfriendly || currentactor is "PBX_PlayerPawn") && CheckSight(CurrentActor,SF_IGNOREWATERBOUNDARY) && currentactor != self)
-					{
-						double dist = Distance3D(CurrentActor);
-						if(dist < 1.0) continue; // skip actors stacked on us
-						double scale = dist / 100;
-
-						vector3 targetpos = LevelLocals.SphericalCoords((pos.x,pos.y,player.viewz),currentactor.pos+(0,0,currentactor.default.height*0.5),(angle,pitch));
-						let tr = new("HookTracer");
-						if(tr)
-						{
-							tr.Trace((pos.x,pos.y,player.viewz),cursector,(AngleToVector(angle - targetpos.x, cos(pitch - targetpos.y)), -sin(pitch - targetpos.y)),1600,0,ignore:self);
-							if(tr.results.HitActor == CurrentActor
-								&& abs(targetpos.x) <= CurrentActor.Radius * 2 / scale
-								&& abs(targetpos.y) <= CurrentActor.Height / scale
-								&& (lastAim == -1 || abs(targetpos.x) + abs(targetpos.y) <= lastAim))
-							{
-								lastAim = abs(targetpos.x) + abs(targetpos.y);
-								aimActor2 = currentactor;
-							}
-						}
-					}
-				}
-            }
-        }
+        HandleHook();
+		HandleKeys();
     }
 }
 

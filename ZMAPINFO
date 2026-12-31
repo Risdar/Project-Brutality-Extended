@@ -14,6 +14,7 @@ Gameinfo
 	AddEventHandlers = "PBX_DamageFlash_Handler"
 	addeventhandlers = "D4DHandler"
 	addeventhandlers = "PBX_PreviousWeapon_Handler"
+	addeventhandlers = "KeyHandler"
 
 	// Modules
 	addeventhandlers = "PBX_ScopeHandler"

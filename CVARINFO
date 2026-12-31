@@ -67,6 +67,9 @@ user int PBX_CVAR_HUD_ARMOR_BOX_W = 50;
 user int PBX_CVAR_HUD_ARMOR_BOX_H = 50;
 
 //////////////// GAMEPLAY /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+// Key Animtations
+server bool PBX_CVAR_KEY_ANIMATIONS = true;
+
 // Smart Scavenger
 server bool PBX_CVAR_SMARTSCAV = true;
 

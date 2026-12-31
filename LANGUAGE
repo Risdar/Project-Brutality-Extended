@@ -80,6 +80,9 @@ PBXCORE_WEAPONMODEHUD_RESET = "Reset Weapon Mode HUD to Default";
 PBXCORE_ARMORHUD_RESET = "Reset Armor HUD to Default";
 
 //////////////////////////// GAMEPLAY ///////////////////////////////////////////////////////////////////////////////
+// Key Animation
+PBX_MENU_KEY_ANIMATIONS = "Play an Animation Everytime You Open Locked Doors";
+
 // Smart Scavenger
 PBX_MENU_SMARTSCAV = "Enable Smart Scavenger";
 TIP_PBX_CVAR_SMARTSCAV = "Smart Scavenger splits pickups into smaller chunks if you dont have enough space for it.";
