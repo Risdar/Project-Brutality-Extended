@@ -108,6 +108,8 @@ enum PBX_Equipments_SpawnFlags
 	,DisableEQ_IFAK					= 1 << 10
 	,DisableEQ_Bandages				= 1 << 11
 	,DisableEQ_Stimpack				= 1 << 12
+	,DisableEQ_NVG					= 1 << 13
+	,DisableEQ_Painkillers			= 1 << 14
 }
 
 enum PBX_Armors_SpawnFlags

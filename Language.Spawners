@@ -70,6 +70,8 @@ PBX_EQUIPMENTS_Cloak = "Enable Active Cloaks";
 PBX_EQUIPMENTS_IFAK = "Enable IFAKs";
 PBX_EQUIPMENTS_Bandages = "Enable Bandages";
 PBX_EQUIPMENTS_Stimpacks = "Enable Stimpacks";
+PBX_EQUIPMENTS_NVG = "Enable Night Vision Goggles";
+PBX_EQUIPMENTS_Painkillers = "Enable Painkillers";
 
 //////////////////////////// ARMORS ///////////////////////////////////////////////////////////////////////////////
 PBX_ARMORS_GRAY = "Enable Gray Armor";

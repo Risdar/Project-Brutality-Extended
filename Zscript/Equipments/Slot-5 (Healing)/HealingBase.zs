@@ -2,6 +2,7 @@
 #include "./IFAK.zs"
 #include "./Bandages.zs"
 #include "./Stimpack.zs"
+#include "./Painkillers.zs"
 
 class PBX_HealingBase : PBX_Equipment abstract
 {
@@ -15,7 +16,7 @@ class PBX_HealingBase : PBX_Equipment abstract
 
     override bool UseEquipment() 
 	{
-		if(owner.CountInv(AmmoType) >= ammoUse && owner.player.health < 100) 
+		if(owner.CountInv(AmmoType) >= ammoUse && owner.player.health <= 100) 
 		{
 			Use(false);
 			return true;

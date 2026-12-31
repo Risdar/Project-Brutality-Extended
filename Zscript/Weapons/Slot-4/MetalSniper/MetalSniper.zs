@@ -80,8 +80,7 @@ Class PBX_MetalSniper : PBX_WeaponBase
             MSU0 ABCDEFGHIJKL 1 A_DoPBWeaponAction();
             M3NC ABCDEFGHI 1 A_DoPBWeaponAction();
             TNT1 A 0 A_StartSound("MS/BoltDown",CHAN_AUTO);
-            M3NC J 15 A_DoPBWeaponAction();
-            M3NC K 10 A_DoPBWeaponAction();
+            M3NC JK 5 A_DoPBWeaponAction();
             M3NC LL 1 A_DoPBWeaponAction();
             TNT1 A 0 A_StartSound("MS/BoltUp",CHAN_AUTO);
             M3NC M 1 A_DoPBWeaponAction();
@@ -158,11 +157,17 @@ Class PBX_MetalSniper : PBX_WeaponBase
             loop;
 
         Ready2:  
-            MSNS A 1 {
+            TNT1 A 0 {
                 A_SetRoll(0);
                 A_SetCrosshair(-1);
-                PB_CoolDownBarrel(-5, 0, 7, 0,  1);
-                PB_CoolDownBarrel( 5, 0, 7, 0, -1);
+            }
+        ReadyToFire2:
+            MSNS A 1 {
+                if(PBX_GetSmartScopeMode() != SMARTSCOPE_DISABLED)
+                {
+                    PB_CoolDownBarrel(-5, 0, 7, 0,  1);
+                    PB_CoolDownBarrel( 5, 0, 7, 0, -1);
+                }
                 A_ZoomFactor(PBX_GetZoomLevel());
                 MS_SetTransparency();
                 invoker.mShouldResetVariables = true;

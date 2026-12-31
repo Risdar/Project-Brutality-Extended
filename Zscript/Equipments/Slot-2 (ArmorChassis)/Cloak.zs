@@ -1,4 +1,4 @@
-// CREDITS HERE
+// Part of the stealth code is inspired by the Phantom Veil Mod by ZAE5TT4
 
 ////// DATA /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 class CloakCard : equipmentCard
@@ -91,7 +91,7 @@ class PBX_CloakToken : PBX_Equipment
 		invoker.mCloakEngaged = !invoker.mCloakEngaged;
 		if(invoker.mCloakEngaged) 
 		{
-			A_SetRenderStyle(.5, STYLE_Subtract);
+			A_SetRenderStyle(0.5, STYLE_Subtract);
 			A_StartSound("Sniper/CloakActive",CLOAK_CHAN,CHANF_OVERLAP,volume:5.0);
 			A_StartSound("Sniper/CloakLoop",CLOAK_CHAN_LOOP,CHANF_LOOP);
 			A_Print("$PBX_CLOAK_ON");

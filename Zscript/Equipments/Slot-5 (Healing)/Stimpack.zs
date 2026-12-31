@@ -1,11 +1,10 @@
-// CREDITS HERE
 // Animations from LitDoom by Skadi and the LitDoom Team
 // Pickup sprites by Basically_TDuy
 
 ////// DATA /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 class StimpackCard : equipmentCard
 {
-    const EQ_SLOT = 7;
+    const EQ_SLOT = 5;
     const EQ_SCALE = 1.5;
 
 	override void InfoFiller(out array<string> tags,out array<string> tokens,out array<string> ammotypes,out array<string>img,out array<double>sx,out array<double>sy,out array <int> slot)
@@ -42,8 +41,8 @@ class PBX_StimpackToken : PBX_Equipment
 		PB_Equipment.FontColor "Cyan";
 	}
 
-    const REGEN_DURATION = 10; // In Seconds
-    const HEAL_AMOUNT = 1;
+    const REGEN_DURATION = 15 * TICRATE; // In Seconds
+    const HEAL_AMOUNT = 2;
 
     override bool UseEquipment() 
 	{
@@ -63,13 +62,13 @@ class PBX_StimpackToken : PBX_Equipment
     {
         UseEquipment:
 			DRB1 ABCDEFGHIJKLMNOP 1;
+			TNT1 A 0 A_StartSound("misc/N_HP_pickup",CHAN_AUTO);
             DRB1 Q 9;
             TNT1 A 0 {
-                A_StartSound("blodr1",CHAN_AUTO);
                 let pwr = Powerup(GiveInventoryType("PBX_PowerRegeneration"));
                 if(pwr)
                 {
-                    pwr.EffectTics = REGEN_DURATION * TICRATE; 
+                    pwr.EffectTics = REGEN_DURATION; 
                     pwr.Strength = HEAL_AMOUNT;
                     EQ_TakeAmmo();
                 }

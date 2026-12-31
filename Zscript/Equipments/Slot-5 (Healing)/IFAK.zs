@@ -4,7 +4,7 @@
 ////// DATA /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 class IFAKCard : equipmentCard
 {
-    const EQ_SLOT = 7;
+    const EQ_SLOT = 5;
     const EQ_SCALE = 0.5;
 
 	override void InfoFiller(out array<string> tags,out array<string> tokens,out array<string> ammotypes,out array<string>img,out array<double>sx,out array<double>sy,out array <int> slot)

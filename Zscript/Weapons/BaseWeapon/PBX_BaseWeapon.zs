@@ -5,7 +5,7 @@ class PBX_Toggle_NVG   : inventory {default{inventory.maxamount 1;}}
 class PBX_CloseWheel   : inventory {default{inventory.maxamount 1;}}
 
 // What gives the player Nightvision, its basically a powerup
-class PBX_Infrared : PB_PowerLightAmp  {default{Powerup.Duration -1800;}}
+class PBX_Infrared : PB_PowerLightAmp  {default{Powerup.Duration 0x7FFFFFFD;}}
 
 // Constants
 const PBX_COOLDOWN_CHAN = 193; // Sound channel for the cooldowns

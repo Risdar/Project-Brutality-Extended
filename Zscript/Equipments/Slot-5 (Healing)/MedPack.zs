@@ -1,7 +1,7 @@
 ////// DATA /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 class MedPackCard : equipmentCard
 {
-    const EQ_SLOT = 7;
+    const EQ_SLOT = 5;
     const EQ_SCALE = 1.0;
 
 	override void InfoFiller(out array<string> tags,out array<string> tokens,out array<string> ammotypes,out array<string>img,out array<double>sx,out array<double>sy,out array <int> slot)
@@ -53,7 +53,7 @@ class PBX_MedPackToken : PBX_HealingBase
     {
         UseEquipment:
             SYRI ABCDEFGHIJ 1;
-            SYRI A 0 A_StartSound("blodr1",CHAN_AUTO);
+            // SYRI A 0 A_StartSound("blodr1",CHAN_AUTO);
             SYRI KLL 1;
             SYRI A 0 A_StartSound("misc/N_HP_pickup",CHAN_AUTO);
         HoldSyringe:

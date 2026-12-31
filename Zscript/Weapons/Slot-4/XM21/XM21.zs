@@ -1,7 +1,6 @@
 // Nuke Launcher 
 // From Brutal Doom by Sergeant_Mark_IV
 // Sprites by Tesefy
-// Part of the stealth code is from the Phantom Veil Mod by ZAE5TT4
 
 // Includes
 #include "./XM21_Wheel.zs"

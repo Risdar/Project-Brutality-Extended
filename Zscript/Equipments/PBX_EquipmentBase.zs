@@ -4,8 +4,8 @@
 #include "./Slot-2 (ArmorChassis)/Cloak.zs"
 #include "./Slot-2 (ArmorChassis)/NVG.zs"
 #include "./Slot-3 (Traps)/Tripmine.zs"
+#include "./Slot-5 (Healing)/HealingBase.zs"
 #include "./Slot-6 (Charges)/ChargesBase.zs"
-#include "./Slot-7 (Healing)/HealingBase.zs"
 
 class PBX_Equipment : PB_Equipment abstract
 {
