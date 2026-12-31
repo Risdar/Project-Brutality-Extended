@@ -5,7 +5,7 @@ class PBX_Toggle_NVG   : inventory {default{inventory.maxamount 1;}}
 class PBX_CloseWheel   : inventory {default{inventory.maxamount 1;}}
 
 // What gives the player Nightvision, its basically a powerup
-class PBX_Infrared : PB_PowerLightAmp  {default{Powerup.Duration -1800;}}
+class PBX_Infrared : PB_PowerLightAmp  {default{Powerup.Duration 0x7FFFFFFD;}}
 
 // Constants
 const PBX_COOLDOWN_CHAN = 193; // Sound channel for the cooldowns
@@ -115,10 +115,58 @@ class PBX_WeaponBase : PB_WeaponBase abstract
 		return ResolveState(null);
     }
 
+	// GetZoom from Data Context
+	clearscope bool PBX_CheckADS() const
+	{
+		return owner.FindInventory("Zoomed");
+	}
+
+//////////////////////////// FIREMODES ////////////////////////////////////////////////////////////////////////////////////
+	protected int mBurstCount, mBurstCountLeft, mSemiClear;
+
+	action state PBX_CheckButtonRelease()
+	{
+		// Track button release
+		if(!(player.cmd.buttons & BT_ATTACK))
+		{
+			invoker.mSemiClear = true;
+		}
+
+		// Refire only if button was released and pressed again
+		if(invoker.mSemiClear && PlayerPressedOnce(BT_ATTACK))
+		{
+			return resolvestate("Fire");
+		}
+		
+		return A_DoPBWeaponAction(WRF_ALLOWRELOAD | WRF_NOFIRE | WRF_NOPRIMARY);
+	}
+
+	action void PBX_ResetButtonCheck()
+	{
+		invoker.mSemiClear = false;
+	}
+
+    action int PBX_GetBurstCount(bool isLeft = false)
+    {
+        if(!isLeft) return invoker.mBurstCount;
+        else        return invoker.mBurstCountLeft;
+    }
+
+	action void PBX_ResetBurstCount(bool isLeft = false)
+	{
+		if(!isLeft) invoker.mBurstCount = 0;
+        else        invoker.mBurstCountLeft = 0;
+	}
+
 //////////////////////////// NVG ////////////////////////////////////////////////////////////////////////////////////
     private bool mNightVisionActivated;
     action void PBX_ToggleNightVision()
     {
+		if(FindInventory("PBX_NVGToken"))
+		{
+			A_Print("$PBX_nvgAlready");
+			return;
+		}
         invoker.mNightVisionActivated = !invoker.mNightVisionActivated;
         A_Print(invoker.mNightVisionActivated ? "$PBX_nvgOn" : "$PBX_nvgOff");
         A_SetInventory("PBX_Infrared", invoker.mNightVisionActivated);
@@ -129,7 +177,7 @@ class PBX_WeaponBase : PB_WeaponBase abstract
         A_SetBlend("Black",0.75,16);
     }
 
-    clearscope bool IsNVGActive()
+    clearscope bool IsNVGActive() const
     {
         return mNightVisionActivated;
     }
@@ -138,7 +186,9 @@ class PBX_WeaponBase : PB_WeaponBase abstract
     private bool mShouldPlayNVGSound;
     void PBX_HandleNightVision()
     {
-        bool isZoomed = owner.FindInventory("Zoomed");
+		if(owner.FindInventory("PBX_NVGToken")) return;
+
+        bool isZoomed = PBX_CheckADS();
 
         if(IsNVGActive() && isZoomed)
         {

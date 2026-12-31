@@ -49,7 +49,7 @@ extend class PBX_BDPRailgun
 		}
 
         // Actual Mode Switch
-        if(toggleLaser)	PBX_ToggleLaserSight(skipPlaySound:true);
+        if(toggleLaser)	PBX_ToggleLaserSight(playsound:false);
 		if(toggleScope) PBX_ToggleSmartScope();
 		if(toggleNVG) 	PBX_ToggleNightVision();
         if(goHolo)      A_SpawnHologram();

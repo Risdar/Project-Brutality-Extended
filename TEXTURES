@@ -361,3 +361,11 @@ Sprite "MINIJ0", 115, 115
 	Offset 56, 192
 	Patch "MIN10", 0, 0
 }
+
+Sprite "PX1SA0", 75, 58
+{
+	XScale 3.300
+	YScale 3.300
+	Offset 37, 56
+	Patch "XISR1", 0, 0
+}

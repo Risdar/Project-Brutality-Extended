@@ -262,60 +262,6 @@ Class AcidShellsUpgradePickup : CSSGUpgradeBase
 }
 
 //////////////////////////// SLOT 4 ////////////////////////////////////////////////////////////////////////////////////
-// Metal Sniper
-class MetalSniper_Upgrade : PB_UpgradeItem
-{
-	Default
-	{
-		//$Title Metal Sniper Upgrade
-		//$Category Project Brutality - Weapon Upgrades
-		//Game Doom;
-		//SpawnID
-		Height 32;
-		-INVENTORY.ALWAYSPICKUP;
-		-COUNTITEM;
-		Inventory.Pickupsound "CLIPIN";
-		Inventory.PickupMessage "$PBX_MetalSniper_UpgradePickup";
-		Inventory.althudicon "MSURA0";
-		Tag "$PBX_MetalSniper_UpgradeTag";
-		Scale 0.65;
-		FloatBobStrength 0.5;
-	}
-
-	override bool TryPickup(in out Actor toucher) 
-	{
-		if(toucher.FindInventory("PBX_MetalSniper") 
-			&& toucher.FindInventory("MetalSniperUpgraded") 
-			&& toucher.CountInv("PB_HighCalMag") == toucher.GetAmmoCapacity("PB_HighCalMag")) {
-			return false;
-		}
-        bool pickup = Super.TryPickup(toucher);
-		if(pickup && PBX_SEND_TIP)
-		{
-			Array<String> tips;
-			tips.Push("$PBX_MetalSniperUpgrade_Tip1");
-			PBX_Handler.SendTipArrayIfNeeded(tips,"PBX_TIP_FLAGS_UPGRADES", PBX_TIP_METALSNIPER_UPGRADE);
-		}
-		return pickup;
-	}
-
-	States
-	{
-        Spawn:
-            MSUR A -1;
-            Stop;
-
-        Pickup:
-            TNT1 A 0 {
-                A_SetInventory("MetalSniperUpgraded", 1);
-                A_GiveInventory("PBX_MetalSniper", 1);
-                A_SetWeaponTag("PBX_MetalSniper","$PBX_MetalSniper_Tag");
-                A_GiveInventory("PB_HighCalMag", 30);
-            }
-            Stop;
-	}
-}
-
 // Crossbow Ballista
 class PBX_DemonicBallistaUpgrade : PB_UpgradeItem
 {

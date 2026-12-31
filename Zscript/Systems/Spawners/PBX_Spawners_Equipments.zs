@@ -86,6 +86,18 @@ extend class PBX_Injector
         {
             handler.InjectSpawn('PB_StimSpawnerT1', 'PBX_StimpackAmmo', 255, 1);
         }
+
+		// NVG
+		if(!CheckFlag(FLAG_EQUIPMENTS,DisableEQ_NVG))
+        {
+            handler.InjectSpawn('PB_InfraRedSpawnerT3', 'PBX_NVGAmmo', 255, 1);
+        }
+
+		// Painkillers
+		if(!CheckFlag(FLAG_EQUIPMENTS,DisableEQ_Painkillers))
+        {
+            handler.InjectSpawn('PB_StimSpawnerT1', 'PBX_PainkillerAmmo', 255, 1);
+        }
 	}
 }
 

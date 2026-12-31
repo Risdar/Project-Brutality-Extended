@@ -12,9 +12,6 @@
 class MS_Select_AimMode : inventory {default{inventory.maxamount 1;}}
 class MS_Select_GrenMode : inventory {default{inventory.maxamount 1;}}
 class MS_Select_Resonance : inventory {default{inventory.maxamount 1;}}
-class MS_Select_NO : inventory {default{inventory.maxamount 1;}}
-// Other Tokens
-class MetalSniperUpgraded : inventory {default{inventory.maxamount 1;}}
 
 Class PBX_MetalSniper : PBX_WeaponBase
 {
@@ -30,11 +27,13 @@ Class PBX_MetalSniper : PBX_WeaponBase
         PB_WeaponBase.WheelInfo "MetalSniperWheel";
 		PB_WeaponBase.ReserveToMagAmmoFactor AMMO_TAKE_NORMAL;
         PBX_WeaponBase.ScopeConfiguration true, MINZOOM, MAXZOOM; 
+        PBX_WeaponBase.TakeWeaponDowngrade "PBX_XM21"; 
         Tag "$PBX_MetalSniper_Tag";
 		Obituary "$OB_WEAP_METALSNIPER";
         scale 0.62;
         +weapon.noalert;
         +weapon.noautofire;
+		+WEAPON.CHEATNOTWEAPON;
     }
 
     // ── Constants ────────────────────────────────────────────────────────────
@@ -54,9 +53,8 @@ Class PBX_MetalSniper : PBX_WeaponBase
 
     enum MS_WheelMode
     {
-        ERROR_WHEEL = -3,
+        ERROR_WHEEL = -2,
         CLOSE_WHEEL,
-        NO_UPGRADE,
         ZOOM_ALTFIRE,
         GRENADE_ALTFIRE,
         TOGGLE_RESONANCE,
@@ -72,7 +70,7 @@ Class PBX_MetalSniper : PBX_WeaponBase
     {
         // ── Spawn ─────────────────────────────────────────────────────────
         Spawn:
-            MSNW A -1;
+            MSUR A -1;
             stop;
 
         // ── Weapon Respect ──────────────────────
@@ -82,8 +80,7 @@ Class PBX_MetalSniper : PBX_WeaponBase
             MSU0 ABCDEFGHIJKL 1 A_DoPBWeaponAction();
             M3NC ABCDEFGHI 1 A_DoPBWeaponAction();
             TNT1 A 0 A_StartSound("MS/BoltDown",CHAN_AUTO);
-            M3NC J 15 A_DoPBWeaponAction();
-            M3NC K 10 A_DoPBWeaponAction();
+            M3NC JK 5 A_DoPBWeaponAction();
             M3NC LL 1 A_DoPBWeaponAction();
             TNT1 A 0 A_StartSound("MS/BoltUp",CHAN_AUTO);
             M3NC M 1 A_DoPBWeaponAction();
@@ -144,18 +141,37 @@ Class PBX_MetalSniper : PBX_WeaponBase
             MSNR ABCDEFGHIJKLMNOPQR 0;  // insert standard mag
             MSR6 ABCDEFGHIJKLMNOPQR 0;  // insert resonance mag 
         Ready3:
+            TNT1 A 0 A_JumpIf(PB_GetZoom(), "Ready2");
             TNT1 A 0 {
                 PB_HandleCrosshair(42);
                 A_ZoomFactor(1.0);
             }
-            TNT1 A 0 A_JumpIf(PB_GetZoom(), "Ready2");
         ReadyToFire:
             TNT1 A 0 PBX_CheckInspect();
             MSNF A 1 {
                 PB_HandleCrosshair(42);
                 PB_CoolDownBarrel(-4, 0, 6, 0,  1);
                 PB_CoolDownBarrel( 4, 0, 6, 0, -1);
-                return A_DoPBWeaponAction(WRF_ALLOWRELOAD);
+				return PB_ReadyFire(ads:PB_GetZoom());
+            }
+            loop;
+
+        Ready2:  
+            TNT1 A 0 {
+                A_SetRoll(0);
+                A_SetCrosshair(-1);
+            }
+        ReadyToFire2:
+            MSNS A 1 {
+                if(PBX_GetSmartScopeMode() != SMARTSCOPE_DISABLED)
+                {
+                    PB_CoolDownBarrel(-5, 0, 7, 0,  1);
+                    PB_CoolDownBarrel( 5, 0, 7, 0, -1);
+                }
+                A_ZoomFactor(PBX_GetZoomLevel());
+                MS_SetTransparency();
+                invoker.mShouldResetVariables = true;
+                return PB_ReadyFire(ads:PB_GetZoom());
             }
             loop;
 
@@ -170,24 +186,31 @@ Class PBX_MetalSniper : PBX_WeaponBase
 
         // ── Fire ────────────────────────────────────────────────────
         Fire:
+            TNT1 A 0 A_JumpIf(PB_GetZoom(), "Fire2");
             TNT1 A 0 {
                 A_WeaponOffset(0, 32);
                 PB_SetRoll(0);
                 PB_HandleCrosshair(42);
             }
-            TNT1 A 0 A_JumpIf(PB_GetZoom(), "Fire_ADS");
             TNT1 A 0 PB_JumpIfNoAmmo("Reload");
-            TNT1 A 0 A_AlertMonsters();
             MSNF B 1 bright MetalSniperFire();
             MSNF C 1 bright;
             MSNF DDDEF 1;
             MSNF GH 1;
-            MSNF AAAAAAAAAAAA 1 {
-                if(PlayerPressedOnce(BT_ATTACK)) return resolvestate("Fire");
-                return A_DoPBWeaponAction(WRF_ALLOWRELOAD | WRF_NOFIRE);
-            }
-            TNT1 A 0 A_Refire("Fire");
+            MSNF AAAAAAAAAAAA 1 PBX_CheckButtonRelease();
+			TNT1 A 0 PBX_ResetButtonCheck();
             goto Ready3;
+
+        Fire2:
+            TNT1 A 0 PB_JumpIfNoAmmo();
+            MSNS B 1 bright MetalSniperFire();
+        FireADSContinue:
+            MSNS C 1 bright;
+            MSNS DDD 1;
+            MSNS EFG 1;
+            MSNS HIAAAAAAAAAA 1 PBX_CheckButtonRelease();
+			TNT1 A 0 PBX_ResetButtonCheck();
+            goto Ready2;
 
         // ── AltFire: zoom or grenade mode ────────────────────────────────
         AltFire:
@@ -196,7 +219,6 @@ Class PBX_MetalSniper : PBX_WeaponBase
             TNT1 A 0 A_JumpIf(PB_GetZoom(), "ZoomOut");
         ZoomIn:
             TNT1 A 0 {
-                invoker.wheelinfo = "MS_Zoomed_Wheel";
                 PB_SetZoom(true);
                 A_StartSound("IronSights",CHAN_AUTO);
 				A_SetCrosshair(-1);
@@ -217,40 +239,6 @@ Class PBX_MetalSniper : PBX_WeaponBase
             MSNA CBA 1;
             goto Ready3;
 
-        // ── Ready (ADS) ───────────────────────────────────────────────────
-        Ready2:  
-        Ready_ADS:
-            MSNS A 1 MS_ReadyZoom();
-            loop;
-
-        // ── Fire (ADS) ────────────────────────────────────────────────────
-		Fire2:
-        Fire_ADS:
-            TNT1 A 0 PB_JumpIfNoAmmo();
-        ActualFireADS:
-            MSNS B 1 bright MetalSniperFireADS();
-        FireADSContinue:
-            MSNS C 1 bright;
-            MSNS DDD 1;
-            MSNS EFG 1;
-            MSNS HIAAAAAA 1;
-            MSNS AAAA 1 {
-                // A_SetInventory("CantDoAction", 0);
-                if(PB_GetAimMode())
-                {
-                    if(JustReleased(BT_ALTATTACK)) return resolvestate("ZoomOut");
-                    if(JustPressed(BT_ATTACK) && PressingAltfire()) return resolvestate("Fire_ADS");
-                }
-                else
-                {
-                    if(PressingAltfire())  return resolvestate("ZoomOut");
-                    if(JustPressed(BT_ATTACK)) return resolvestate("Fire_ADS");
-                    A_Refire("Fire_ADS");
-                }
-                return A_DoPBWeaponAction(WRF_ALLOWRELOAD | WRF_NOFIRE);
-            }
-            goto Ready2;
-
         // ── Grenade mode ──────────────────────────────────────────────────
         AltFire_Grenade:
             MSNG A 1 {
@@ -260,7 +248,7 @@ Class PBX_MetalSniper : PBX_WeaponBase
                     return (getgrenqtty() > 0) ? resolvestate("FireGrenade") : resolvestate("Reload_Grenade");
                 return resolvestate(null);
             }
-            TNT1 A 0 A_Refire("AltFire_Grenade");
+            TNT1 A 0 PB_ReFire("AltFire_Grenade");
             goto Ready3;
 
         FireGrenade:
@@ -294,7 +282,7 @@ Class PBX_MetalSniper : PBX_WeaponBase
             }
             MSNL OPQRSTUGGGTTT 1;
             MSNL FEDCBA 1;
-            TNT1 A 0 A_Refire("AltFire_Grenade");
+            TNT1 A 0 PB_ReFire("AltFire_Grenade");
             goto Ready3;
 
         // ── Reload ────────────────────────────────────────────────────────
@@ -486,14 +474,22 @@ Class PBX_MetalSniper : PBX_WeaponBase
         // ── Muzzle flashes ────────────────────────────────────────────────
         MuzzleFlash:
             TNT1 A 0 A_OverlayFlags(overlayID(), PSPF_MIRROR | PSPF_FLIP, random(0, 1));
-            MSNM A 1 bright;
-            MSNM B 1 bright A_SetWeaponFrame(random[sfx](1,2));
-            stop;
-
-        MuzzleFlash_ADS:
-            TNT1 A 0 A_OverlayFlags(overlayID(), PSPF_MIRROR | PSPF_FLIP, random(0, 1));
-            MSNM D 1 bright;
-            MSNM E 1 bright A_SetWeaponFrame(random[sfx](4,5));
+            MSNM A 1 bright {
+                if(PB_GetZoom())
+                {
+                    A_SetWeaponFrame(3);
+                }
+            }
+            MSNM B 1 bright {
+                if(PB_GetZoom())
+                {
+                    A_SetWeaponFrame(random[sfx](4,5));
+                }
+                else
+                {
+                    A_SetWeaponFrame(random[sfx](1,2));
+                }
+            }
             stop;
 
         MuzzleFlash_Gren:

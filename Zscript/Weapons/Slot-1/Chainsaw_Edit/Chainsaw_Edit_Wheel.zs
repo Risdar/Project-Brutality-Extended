@@ -15,7 +15,7 @@ Class ChainsawEditWheel : wheelinfocontainer
 		PBX_InitializeWheel(spw,requester,scale:(0.8,0.8));
 
         // Toggle Lifesteal
-        if(PBX_CheckInv("ChainsawResourceGather",checkDisabled:false))
+        if(PBX_CheckInv("ChainsawResourceGather"))
         {
             PBX_AddWheel(spw, img:"ChainsawEdit/DisableHeal",	alias:"$PB_SAW_GATHEROFF",	    token:"Saw_Toggle_Lifesteal");
         }
@@ -29,7 +29,7 @@ Class ChainsawEditWheel : wheelinfocontainer
         PBX_AddWheel(spw, img:"ChainsawEdit/Throw",	alias:"$PBX_ChainsawEdit_Throw",	    token:"Saw_Select_Throw");
 
         // Quick SSG
-        if(PBX_CheckInv("PB_SSG",checkDisabled:false))
+        if(PBX_CheckInv("PB_SSG"))
         {
             PBX_AddWheel(spw, img:"ChainsawEdit/QuickSSG",	alias:"$PBX_ChainsawEdit_SSG",	    token:"Saw_Select_SSG");
         }

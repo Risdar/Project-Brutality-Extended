@@ -142,6 +142,10 @@ OptionMenu "PBX_Gameplay_Menu"
 	Class "PB_OptionMenu"
     Position	-48
 
+    StaticText	"--------- Key Animations Settings ---------", green
+    Option "$PBX_MENU_KEY_ANIMATIONS",                  "PBX_CVAR_KEY_ANIMATIONS", "OnOff"
+    StaticText " "
+
     StaticText	"--------- Smart Scavenger Settings ---------", green
     Option "$PBX_MENU_SMARTSCAV",                       "PBX_CVAR_SMARTSCAV", "OnOff"
     StaticText " "

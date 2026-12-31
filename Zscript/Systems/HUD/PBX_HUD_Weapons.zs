@@ -49,7 +49,7 @@ extend class PBX_HUD_Handler
     ui void DrawWeaponScope()
     {
         let weap = PBX_WeaponBase(pbWeap);
-        if(!weap || !weap.IsScopedWeapon() || !mo || !mo.FindInventory("Zoomed")) return;
+        if(!weap || !weap.IsScopedWeapon() || !mo || !weap.PBX_CheckADS()) return;
 
         int hudX = 150;
         

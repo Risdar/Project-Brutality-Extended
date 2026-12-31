@@ -11,6 +11,7 @@
 #include "./MathsNMixins/Includes.zsc"
 
 // Gameplay
+#include "./Gameplay/PBX_Keys.zs"
 #include "./Gameplay/PBX_BackpackReload.zs"
 #include "./Gameplay/PBX_PrevWeapon.zs"
 #include "./Gameplay/PBX_DamageIndicators.zs"
@@ -183,18 +184,7 @@ Class PBX_Cheats_Handler : Eventhandler
 			
 		if(e.Name ~== "CM_AllShells")
 		{
-			pm.giveinventory("ExplosiveShellsUpgrade",1);
-			pm.giveinventory("WPShellsUpgrade",1);
-			pm.giveinventory("DoomShellsUpgrade",1);
-			pm.giveinventory("DragonBreathUpgrade",1);
-			pm.giveinventory("DanmakuUpgrade",1);
-			pm.giveinventory("SubZeroUpgrade",1);
-			console.printf("[PBX] Gave all CSSG shells");
-			let minisg = PBX_MiniShotgun(pm.FindInventory("PBX_MiniShotgun"));
-			if(minisg)
-			{
-				minisg.buildShellArray(); // So it updates
-			}
+			giveCSSGShells(pm);
 		}
 
 		if(e.Name ~== "PBX_AllUpgrades")
@@ -203,17 +193,7 @@ Class PBX_Cheats_Handler : Eventhandler
 			pm.giveinventory("LeverAction_Upgrade",1);
 
 			// CSSG
-			pm.giveinventory("ExplosiveShellsUpgrade",1);
-			pm.giveinventory("WPShellsUpgrade",1);
-			pm.giveinventory("DoomShellsUpgrade",1);
-			pm.giveinventory("DragonBreathUpgrade",1);
-			pm.giveinventory("DanmakuUpgrade",1);
-			pm.giveinventory("SubZeroUpgrade",1);
-			pm.giveinventory("HellFireShellsUpgrade",1);
-			pm.giveinventory("AcidShellsUpgradePickup",1);
-
-			// Metal Sniper
-			pm.giveinventory("MetalSniper_Upgrade",1);
+			giveCSSGShells(pm);
 
 			// Crossbow Ballista
 			pm.giveinventory("PBX_DemonicBallistaUpgrade",1);
@@ -264,6 +244,25 @@ Class PBX_Cheats_Handler : Eventhandler
 			console.printf("[PBX] Gave all powerups");
 		}
 	}
+
+	private
+	void giveCSSGShells(PlayerPawn pm)
+	{
+		if(!pm) return;
+		pm.giveinventory("ExplosiveShellsUpgrade",1);
+		pm.giveinventory("WPShellsUpgrade",1);
+		pm.giveinventory("DoomShellsUpgrade",1);
+		pm.giveinventory("DragonBreathUpgrade",1);
+		pm.giveinventory("DanmakuUpgrade",1);
+		pm.giveinventory("SubZeroUpgrade",1);
+		pm.giveinventory("HellFireShellsUpgrade",1);
+		pm.giveinventory("AcidShellsUpgradePickup",1);
+		let minisg = PBX_MiniShotgun(pm.FindInventory("PBX_MiniShotgun"));
+		if(minisg)
+		{
+			minisg.buildShellArray(); // So it updates
+		}
+	}
 }
 
 // Holds all the powerup duration, you can also check any cvar
@@ -312,4 +311,30 @@ struct PBXCore_Debug
 }
 
 
+// Used for pseudo animations
+class PBX_AnimationBase : PBX_WeaponBase abstract
+{
+    Weapon savedWeapon; // what the player was holding before force switch
 
+	Default
+    {
+        Weapon.SelectionOrder 999999999; // never picked by weapon-cycling
+        +WEAPON.NOAUTOFIRE
+        +WEAPON.NO_AUTO_SWITCH
+        +WEAPON.CHEATNOTWEAPON
+        +INVENTORY.UNDROPPABLE
+        +INVENTORY.UNTOSSABLE
+    }
+
+	override void PostBeginPlay()
+    {
+        Super.PostBeginPlay();
+
+        // Save the last weapon used so we can switch back to it
+        savedWeapon = owner.player.ReadyWeapon; 
+
+        // Force switch
+        if(owner.player.readyweapon != self)
+            owner.player.PendingWeapon = self;
+    }
+}

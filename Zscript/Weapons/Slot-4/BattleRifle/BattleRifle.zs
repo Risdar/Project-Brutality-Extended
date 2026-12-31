@@ -42,8 +42,6 @@ class PBX_BDPBattleRifle : PBX_WeaponBase
 	
 //////////////////////////// VARIABLES ////////////////////////////////////////////////////////////////////////////////////
     bool mSemiAuto;
-	bool mSemiClear;
-	int mBurstCount;
 
 	// Change these if you want to edit how strong the zoom modes are
 	const MAGAZINE_SIZE = 15;
@@ -53,7 +51,6 @@ class PBX_BDPBattleRifle : PBX_WeaponBase
 //////////////////////////// OVERRIDES ////////////////////////////////////////////////////////////////////////////////////
 	override void postbeginplay()
 	{
-		mSemiClear = false;
 		mSemiAuto = true;
 		super.postbeginplay();
 	}
@@ -131,7 +128,7 @@ class PBX_BDPBattleRifle : PBX_WeaponBase
 			A_Print(invoker.mSemiAuto ? "$PB_FIREMODE_SEMI" : "$PB_FIREMODE_BURST");
 		}
 
-		if(toggleLaser)	PBX_ToggleLaserSight(skipPlaySound:true);
+		if(toggleLaser)	PBX_ToggleLaserSight(playsound:false);
 
 		// Always remove the tokens regardless
 		cleanmodetokens();
@@ -194,7 +191,7 @@ class PBX_BDPBattleRifle : PBX_WeaponBase
         // READY STATES
         Ready:
         Ready3:
-			TNT1 A 0 {invoker.mBurstCount = 0;}
+			TNT1 A 0 PBX_ResetBurstCount();
 			TNT1 A 0 A_jumpif(PB_GetZoom(),"Ready2");
 		ReadyToFire:
             TNT1 A 0 PBX_CheckInspect();
@@ -214,7 +211,6 @@ class PBX_BDPBattleRifle : PBX_WeaponBase
 			BR4Z D 1 Bright  {
 				PB_CoolDownBarrel();
 				A_ZoomFactor(PBX_GetZoomLevel());
-				PBX_ReadySmartScope();
 				return PB_ReadyFire(ads:true);
             }
 			Loop;
@@ -222,64 +218,41 @@ class PBX_BDPBattleRifle : PBX_WeaponBase
 		BurstFireRecoil:
 			BR45 EF 1;
 		Fire:
+			TNT1 A 0 A_JumpIf(PB_GetZoom(), "Fire2");
 			TNT1 A 0 {
 				A_WeaponOffset(0, 32);
 				PB_SetRoll(0);
 				PB_HandleCrosshair(42);
 				A_ZoomFactor(1.0);
 			}
-			TNT1 A 0 A_JumpIf(PB_GetZoom(), "Fire2");
 			TNT1 A 0 PB_JumpIfNoAmmo(chamber:false);
 			BR4F A 1 {
 				A_SetWeaponFrame(random[sfx](0,2));
 				FireWeapon();
 			}
 			BR45 D 1;
-			// Semi-auto: always go to BurstDone after 1 shot
-			// Burst: loop until mBurstCount hits 3
 			TNT1 A 0 A_JumpIf(getSemiAuto(), "BurstDone");
-			TNT1 A 0 A_JumpIf(invoker.mBurstCount < 3, "BurstFireRecoil");
+			TNT1 A 0 A_JumpIf(PBX_GetBurstCount() < 3, "BurstFireRecoil");
 		BurstDone:
-			TNT1 A 0 { invoker.mBurstCount = 0; }
+			TNT1 A 0 PBX_ResetBurstCount();
 			BR45 DEF 1;
-			BR45 GHB 1 {
-				// Track button release
-				if(!(player.cmd.buttons & BT_ATTACK))
-					invoker.mSemiClear = true;
-				// Refire only if button was released and pressed again
-				if(invoker.mSemiClear && PlayerPressedOnce(BT_ATTACK))
-					return resolvestate("Fire");
-				return A_DoPBWeaponAction(WRF_ALLOWRELOAD | WRF_NOFIRE | WRF_NOPRIMARY);
-			}
-			TNT1 A 0 { invoker.mSemiClear = false; }
+			BR45 GHB 1 PBX_CheckButtonRelease();
+			TNT1 A 0 PBX_ResetButtonCheck();
 			TNT1 A 0 PB_JumpIfNoAmmo();
 			goto Ready3;
 
 		Fire2:
-			TNT1 A 0 A_ZoomFactor(PBX_GetZoomLevel());
 			TNT1 A 0 PB_JumpIfNoAmmo(chamber:false);
 			BR4Z D 1 Bright FireWeapon();
 			BR4Z D 1 Bright;
 			// Same logic as hipfire
 			TNT1 A 0 A_JumpIf(getSemiAuto(), "BurstDoneADS");
-			TNT1 A 0 A_JumpIf(invoker.mBurstCount < 3, "BurstFireRecoilADS");
+			TNT1 A 0 A_JumpIf(PBX_GetBurstCount() < 3, "BurstFireRecoilADS");
 		BurstDoneADS:
-			TNT1 A 0 {
-				invoker.mBurstCount = 0;
-				// A_SetInventory("CantDoAction", 0);
-			}
+			TNT1 A 0 PBX_ResetBurstCount();
 			BR4Z D 3 Bright;
-			BR4Z DDDDDDDDD 1 Bright {
-				// Track button release
-				if(!(player.cmd.buttons & BT_ATTACK))
-					invoker.mSemiClear = true;
-				// Refire only if button was released and repressed
-				if(invoker.mSemiClear && PlayerPressedOnce(BT_ATTACK))
-					return resolvestate("Fire2");
-
-				return A_DoPBWeaponAction(WRF_ALLOWRELOAD | WRF_NOFIRE | WRF_NOPRIMARY);
-			}
-			TNT1 A 0 { invoker.mSemiClear = false; }
+			BR4Z DDDDDDDDD 1 Bright PBX_CheckButtonRelease();
+			TNT1 A 0 PBX_ResetButtonCheck();
 			TNT1 A 0 PB_JumpIfNoAmmo();
 			goto Ready2;
 

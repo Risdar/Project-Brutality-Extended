@@ -108,6 +108,7 @@ extend class PBX_WeaponBase
                 tips.Push(string.format(StringTable.Localize("$PBX_MetalSniper_Tip1"),PB_HelpNotificationsHandler.PB_FormatKeybinds("+pb_specialwheel")));
                 tips.Push(string.format(StringTable.Localize("$PBX_MetalSniper_Tip2"),PB_HelpNotificationsHandler.PB_FormatKeybinds("+ALTATTACK"), PB_HelpNotificationsHandler.PB_FormatKeybinds("+ATTACK")));
                 tips.Push("$PBX_MetalSniper_Tip3");
+                tips.Push("$PBX_MetalSniper_Tip4");
                 PBX_Handler.SendTipArrayIfNeeded(tips, WEAPON_HELPTEXT, PBX_TIP_METALSNIPER);
                 TryGiveSpecialTip(DISABLE_UPGRADE);
             }

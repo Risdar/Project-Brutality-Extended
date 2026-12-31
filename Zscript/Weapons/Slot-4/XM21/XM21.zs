@@ -1,7 +1,6 @@
 // Nuke Launcher 
 // From Brutal Doom by Sergeant_Mark_IV
 // Sprites by Tesefy
-// Part of the stealth code is from the Phantom Veil Mod by ZAE5TT4
 
 // Includes
 #include "./XM21_Wheel.zs"
@@ -18,6 +17,7 @@ class PBX_XM21 : PBX_WeaponBase
         PB_WeaponBase.WheelInfo "XM21Wheel";
         PB_WeaponBase.ReserveToMagAmmoFactor 2;
         PBX_WeaponBase.ScopeConfiguration true, MINZOOM, MAXZOOM; 
+        PBX_WeaponBase.SelectWeaponUpgrade "PBX_MetalSniper"; 
 	    Inventory.AltHUDIcon "WM14B0";
 
 //////////////////////////// AMMO ////////////////////////////////////////////////////////////////////////////////////
@@ -40,10 +40,6 @@ class PBX_XM21 : PBX_WeaponBase
     }
 
 //////////////////////////// VARIABLES ////////////////////////////////////////////////////////////////////////////////////
-    bool mSemiAuto;
-	bool mSemiClear;
-	int mBurstCount;
-
     const MAGAZINE_SIZE = 11;
 
     // Change these if you want to edit how strong the zoom modes are
@@ -54,19 +50,12 @@ class PBX_XM21 : PBX_WeaponBase
     {
         ERROR_WHEEL = -1
         ,CLOSE_WHEEL
-        ,TOGGLE_FIREMODE
         ,TOGGLE_LASER
         ,TOGGLE_SCOPE
         ,TOGGLE_NVG
     }
 
 //////////////////////////// OVERRIDES ////////////////////////////////////////////////////////////////////////////////////
-    override void PostBeginPlay()
-    {
-        mSemiAuto = true;
-        super.PostBeginPlay();
-    }
-
     // Laser sight stuff
 	mixin PBX_LaserSight;
 	static const StateLabel blockedLaserStates[] = {
@@ -85,11 +74,11 @@ class PBX_XM21 : PBX_WeaponBase
     {
         bool ads = PB_GetZoom();
         double recoilX = ads ? frandom[sfx](-1.0,1.0) : frandom[sfx](-1.3,1.3);
-        double recoilY = ads ? -1 : -1.4;
+        double recoilY = ads ? 1 : 1.4;
         
         A_AlertMonsters();
 		PBX_FireRicochet("PB_762x51mmAP","LMGCasingStandard",1,1,0,0,1,puffType:"BR45BulletPuff");
-        PB_WeaponRecoil(recoilX,recoilY);
+        PB_WeaponRecoil(recoilX,frandom[sfx](-recoilY,recoilY));
         PB_DynamicTail("sniper", "sniper");
         PB_LowAmmoSoundWarning("sniper", "SuperMario64ForTheXboxOne");
         PB_TakeAmmo(invoker.ammo2.getClassName());
@@ -99,14 +88,11 @@ class PBX_XM21 : PBX_WeaponBase
         if(!ads)
         {
             A_ZoomFactor(0.96);
-            A_FlashOverlay(state:"BiggestMuzzleFlash");
             PB_GunSmoke_Sniper(0,0,0); PB_MuzzleFlashEffects(0,0,0, "FF9D2E", true);
             A_GunFlash();
             PB_FireOffset();
             A_FireCustomMissile("YellowFlareSpawn",0,0,0,0);
         }
-
-        invoker.mBurstCount++;
     }
 
     action state handleWheel()
@@ -120,13 +106,8 @@ class PBX_XM21 : PBX_WeaponBase
                 cleanTokens();
                 return ResolveState("Ready3");
 
-            case TOGGLE_FIREMODE:
-                invoker.mSemiAuto = !invoker.mSemiAuto;
-			    A_Print(invoker.mSemiAuto ? "$PB_FIREMODE_SEMI" : "$PB_FIREMODE_BURST");
-                break;
-
             case TOGGLE_LASER:
-                PBX_ToggleLaserSight(skipPlaySound:true);
+                PBX_ToggleLaserSight(playsound:false);
                 if(PB_GetZoom()) A_StartSound("MS/Button",CHAN_AUTO);
                 break;
 
@@ -147,9 +128,7 @@ class PBX_XM21 : PBX_WeaponBase
     action int getTokens()
 	{
 		// Prioritize checking the tokens
-		if(FindInventory("XM21_Toggle_Firemode"))
-			return TOGGLE_FIREMODE;
-		else if(FindInventory("PBX_Toggle_Laser"))
+		if(FindInventory("PBX_Toggle_Laser"))
 			return TOGGLE_LASER;
         else if(FindInventory("PBX_Toggle_Scope"))
             return TOGGLE_SCOPE;
@@ -163,22 +142,11 @@ class PBX_XM21 : PBX_WeaponBase
 
     action void cleanTokens()
     {
-        A_SetInventory("XM21_Toggle_Firemode",0);
         A_SetInventory("PBX_Toggle_Laser",0);
         A_SetInventory("PBX_Toggle_Scope",0);
         A_SetInventory("PBX_Toggle_NVG",0);
         A_SetInventory("PBX_CloseWheel",0);
     }
-
-    action int getSemiAuto()
-	{
-		return invoker.mSemiAuto;
-	}
-
-	action void setSemiAuto(int mode)
-	{
-		invoker.mSemiAuto = mode;
-	}
 
 //////////////////////////// STATES ////////////////////////////////////////////////////////////////////////////////////
     States
@@ -239,8 +207,12 @@ class PBX_XM21 : PBX_WeaponBase
             X21S ABCD 1;
 //////////////////////////// READY ////////////////////////////////////////////////////////////////////////////////////
         Ready3:
-			TNT1 A 0 { invoker.mBurstCount = 0; }
 			TNT1 A 0 A_jumpif(PB_GetZoom(),"Ready2");
+            TNT1 A 0 {
+				A_WeaponOffset(0, 32);
+				PB_SetRoll(0);
+				A_ZoomFactor(1.0);
+			}
 		ReadyToFire:
             TNT1 A 0 PBX_CheckInspect();
 			X21G A 1 {
@@ -265,65 +237,25 @@ class PBX_XM21 : PBX_WeaponBase
             loop;
 
 //////////////////////////// FIRE ////////////////////////////////////////////////////////////////////////////////////
-        BurstFireRecoil:
-            X21F C 1;
-            X21G A 2;
         Fire:
-            TNT1 A 0 {
-				A_WeaponOffset(0, 32);
-				PB_SetRoll(0);
-				PB_HandleCrosshair(39);
-				A_ZoomFactor(1.0);
-			}
-			TNT1 A 0 A_JumpIf(PB_GetZoom(), "FireADS");
+			TNT1 A 0 A_JumpIf(PB_GetZoom(), "Fire2");
             TNT1 A 0 PB_JumpIfNoAmmo();
             X21F A 1 BRIGHT fireWeapon();
-            X21F B 1 {
-                A_ZoomFactor(1.0);
-                PB_RotateCamera(addAngle:0.1);
-            }
-			TNT1 A 0 A_JumpIf(getSemiAuto(), "BurstDone");
-			TNT1 A 0 A_JumpIf(invoker.mBurstCount < 3, "BurstFireRecoil");
-		BurstDone:
-			TNT1 A 0 { invoker.mBurstCount = 0; }
+            X21F B 1;
             X21F C 1;
             X21G A 2;
-            X21G AAAAAAA 1 {
-				// Track button release
-				if(!(player.cmd.buttons & BT_ATTACK))
-					invoker.mSemiClear = true;
-				// Refire only if button was released and pressed again
-				if(invoker.mSemiClear && PlayerPressedOnce(BT_ATTACK))
-					return resolvestate("Fire");
-				return A_DoPBWeaponAction(WRF_ALLOWRELOAD | WRF_NOFIRE | WRF_NOPRIMARY);
-			}
-			TNT1 A 0 { invoker.mSemiClear = false; }
+            X21G AAAAAAA 1 PBX_CheckButtonRelease();
+			TNT1 A 0 PBX_ResetButtonCheck();
             Goto Ready3;
 
-        BurstFireRecoilADS:
-            SN1P D 3;
         Fire2:
-			TNT1 A 0 A_ZoomFactor(PBX_GetZoomLevel());
             TNT1 A 0 PB_JumpIfNoAmmo();
-            SN1P D 1;
             SN1P A 1 fireWeapon();
             SN1P B 1;
             SN1P C 1;
-			TNT1 A 0 A_JumpIf(getSemiAuto(), "BurstDoneADS");
-			TNT1 A 0 A_JumpIf(invoker.mBurstCount < 3, "BurstFireRecoilADS");
-		BurstDoneADS:
-			TNT1 A 0 { invoker.mBurstCount = 0; }
-            SN1P D 5;
-            SN1P DDDDDDD 1 {
-				// Track button release
-				if(!(player.cmd.buttons & BT_ATTACK))
-					invoker.mSemiClear = true;
-				// Refire only if button was released and pressed again
-				if(invoker.mSemiClear && PlayerPressedOnce(BT_ATTACK))
-					return resolvestate("Fire2");
-				return A_DoPBWeaponAction(WRF_ALLOWRELOAD | WRF_NOFIRE | WRF_NOPRIMARY);
-			}
-			TNT1 A 0 { invoker.mSemiClear = false; }
+            SN1P D 2;
+            SN1P DDDDDDD 1 PBX_CheckButtonRelease();
+			TNT1 A 0 PBX_ResetButtonCheck();
             Goto Ready2;
   
 //////////////////////////// ALT FIRE ////////////////////////////////////////////////////////////////////////////////////
@@ -467,38 +399,38 @@ class PBX_XM21 : PBX_WeaponBase
             Goto Ready3;            
 
 //////////////////////////// FLASH STATES ////////////////////////////////////////////////////////////////////////////////////
-        BiggestMuzzleFlash:
-            TNT1 A 0 A_Jump(256, "BiggestMuzzleFlash1Start", "BiggestMuzzleFlash2Start", "BiggestMuzzleFlash3Start", "BiggestMuzzleFlash4Start", "BiggestMuzzleFlash5Start","BiggestMuzzleFlash6Start");
-        BiggestMuzzleFlashStart1:
-            MZ00 C 1 BRIGHT A_GunFlash();
-            TNT1 A 0 A_Jump(256, "BiggestMuzzleFlashEnd1", "BiggestMuzzleFlashEnd2");
-            STOP;
-        BiggestMuzzleFlashStart2:
-            MZ00 D 1 BRIGHT A_GunFlash();
-            TNT1 A 0 A_Jump(256, "BiggestMuzzleFlashEnd1", "BiggestMuzzleFlashEnd2");
-            STOP;
-        BiggestMuzzleFlashStart3:
-            MZ00 E 1 BRIGHT A_GunFlash();
-            TNT1 A 0 A_Jump(256, "BiggestMuzzleFlashEnd1", "BiggestMuzzleFlashEnd2");
-            STOP;
-        BiggestMuzzleFlashStart4:
-            MZ00 F 1 BRIGHT A_GunFlash();
-            TNT1 A 0 A_Jump(256, "BiggestMuzzleFlashEnd1", "BiggestMuzzleFlashEnd2");
-            STOP;
-        BiggestMuzzleFlashStart5:
-            MZ00 G 1 BRIGHT A_GunFlash();
-            TNT1 A 0 A_Jump(256, "BiggestMuzzleFlashEnd1", "BiggestMuzzleFlashEnd2");
-            STOP;
-        BiggestMuzzleFlashStart6:
-            MZ00 H 1 BRIGHT A_GunFlash();
-            TNT1 A 0 A_Jump(256, "BiggestMuzzleFlashEnd1", "BiggestMuzzleFlashEnd2");
-            STOP;
-        BiggestMuzzleFlashEnd1:
-            MZ00 JK 1 BRIGHT A_GunFlash();
-            STOP;
-        BiggestMuzzleFlashEnd2:
-            MZ00 IL 1 BRIGHT A_GunFlash();
-            STOP;
+        // BiggestMuzzleFlash:
+        //     TNT1 A 0 A_Jump(256, "BiggestMuzzleFlash1Start", "BiggestMuzzleFlash2Start", "BiggestMuzzleFlash3Start", "BiggestMuzzleFlash4Start", "BiggestMuzzleFlash5Start","BiggestMuzzleFlash6Start");
+        // BiggestMuzzleFlashStart1:
+        //     MZ00 C 1 BRIGHT A_GunFlash();
+        //     TNT1 A 0 A_Jump(256, "BiggestMuzzleFlashEnd1", "BiggestMuzzleFlashEnd2");
+        //     STOP;
+        // BiggestMuzzleFlashStart2:
+        //     MZ00 D 1 BRIGHT A_GunFlash();
+        //     TNT1 A 0 A_Jump(256, "BiggestMuzzleFlashEnd1", "BiggestMuzzleFlashEnd2");
+        //     STOP;
+        // BiggestMuzzleFlashStart3:
+        //     MZ00 E 1 BRIGHT A_GunFlash();
+        //     TNT1 A 0 A_Jump(256, "BiggestMuzzleFlashEnd1", "BiggestMuzzleFlashEnd2");
+        //     STOP;
+        // BiggestMuzzleFlashStart4:
+        //     MZ00 F 1 BRIGHT A_GunFlash();
+        //     TNT1 A 0 A_Jump(256, "BiggestMuzzleFlashEnd1", "BiggestMuzzleFlashEnd2");
+        //     STOP;
+        // BiggestMuzzleFlashStart5:
+        //     MZ00 G 1 BRIGHT A_GunFlash();
+        //     TNT1 A 0 A_Jump(256, "BiggestMuzzleFlashEnd1", "BiggestMuzzleFlashEnd2");
+        //     STOP;
+        // BiggestMuzzleFlashStart6:
+        //     MZ00 H 1 BRIGHT A_GunFlash();
+        //     TNT1 A 0 A_Jump(256, "BiggestMuzzleFlashEnd1", "BiggestMuzzleFlashEnd2");
+        //     STOP;
+        // BiggestMuzzleFlashEnd1:
+        //     MZ00 JK 1 BRIGHT A_GunFlash();
+        //     STOP;
+        // BiggestMuzzleFlashEnd2:
+        //     MZ00 IL 1 BRIGHT A_GunFlash();
+        //     STOP;
 
         FlashPunching:
             // 14 frames

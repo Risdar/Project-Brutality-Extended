@@ -647,7 +647,7 @@ class PBX_PowerProtection : PowerProtection
 
 	Default
 	{
-		Powerup.Color "GreenMap"; 
+		Powerup.Color "PaleTurquoise1"; 
 		Damagefactor "Normal", 0.25;
 	}
 

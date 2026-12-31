@@ -52,10 +52,8 @@ extend class PBX_Injector
 		// Metal Sniper
 		if(!CheckFlag(FLAG_CHAINGUN, DisablePBX_MetalSniper))
 		{
-			handler.InjectSpawn('PB_MGSpawnerT3', 'PBX_MetalSniper', 255, 1);
-
-			handler.InjectSpawn('PB_UpgradeSpawnerT4', 'MetalSniper_Upgrade', 255, 1);
-			handler.InjectSpawn('PB_MGSpawnerT4', 'MetalSniper_Upgrade', 255, 1);
+			handler.InjectSpawn('PB_MGSpawnerT4', 'PBX_MetalSniper', 255, 1);
+			handler.InjectSpawn('PB_UpgradeSpawnerT4', 'PBX_MetalSniper', 255, 1);
 		}
 		// XM21
 		if(!CheckFlag(FLAG_CHAINGUN, DisablePBX_XM21))
@@ -66,7 +64,6 @@ extend class PBX_Injector
 		if(!CheckFlag(FLAG_CHAINGUN, DisablePBX_NeoHMG))
 		{
 			handler.InjectSpawn('PB_MGSpawnerT3', 'PBX_NeoHMG', 255, 1);
-			handler.InjectSpawn('PB_MGSpawnerT4', 'PBX_NeoHMG', 255, 1);
 		}
 		// Super Nailgun
 		if(!CheckFlag(FLAG_CHAINGUN, DisablePBX_SuperNailgun))

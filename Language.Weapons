@@ -206,8 +206,7 @@ PBX_MetalSniper_UpgradeTag          = "Metal Sniper Upgrade";
 PBX_MetalSniper_Tip1                = "You can switch Secondary modes using %s.";
 PBX_MetalSniper_Tip2                = "\ciGrenade Launcher\c- Secondary needs to be primed first by pressing %s and then %s.";
 PBX_MetalSniper_Tip3                = "Opening the \chWeapon Special\c- Wheel when \cdzoomed \c-in will let you select the Advanced Targeting Scope Modes.";
-
-PBX_MetalSniperUpgrade_Tip1         = "Firing the Resonance Ammo at an Arachnotron shield will detonate it and \cnstun\c- nearby enemies.";
+PBX_MetalSniper_Tip4                = "Firing the Resonance Ammo at an Arachnotron shield will detonate it and \cnstun\c- nearby enemies.";
 
 // Crossbow Ballista
 PBX_CrossbowBallista_Pickup         = "Crossbow (Slot 4)";
@@ -476,10 +475,11 @@ PBX_Scope1                          = "\cdSmart Scope \c-Deactivated";
 PBX_Scope2                          = "\cdSmart Scope \c-Partial";
 PBX_Scope3                          = "\cdSmart Scope \c-Full";
 
-PBX_nvgOnWW                         = "Enable \cdInfrared";
-PBX_nvgOffWW                        = "Disable \cdInfrared";
-PBX_nvgOn                           = "\cdInfrared \c-Activated";
-PBX_nvgOff                          = "\cdInfrared \c-Deactivated";
+PBX_nvgOnWW                         = "Enable \cdNVG";
+PBX_nvgOffWW                        = "Disable \cdNVG";
+PBX_nvgOn                           = "\cdNVG \c-Activated";
+PBX_nvgOff                          = "\cdNVG \c-Deactivated";
+PBX_nvgAlready                       = "You Already Have a \cdNight Vision Goggles\c-";
 
 PBX_DisableUpgrade                  = "You can bypass this requirement by disabling the upgrade in the Addon Spawner Settings.";
 

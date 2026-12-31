@@ -385,3 +385,28 @@ object PBX_DroppedHelmetItem
     frame 3BOND { light DroppedHelm3 }
     frame 3BONE { light DroppedHelm4 }
 }
+
+// Keys
+flickerlight YellowFlickerLight
+{
+    color 0.6 0.6 0.0
+    size 50
+    secondarySize 60
+	chance 0.99
+}
+
+flickerlight BlueFlickerLight
+{
+    color 0.0 0.0 1.0
+    size 50
+    secondarySize 60
+	chance 0.99
+}
+
+flickerlight RedFlickerLight
+{
+    color 1.0 0.3 0.3
+    size 50
+    secondarySize 60
+	chance 0.99
+}

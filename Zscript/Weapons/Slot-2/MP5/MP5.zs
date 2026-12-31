@@ -45,8 +45,6 @@ class PBX_MP5 : PBX_WeaponBase
 
 //////////////////////////// VARIABLES ////////////////////////////////////////////////////////////////////////////////////
     int mFireMode;
-    int mBurstCount;
-	bool mSemiClear;
 
     const MAGAZINE_SIZE = 50;
 
@@ -100,13 +98,7 @@ class PBX_MP5 : PBX_WeaponBase
         switch(getFireMode())
         {
             case SELECT_SEMI:
-                // Track button release
-                if(!(player.cmd.buttons & BT_ATTACK))
-                    invoker.mSemiClear = true;
-                // Refire only if button was released and pressed again
-                if(invoker.mSemiClear && PlayerPressedOnce(BT_ATTACK))
-                    return resolvestate("Fire");
-                return A_DoPBWeaponAction(WRF_ALLOWRELOAD | WRF_NOFIRE | WRF_NOPRIMARY);
+                return PBX_CheckButtonRelease();
 
             case SELECT_BURST:
                 break;
@@ -163,18 +155,6 @@ class PBX_MP5 : PBX_WeaponBase
 	}
     
     private
-    action void setBurstCount(int set)
-    {
-        invoker.mBurstCount = set;
-    }
-
-    private
-    action bool getBurst()
-    {
-        return invoker.mBurstCount < 3 && getFireMode() == SELECT_BURST;
-    }
-
-    private
     action state handleWheel()
     {
         A_TakeInventory("GoWeaponSpecialAbility", 1);
@@ -200,7 +180,7 @@ class PBX_MP5 : PBX_WeaponBase
                 break;
 
             case TOGGLE_LASER:
-                PBX_ToggleLaserSight(skipPlaySound:true);
+                PBX_ToggleLaserSight(playsound:false);
                 break;
         }
 
@@ -350,19 +330,19 @@ class PBX_MP5 : PBX_WeaponBase
 				PB_SetRoll(0);
 				A_ZoomFactor(1.0);
             }
-			TNT1 A 0 setBurstCount(0);
+			TNT1 A 0 PBX_ResetBurstCount();
         FireLoop:
             TNT1 A 0 PB_JumpIfNoAmmo();
 			CONT B 1 BRIGHT fireweapon();
 			XIMA A 1 bright A_ZoomFactor(0.98);
 			XIMA B 1 bright A_ZoomFactor(1.0);
 			TNT1 A 0 A_JumpIf(getFireMode() == SELECT_SEMI, "FireEnd");
-			TNT1 A 0 A_JumpIf(getBurst(), "FireLoop");
+			TNT1 A 0 A_JumpIf(PBX_GetBurstCount() < 3 && getFireMode() == SELECT_BURST, "FireLoop");
         FireEnd:
-			TNT1 A 0 setBurstCount(0);
+			TNT1 A 0 PBX_ResetBurstCount();
 			XIMA C 1 bright MP5_Refire();
 			CONT AAA 1 MP5_Cooldown();
-			TNT1 A 0 { invoker.mSemiClear = false; }
+			TNT1 A 0 PBX_ResetButtonCheck();
             goto Ready3;
 
         Fire2:
@@ -371,18 +351,18 @@ class PBX_MP5 : PBX_WeaponBase
                 A_SetCrosshair(-1);
 				PB_SetRoll(0);
 			}
-			TNT1 A 0 setBurstCount(0);
+			TNT1 A 0 PBX_ResetBurstCount();
         Fire2Loop:
             TNT1 A 0 PB_JumpIfNoAmmo();
 			ISSA G 1 BRIGHT fireweapon();
 			ISSA H 1 bright;
 			ISSA I 1 bright;
-			TNT1 A 0 A_JumpIf(getBurst(), "Fire2Loop");
+			TNT1 A 0 A_JumpIf(PBX_GetBurstCount() < 3 && getFireMode() == SELECT_BURST, "Fire2Loop");
         Fire2End:
-			TNT1 A 0 setBurstCount(0);
+			TNT1 A 0 PBX_ResetBurstCount();
 			ISSA J 1 bright MP5_Refire();
 			ISSA FFF 1 MP5_Cooldown();
-			TNT1 A 0 { invoker.mSemiClear = false; }
+			TNT1 A 0 PBX_ResetButtonCheck();
             goto Ready2;
   
 //////////////////////////// ALT FIRE ////////////////////////////////////////////////////////////////////////////////////

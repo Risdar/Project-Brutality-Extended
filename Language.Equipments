@@ -29,34 +29,34 @@ PBX_EXPRCHRG_PICKUP = "You got a Pack of Experimental Explosive Charges";
 // Swarm
 PBX_SWARMCHR_TAG = "Swarm Charge";
 PBX_SWARMCHR_WHEEL = "Equipment Selected: \ciSwarm Charge";
-PBX_SWARMCHR_OUT = "No \ciSwarm Charges\c- Reamining";
+PBX_SWARMCHR_OUT = "No \ciSwarm Charges\c- Remaining";
 
 // Acid
 PBX_ACIDCHR_TAG = "Acid Charge";
 PBX_ACIDCHR_WHEEL = "Equipment Selected: \cdAcid Charge";
-PBX_ACIDCHR_OUT = "No \cdAcid Charges\c- Reamining";
+PBX_ACIDCHR_OUT = "No \cdAcid Charges\c- Remaining";
 
 // Laser
 PBX_LASERCHR_TAG = "Laser Charge";
 PBX_LASERCHR_WHEEL = "Equipment Selected: \cgLaser Charge";
-PBX_LASERCHR_OUT = "No \cgLaser Charges\c- Reamining";
+PBX_LASERCHR_OUT = "No \cgLaser Charges\c- Remaining";
 
 //////////////////////////// TRIPMINE ///////////////////////////////////////////////////////////////////////////////
 PBX_TRIPMINE_TAG = "Trip Mine";
 PBX_TRIPMINE_WHEEL = "Equipment Selected: \cgTrip Mine";
-PBX_TRIPMINE_OUT = "No \cgTrip Mines\c- Reamining";
+PBX_TRIPMINE_OUT = "No \cgTrip Mines\c- Remaining";
 
 //////////////////////////// CHAOS GRENADE ///////////////////////////////////////////////////////////////////////////////
 PBX_CHAOSGREN_TAG = "Chaos Grenade";
 PBX_CHAOSGREN_WHEEL = "Equipment Selected: \ctChaos Grenade";
-PBX_CHAOSGREN_OUT = "No \ctChaos Grenades\c- Reamining";
+PBX_CHAOSGREN_OUT = "No \ctChaos Grenades\c- Remaining";
 
 PBX_CHAOSGREN_TIP = "Chaos Grenades will trigger infights";
 
 //////////////////////////// JETPACK ///////////////////////////////////////////////////////////////////////////////
 PBX_JETPACK_TAG = "Jet Pack";
 PBX_JETPACK_WHEEL = "Equipment Selected: \ciJet Pack";
-PBX_JETPACK_OUT = "No \ciFuel Ammo\c- Reamining";
+PBX_JETPACK_OUT = "No \ciFuel Ammo\c- Remaining";
 
 PBX_JETPACK_PICKUP          = "You Found a Jetpack";
 PBX_JETPACK_NOFUEL          = "Fuel Depleted";
@@ -67,7 +67,7 @@ PBX_JetPack_Tip1            = "While active the jetpack uses %d fuel every secon
 //////////////////////////// CHAOS GRENADE ///////////////////////////////////////////////////////////////////////////////
 PBX_VOIDGREN_TAG = "Void Grenade";
 PBX_VOIDGREN_WHEEL = "Equipment Selected: \ctVoid Grenade";
-PBX_VOIDGREN_OUT = "No \ctVoid Grenades\c- Reamining";
+PBX_VOIDGREN_OUT = "No \ctVoid Grenades\c- Remaining";
 
 //////////////////////////// GASMASK ///////////////////////////////////////////////////////////////////////////////
 PBX_GASMASK_TAG = "Gas Mask";
@@ -89,22 +89,40 @@ PBX_CLOAK_PICKUP = "You Found an Active Cloak Suit (Equipment)";
 
 //////////////////////////// IFAK ///////////////////////////////////////////////////////////////////////////////
 PBX_IFAK_TAG = "Individual First Aid Kit";
-PBX_IFAK_WHEEL = "Equipment Selected: \cyIFAK (+25)";
+PBX_IFAK_WHEEL = "Equipment Selected: \cyIFAK (+25 HP)";
 PBX_IFAK_OUT = "No \cyIFAKs\c- Remaining";
 
 PBX_IFAK_PICKUP = "You Found an Individual First Aid Kit (IFAK)";
 
 //////////////////////////// BANDAGES ///////////////////////////////////////////////////////////////////////////////
 PBX_BANDAGES_TAG = "Bandages";
-PBX_BANDAGES_WHEEL = "Equipment Selected: \cjBandages (+10)";
-PBX_BANDAGES_OUT = "No \cjBandages\c- Reamining";
+PBX_BANDAGES_WHEEL = "Equipment Selected: \cjBandages (+10 HP)";
+PBX_BANDAGES_OUT = "No \cjBandages\c- Remaining";
 
 PBX_BANDAGES_PICKUP = "You Found some Bandages";
 
 //////////////////////////// STIMPACKS ///////////////////////////////////////////////////////////////////////////////
 PBX_STIMPACK_TAG = "Stimpack";
-PBX_STIMPACK_WHEEL = "Equipment Selected: \cvStimpack \n\n(10 Seconds Healing)";
-PBX_STIMPACK_OUT = "No \cvStimpacks\c- Reamining";
+PBX_STIMPACK_WHEEL = "Equipment Selected: \cvStimpack\c- \n\n(15 Seconds Regen)";
+PBX_STIMPACK_OUT = "No \cvStimpacks\c- Remaining";
 
 PBX_STIMPACK_PICKUP = "You Found a Stimpack";
 PBX_STIMPACK_ALREADYREGEN = "\cvRegeneration\c- is already in effect";
+
+//////////////////////////// NVG ///////////////////////////////////////////////////////////////////////////////
+PBX_NVG_TAG = "Night Vision Goggles";
+PBX_NVG_WHEEL = "Equipment Selected: \cvNight Vision Goggles";
+PBX_NVG_OUT = "No \cvNVG\c- Battery Remaining";
+PBX_NVG_ALREADY = "An \cvNVG\c- is already active";
+
+PBX_NVG_ON    = "\cvNVG \c-Activated";
+PBX_NVG_OFF   = "\cvNVG \c-Deactivated";
+
+PBX_NVG_PICKUP = "You Found a pair of Night Vision Goggles";
+
+//////////////////////////// PAINKILLERS ///////////////////////////////////////////////////////////////////////////////
+PBX_PAINKILLER_TAG = "Pa1nkillers";
+PBX_PAINKILLER_WHEEL = "Equipment Selected: \chPainkillers\c- \n\n(12 Seconds Damage Reduction)";
+PBX_PAINKILLER_OUT = "No \chPainkillers\c- Remaining";
+
+PBX_PAINKILLER_PICKUP = "You Found some Painkillers";

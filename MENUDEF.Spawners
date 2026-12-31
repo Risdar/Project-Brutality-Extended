@@ -162,6 +162,7 @@ AddOptionMenu "AddonHealthArmorSpawns" after "STIMT1"
 {
     FlagOption    "$PBX_EQUIPMENTS_Bandages",                 "PBX_SPAWN_FLAGS_EQUIPMENTS",   "OffOn", 11, "PBX_MODULE_WEAPONS"
     FlagOption    "$PBX_EQUIPMENTS_Stimpacks",                "PBX_SPAWN_FLAGS_EQUIPMENTS",   "OffOn", 12, "PBX_MODULE_WEAPONS"
+    FlagOption    "$PBX_EQUIPMENTS_Painkillers",              "PBX_SPAWN_FLAGS_EQUIPMENTS",   "OffOn", 14, "PBX_MODULE_WEAPONS"
 }
 
 // TIER 2
@@ -182,6 +183,13 @@ AddOptionMenu "AddonHealthArmorSpawns" after "MEDIT2"
 AddOptionMenu "AddonPowerupSpawns" after "SUITT1"
 {
     FlagOption    "$PBX_EQUIPMENTS_GasMask",                    "PBX_SPAWN_FLAGS_EQUIPMENTS",    "OffOn", 8, "PBX_MODULE_EQUIPMENTS"
+}
+
+// INFRARED /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+// TIER 3
+AddOptionMenu "AddonPowerupSpawns" after "LITET3"
+{
+    FlagOption    "$PBX_EQUIPMENTS_NVG",                    "PBX_SPAWN_FLAGS_EQUIPMENTS",    "OffOn", 13, "PBX_MODULE_EQUIPMENTS"
 }
 
 // SHELLBOX /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

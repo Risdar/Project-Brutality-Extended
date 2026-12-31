@@ -1,0 +1,6 @@
+STARTUPTITLE = "Project Brutality Extended"
+STARTUPCOLORS = "FF2400", "000000" 
+STARTUPSONG = "music/startup.ogg"
+STARTUPTYPE = "Hexen" 
+NoRandomPlayerClass = True 
+DiscordAppID="1197377121773948978"

@@ -12,10 +12,10 @@ extend class PBX_WeaponBase
     }
 
     // Call in wherever the function to handle the weapon special is located
-    action void PBX_ToggleSmartScope()
+    action void PBX_ToggleSmartScope(bool playsound = true)
     {
         invoker.mSmartScopeMode = (invoker.mSmartScopeMode + 1) % 3;
-        A_StartSound("MS/Button", CHAN_WEAPON, CHANF_OVERLAP, 1.0);
+        if(playsound) A_StartSound("MS/Button", CHAN_WEAPON, CHANF_OVERLAP, 1.0);
         A_SetBlend(0x00a100, 0.2, 3);
         switch(PBX_GetSmartScopeMode())
         {
@@ -190,7 +190,8 @@ class PBX_ScopeHandler : EventHandler
 	override void UITick()
 	{
         let plr = players[consoleplayer].mo;
-		if(!plr || !plr.FindInventory("Zoomed"))
+        let weap = PBX_WeaponBase(players[consoleplayer].readyweapon);
+		if(!plr || !weap || !weap.PBX_CheckADS())
 		{
 			mCanDraw = false;
 		}
@@ -241,13 +242,13 @@ class PBX_ScopeHandler : EventHandler
 		}
 
         let plr = players[consoleplayer].mo;
-        if(!plr || !(plr.player.ReadyWeapon is "PBX_WeaponBase") || !plr.FindInventory("Zoomed"))
+        if(!plr || !(plr.player.ReadyWeapon is "PBX_WeaponBase"))
 		{
 			return false;
 		}
 
 		let weap = PBX_WeaponBase(plr.player.ReadyWeapon);
-		if(!weap || !weap.IsScopedWeapon()) 
+		if(!weap || !weap.IsScopedWeapon() || !weap.PBX_CheckADS()) 
 		{
 			return false;
 		}
@@ -271,7 +272,7 @@ class PBX_ScopeHandler : EventHandler
     {
         PlayerInfo player = players[e.Player];
         let wpn = PBX_WeaponBase(player.ReadyWeapon);
-        if(!wpn || !wpn.IsScopedWeapon() || !player.mo || !player.mo.FindInventory("Zoomed")) 
+        if(!wpn || !wpn.IsScopedWeapon() || !player.mo || !wpn.PBX_CheckADS()) 
 		{
 			return;
 		}
