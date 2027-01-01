@@ -10,8 +10,6 @@ PBX_DPurpleArmor_duration = "Dark Purple Armor Infinite Ammo Duration";
 PBX_LGreenArmor_duration = "Light Green Armor Second Chance Duration";
 PBX_ARMORS_PINK_DURATION = "Pink Armor Stun Debuff Duration";
 
-PBX_ARMORS_MENU_RESET_DURATIONS = "Reset PBX Armors Durations";
-
 PBX_ARMORS_SWAP = "Swap Armors";
 
 //////////////////////////// ARMORS ///////////////////////////////////////////////////////////////////////////////

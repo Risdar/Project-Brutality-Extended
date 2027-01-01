@@ -141,6 +141,11 @@ server bool PBX_CVAR_LASER_SIGHT_BEAM = true;
 server int PBX_COOLDOWN_MEATHOOK = 3;
 server int PBX_COOLDOWN_COIN = 5;
 
+// NVG
+user float PBX_CVAR_NVG_HUE = 0.5;
+user float PBX_CVAR_NVG_SAT = 0.5;
+user float PBX_CVAR_NVG_LUM = 0.5;
+
 //////////////// ARMORS /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 server int PBX_WhiteArmor_duration    = 60;
 server int PBX_DemonArmor_duration    = 60;

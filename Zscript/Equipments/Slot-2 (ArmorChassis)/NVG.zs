@@ -108,12 +108,18 @@ class PBX_Infrared_White : PowerTorch
 				exposureadjust = clamp(exposureadjust * 0.95,sectorlightlevel,255);
 			if(exposureadjust < sectorlightlevel)
 				exposureadjust = clamp(exposureadjust * 1.05,0.05,sectorlightlevel);
+
+			vector3 hsl = (
+				CVar.GetCVar("PBX_CVAR_NVG_HUE", Owner.Player).GetFloat(),
+				CVar.GetCVar("PBX_CVAR_NVG_SAT", Owner.Player).GetFloat(),
+				CVar.GetCVar("PBX_CVAR_NVG_LUM", Owner.Player).GetFloat()
+			);
 			
 			Shader.SetEnabled(Owner.Player,"NightVision",true);
 			Shader.SetUniform1f(Owner.Player, "NightVision", "timer", Level.time / 6.0);
 			Shader.SetUniform1f(Owner.Player, "NightVision", "exposure", 1 + (exposureadjust * exposureadjust / 8.0) * CVar.GetCVar("pb_nightvision_exposure",Owner.Player).GetFloat());
 			Shader.SetUniform1f(Owner.Player, "NightVision", "darken", 1);
-			Shader.SetUniform3f(Owner.Player, "NightVision", "hsl", (0.5, 0.5, 0.5));
+			Shader.SetUniform3f(Owner.Player, "NightVision", "hsl", hsl);
 		}
 		else
 		{

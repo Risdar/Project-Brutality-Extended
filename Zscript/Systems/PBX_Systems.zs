@@ -81,6 +81,7 @@ class PBX_Handler : EventHandler
 		checkShoulderCannon(e,pmo);		
 	}
 
+    private
 	void checkShoulderCannon(ConsoleEvent e, PlayerPawn pmo)
 	{
 		let cannon = PBX_ShoulderCannon(pmo.FindInventory("PBX_ShoulderCannon"));
@@ -96,6 +97,159 @@ class PBX_Handler : EventHandler
 		}
 	}
 
+}
+
+// TBH I DONT KNOW HOW EXPENSIVE ALL THESE GETCVAR CALLS WILL BE
+class PBX_CVAR_Handler : StaticEventHandler
+{
+    override void NetworkProcess(ConsoleEvent e)
+	{
+        if(e.Name ~== "PBX_ResetHUD")
+            PBX_ResetHUDCVAR(e.Player);
+        else if(e.Name ~== "PBX_ResetWeaponsDurations")
+            PBX_ResetWeaponsCVAR(e.Player);
+        else if(e.Name ~== "PBX_ResetEquipmentsCVARs")
+            PBX_ResetEquipmentsCVAR(e.Player);
+        else if(e.Name ~== "PBX_ResetArmorsCVARs")
+            PBX_ResetArmorsCVAR(e.Player);
+        else if(e.Name ~== "PBX_ResetPowerupsCVARs")
+            PBX_ResetPowerupsCVAR(e.Player);
+        else if(e.Name ~== "PBX_ResetItemsCVARs")
+            PBX_ResetItemsCVAR(e.Player);
+	}
+
+    private 
+    void PBX_ResetHUDCVAR(int playerNum)
+    {
+        // Concat magic
+        static const String hudPrefixes[] =
+        {
+            "PBX_CVAR_HUD_WEAPON_",
+            "PBX_CVAR_HUD_WEAPON_MODE_HUD_",
+            "PBX_CVAR_HUD_ARMOR_"
+        };
+
+        static const String hudSuffixes[] =
+        {
+            "X", "Y", "SCALE", "ALPHA", "BOX_W", "BOX_H"
+        };
+
+        for (int i = 0; i < hudPrefixes.Size(); i++)
+        {
+            for (int j = 0; j < hudSuffixes.Size(); j++)
+                ResetCVar(hudPrefixes[i]..hudSuffixes[j], playerNum);
+        }
+
+        SetCVarInt("PBXCore_HudFlags", 0, playerNum);
+    }
+
+    private 
+    void PBX_ResetWeaponsCVAR(int playerNum)
+    {
+        static const String weaponCVars[] =
+        {
+            "PBX_COOLDOWN_COIN",
+            "PBX_CVAR_SECRET_WEAPONS_SPAWN_CHANCE",
+            "PBX_COOLDOWN_MEATHOOK"
+        };
+
+        for (int i = 0; i < weaponCVars.Size(); i++)
+        {
+            ResetCVar(weaponCVars[i], playerNum);
+        }
+    }
+
+    private 
+    void PBX_ResetEquipmentsCVAR(int playerNum)
+    {
+        static const String equipmentCVars[] =
+        {
+            "PBX_JetPack_FuelUse", "PBX_CVAR_NVG_HUE",
+            "PBX_CVAR_NVG_SAT", "PBX_CVAR_NVG_LUM"
+        };
+
+        for (int i = 0; i < equipmentCVars.Size(); i++)
+        {
+            ResetCVar(equipmentCVars[i], playerNum);
+        }
+    }
+
+    private 
+    void PBX_ResetArmorsCVAR(int playerNum)
+    {
+        static const String armorCVars[] =
+        {
+            "PBX_WhiteArmor_duration", "PBX_DemonArmor_duration",
+            "PBX_CyanArmor_duration", "PBX_DPurpleArmor_duration",
+            "PBX_LGreenArmor_duration", "PBX_PinkDebuff_duration"
+        };
+
+        for (int i = 0; i < armorCVars.Size(); i++)
+        {
+            ResetCVar(armorCVars[i], playerNum);
+        }
+    }
+
+    private 
+    void PBX_ResetPowerupsCVAR(int playerNum)
+    {
+        static const String powerupCVars[] =
+        {
+            "pbx_adrenaline_duration", "pbx_invistaint_duration",
+            "pbx_deflect_duration", "pbx_electaura_duration",
+            "pbx_goldinv_duration", "pbx_buddha_duration",
+            "pbx_drain_duration", "pbx_flight_duration",
+            "pbx_terror_duration", "pbx_highjump_duration",
+            "pbx_infammo_duration", "pbx_protect_duration",
+            "pbx_reflect_duration", "pbx_regen_duration",
+            "pbx_timefreeze_duration", "pbx_taintregen_duration",
+            "pbx_frostaura_duration", "pbx_fireaura_duration"
+        };
+
+        for (int i = 0; i < powerupCVars.Size(); i++)
+        {
+            ResetCVar(powerupCVars[i], playerNum);
+        }
+    }
+
+    private 
+    void PBX_ResetItemsCVAR(int playerNum)
+    {
+        SetCVarInt("PBX_SPAWN_FLAGS_ITEMS", 0, playerNum);
+
+        static const String itemCVars[] =
+        {
+            "PBX_CVAR_SC_START", "PBX_SC_UseAmmo",
+            "PBX_SC_FlameBelchAmmoUse", "PBX_SC_IceBombAmmoUse"
+        };
+
+        for (int i = 0; i < itemCVars.Size(); i++)
+        {
+            ResetCVar(itemCVars[i], playerNum);
+        }
+    }
+
+    private 
+    void ResetCVar(String cvarName, int playerNum)
+	{
+		CVar cv = CVar.GetCVar(cvarName, players[playerNum]);
+		if(cv) 
+        {
+            console.printf("ResetCVAR Called");
+            cv.ResetToDefault();
+        }
+	}
+
+	private 
+    void SetCVarInt(String cvarName, int value, int playerNum)
+	{
+		CVar cv = CVar.GetCVar(cvarName, players[playerNum]);
+		if(cv) 
+        {
+            console.printf("SetCVarInt Called");
+            cv.SetInt(value);
+        }
+	}
 }
 
 // TO DO: Seems like this doesnt work anymore lol, gotta fix it later

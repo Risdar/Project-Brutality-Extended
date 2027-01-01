@@ -19,8 +19,6 @@ PBX_POWERUPS_FROST_AURA = "Frost Aura Duration";
 PBX_POWERUPS_FIRE_AURA = "Fire Aura Duration";
 PBX_POWERUPS_ADRENALINE_DURATION = "Adrenaline Duration";
 
-PBX_POWERUPS_MENU_RESET_DURATIONS = "Reset PBX Powerups Durations";
-
 //////////////////////////// POWERUPS ///////////////////////////////////////////////////////////////////////////////
 MEGABERSERK_PICKUP_LOW  = "Mega Berserk Pack (+%u much needed HP)";
 MEGABERSERK_PICKUP      = "Mega Berserk Pack (+%u HP)";

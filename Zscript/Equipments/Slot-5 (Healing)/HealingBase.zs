@@ -16,7 +16,7 @@ class PBX_HealingBase : PBX_Equipment abstract
 
     override bool UseEquipment() 
 	{
-		if(owner.CountInv(AmmoType) >= ammoUse && owner.player.health <= 100) 
+		if(owner.CountInv(AmmoType) >= ammoUse && owner.player.health < 100) 
 		{
 			Use(false);
 			return true;

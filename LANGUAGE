@@ -24,44 +24,14 @@ PBX_MENU_GENERAL = "\cf⍟\c- PBX Settings";
 PBX_MENU_GAMEPLAY = "\ck✜\c- Gameplay Settings";
 PBX_MENU_HUD = "\cv₪\c- HUD Settings";
 PBX_MENU_WEAPONS = "\cg☠\c- Weapons Settings";
+PBX_MENU_EQUIPMENTS = "\ca∇\c- Equipments Settings";
 PBX_MENU_ARMORS = "\cd⛨\c- Armors Settings";
 PBX_MENU_POWERUPS = "\cx⚙\c- Powerups Settings";
 PBX_MENU_ITEMS = "\ci⟁\c- Items Settings";
 
 PBX_MENU_PRESETS = "\co✦\c- Presets";
 
-//////////////////////////// WEAPONS MENU ///////////////////////////////////////////////////////////////////////////////
-PBX_MENU_ENABLE_KEEPWEAPONS = "Keep Unupgraded Weapons";
-TIP_PBX_CVAR_KEEP_WEAPONS = "Keep unupgraded weapons (PBX Weapons Only)";
-
-PBX_MENU_ASSAULT_RIFLE_START = "Start with the BDP Rifle";
-TIP_PBX_CVAR_ASSAULT_RIFLE_START   = "Start the game with the Platinum Rifle";
-
-PBX_MENU_CROSSBOW_START = "Start with the Crossbow Ballista";
-TIP_PBX_CVAR_CROSSBOW_START    = "Start the game with the Crossbow Ballista";
-
-PBX_MENU_LASER_SIGHT_BEAM = "Laser Sights Show Beam";
-TIP_PBX_CVAR_LASER_SIGHT_BEAM = "Draw the Beam for Laser Sights, may impact performace";
-
-//////////////////////////// SECRET WEAPONS ///////////////////////////////////////////////////////////////////////////////
-PBX_MENU_SECRET_WEAPONS = "Enable Secret Weapons";
-PBX_MENU_SECRET_WEAPONS_SPAWN_CHANCE = "Secret weapon spawn chance (Default is 5)";
-TIP_PBX_CVAR_SECRET_WEAPONS_SPAWN_CHANCE = "How frequent should the secret weapons spawn (In Percent)";
-
-//////////////////////////// WEAPONS CACHE ///////////////////////////////////////////////////////////////////////////////
-PBX_MENU_WEAPONS_CACHE = "Enable Weapons Cache";
-PBX_MENU_WEAPONS_CACHE_SPAWN_CHANCE = "Weapons Cache spawn chance (Default is 25)";
-TIP_PBX_CVAR_SECRET_WEAPONS_SPAWN_CHANCE = "How frequent should Weapons Caches spawn (In Percent)";
-
-//////////////////////////// WEAPON DURATIONS ///////////////////////////////////////////////////////////////////////////////
-PBX_MENU_COOLDOWN_MEATHOOK = "CSSG's Meathook Cooldown";
-TIP_PBX_COOLDOWN_MEATHOOK    = "CSSG's Meathook cooldown (In Seconds)";
-
-PBX_MENU_COOLDOWN_COIN = "Thrown Coin's Cooldown";
-
-PBX_MENU_JETPACK_FUEL_USE = "Jet Pack Fuel Use";
-
-PBX_MENU_COOLDOWN_RESET = "Reset Cooldowns";
+PBX_MENU_RESET_TO_DEFAULT = "Reset to Default";
 
 //////////////////////////// HUD ///////////////////////////////////////////////////////////////////////////////
 PBX_MENU_HUD_WEAPONHUD = "Enable Weapon HUD";
@@ -74,14 +44,9 @@ PBX_MENU_HUD_VERTICAL = "Vertical (Y)";
 PBX_MENU_HUD_SCALE = "Scale";
 PBX_MENU_HUD_TRANSPARENCY = "Transparency";
 
-PBXCORE_HUD_RESET = "Enable Every PBX HUD Element";
-PBXCORE_WEAPONHUD_RESET = "Reset Weapon HUD to Default";
-PBXCORE_WEAPONMODEHUD_RESET = "Reset Weapon Mode HUD to Default";
-PBXCORE_ARMORHUD_RESET = "Reset Armor HUD to Default";
-
 //////////////////////////// GAMEPLAY ///////////////////////////////////////////////////////////////////////////////
 // Key Animation
-PBX_MENU_KEY_ANIMATIONS = "Play an Animation Everytime You Open Locked Doors";
+PBX_MENU_KEY_ANIMATIONS = "Play an Animation Everytime You Open Locked Doors (Experimental)";
 
 // Smart Scavenger
 PBX_MENU_SMARTSCAV = "Enable Smart Scavenger";
