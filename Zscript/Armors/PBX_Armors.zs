@@ -327,7 +327,7 @@ class DPurpleArmor_InfAmmo : PBX_InfiniteAmmoGiver {mixin PBX_Duration_Armors;}
 //         Super.DoEffect();
 
 //         // If there is no armor, destroy
-//         if (!Owner || Owner.CountInv("BasicArmor") <= 0 || Owner.CountInv("PBX_DarkPurpleArmor") <= 0) 
+//         if(!Owner || Owner.CountInv("BasicArmor") <= 0 || Owner.CountInv("PBX_DarkPurpleArmor") <= 0) 
 //         { 
 //             Destroy(); 
 //             return; 
@@ -336,7 +336,7 @@ class DPurpleArmor_InfAmmo : PBX_InfiniteAmmoGiver {mixin PBX_Duration_Armors;}
 //         // Always refill ammo
 //         for (Inventory item = Owner.Inv; item != null; item = item.Inv)
 //         {
-//             if (item is 'Ammo') item.Amount = item.MaxAmount;
+//             if(item is 'Ammo') item.Amount = item.MaxAmount;
 //         }
 //     }
 // }
@@ -490,6 +490,11 @@ class PBX_GrayArmor : PBX_ArmorBase
     override void PostBeginPlay()
     {
         Super.PostBeginPlay();
+
+        if(mAlreadyPickedUp) 
+        {
+            return;
+        }
 
         switch (Random(0, 2))
         {

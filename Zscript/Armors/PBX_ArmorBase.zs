@@ -170,7 +170,7 @@ class PBX_ArmorBase : PB_Armor abstract
 
         // Transfer the values to the spawned armor
         drop.SaveAmount       = curArmor.Amount;
-        drop.SavePercent      = curArmor.SavePercent;
+        drop.SavePercent      = curArmor.SavePercent * 100;
         drop.mDropDelay       = TICRATE; // delay is one second
         drop.mAlreadyPickedUp = true; // so the power is only granted once
         // Toss it forward
