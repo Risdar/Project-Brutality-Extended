@@ -104,23 +104,22 @@ class PBX_CVAR_Handler : StaticEventHandler
 {
     override void NetworkProcess(ConsoleEvent e)
 	{
-        if(e.Name ~== "PBX_ResetHUD")
-            PBX_ResetHUDCVAR(e.Player);
-        else if(e.Name ~== "PBX_ResetWeaponsDurations")
-            PBX_ResetWeaponsCVAR(e.Player);
-        else if(e.Name ~== "PBX_ResetEquipmentsCVARs")
-            PBX_ResetEquipmentsCVAR(e.Player);
-        else if(e.Name ~== "PBX_ResetArmorsCVARs")
-            PBX_ResetArmorsCVAR(e.Player);
-        else if(e.Name ~== "PBX_ResetPowerupsCVARs")
-            PBX_ResetPowerupsCVAR(e.Player);
-        else if(e.Name ~== "PBX_ResetItemsCVARs")
-            PBX_ResetItemsCVAR(e.Player);
+        PBX_ResetALLCVAR(e);
+        PBX_ResetHUDCVAR(e);
+        PBX_ResetWeaponsCVAR(e);
+        PBX_ResetEquipmentsCVAR(e);
+        PBX_ResetArmorsCVAR(e);
+        PBX_ResetPowerupsCVAR(e);
+        PBX_ResetItemsCVAR(e);
 	}
 
     private 
-    void PBX_ResetHUDCVAR(int playerNum)
+    void PBX_ResetHUDCVAR(ConsoleEvent e)
     {
+        if(!(e.Name ~== "PBX_ResetHUD")) return;
+
+        SetCVarInt("PBXCore_HudFlags", 0, e.Player);
+
         // Concat magic
         static const String hudPrefixes[] =
         {
@@ -137,15 +136,15 @@ class PBX_CVAR_Handler : StaticEventHandler
         for (int i = 0; i < hudPrefixes.Size(); i++)
         {
             for (int j = 0; j < hudSuffixes.Size(); j++)
-                ResetCVar(hudPrefixes[i]..hudSuffixes[j], playerNum);
+                ResetCVar(hudPrefixes[i]..hudSuffixes[j], e.Player);
         }
-
-        SetCVarInt("PBXCore_HudFlags", 0, playerNum);
     }
 
     private 
-    void PBX_ResetWeaponsCVAR(int playerNum)
+    void PBX_ResetWeaponsCVAR(ConsoleEvent e)
     {
+        if(!(e.Name ~== "PBX_ResetWeaponsDurations")) return;
+
         static const String weaponCVars[] =
         {
             "PBX_COOLDOWN_COIN",
@@ -155,13 +154,15 @@ class PBX_CVAR_Handler : StaticEventHandler
 
         for (int i = 0; i < weaponCVars.Size(); i++)
         {
-            ResetCVar(weaponCVars[i], playerNum);
+            ResetCVar(weaponCVars[i], e.Player);
         }
     }
 
     private 
-    void PBX_ResetEquipmentsCVAR(int playerNum)
+    void PBX_ResetEquipmentsCVAR(ConsoleEvent e)
     {
+        if(!(e.Name ~== "PBX_ResetEquipmentsCVARs")) return;
+
         static const String equipmentCVars[] =
         {
             "PBX_JetPack_FuelUse", "PBX_CVAR_NVG_HUE",
@@ -170,13 +171,15 @@ class PBX_CVAR_Handler : StaticEventHandler
 
         for (int i = 0; i < equipmentCVars.Size(); i++)
         {
-            ResetCVar(equipmentCVars[i], playerNum);
+            ResetCVar(equipmentCVars[i], e.Player);
         }
     }
 
     private 
-    void PBX_ResetArmorsCVAR(int playerNum)
+    void PBX_ResetArmorsCVAR(ConsoleEvent e)
     {
+        if(!(e.Name ~== "PBX_ResetArmorsCVARs")) return;
+
         static const String armorCVars[] =
         {
             "PBX_WhiteArmor_duration", "PBX_DemonArmor_duration",
@@ -186,13 +189,15 @@ class PBX_CVAR_Handler : StaticEventHandler
 
         for (int i = 0; i < armorCVars.Size(); i++)
         {
-            ResetCVar(armorCVars[i], playerNum);
+            ResetCVar(armorCVars[i], e.Player);
         }
     }
 
     private 
-    void PBX_ResetPowerupsCVAR(int playerNum)
+    void PBX_ResetPowerupsCVAR(ConsoleEvent e)
     {
+        if(!(e.Name ~== "PBX_ResetPowerupsCVARs")) return;
+
         static const String powerupCVars[] =
         {
             "pbx_adrenaline_duration", "pbx_invistaint_duration",
@@ -208,14 +213,16 @@ class PBX_CVAR_Handler : StaticEventHandler
 
         for (int i = 0; i < powerupCVars.Size(); i++)
         {
-            ResetCVar(powerupCVars[i], playerNum);
+            ResetCVar(powerupCVars[i], e.Player);
         }
     }
 
     private 
-    void PBX_ResetItemsCVAR(int playerNum)
+    void PBX_ResetItemsCVAR(ConsoleEvent e)
     {
-        SetCVarInt("PBX_SPAWN_FLAGS_ITEMS", 0, playerNum);
+        if(!(e.Name ~== "PBX_ResetItemsCVARs")) return;
+
+        SetCVarInt("PBX_SPAWN_FLAGS_ITEMS", 0, e.Player);
 
         static const String itemCVars[] =
         {
@@ -225,7 +232,7 @@ class PBX_CVAR_Handler : StaticEventHandler
 
         for (int i = 0; i < itemCVars.Size(); i++)
         {
-            ResetCVar(itemCVars[i], playerNum);
+            ResetCVar(itemCVars[i], e.Player);
         }
     }
 
@@ -297,6 +304,11 @@ class PBX_PrintVersion : StaticEventHandler
 		PrintVersion();
     }
 
+    override void NewGame()
+    {
+        hasPrintedVersion = false;
+    }
+
     private
 	void PrintVersion()
 	{
@@ -309,7 +321,7 @@ class PBX_PrintVersion : StaticEventHandler
         // Dont print the versions if the option is disabled
 		bool disabled;
 		let vr = CVar.GetCVar('PBX_SHOW_VERSION', plr);
-		if(vr) disabled = vr.GetBool(); 
+		if(vr) disabled = !vr.GetBool(); 
         if(disabled) return;
 
         // Print the Core version

@@ -2,6 +2,7 @@
 [enu default]
 //////////////////////////// GENERAL ///////////////////////////////////////////////////////////////////////////////
 PBX_POWERUPS_GOLDINV_DURATION = "Gold Invulnerability Sphere Duration";
+PBX_POWERUPS_TAINTED_INVISIBILITY = "Black Blur Duration";
 PBX_POWERUPS_TAINTED_REGENERATION = "Tainted Regeneration Duration";
 PBX_POWERUPS_DEFLECT = "Deflect Duration";
 PBX_POWERUPS_BUDDHA = "Buddha Duration";
