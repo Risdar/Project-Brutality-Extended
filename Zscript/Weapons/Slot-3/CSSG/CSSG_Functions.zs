@@ -60,15 +60,6 @@ extend class PBX_CSSG
 		if(pbxplr) pbxplr.StopHook(true);
 	}
 
-	action state CSSG_Ready()
-	{
-		let pbxplr = PBX_PlayerPawn(invoker.owner);
-		if(pbxplr && pbxplr.Grappled)
-			return A_DoPBWeaponAction(WRF_NOSWITCH|WRF_DISABLESWITCH);	
-
-		return A_DoPBWeaponAction();
-	}
-
 	static const string CSSG_ShellsType[] = {
 		"$PBX_CM_BUCKLD2",	"$PBX_CM_SLUGLD2",	"$PBX_CM_FLCHLD2",
 		"$PBX_CM_FLAKLD2",	"$PBX_CM_DGBTLD2",	"$PBX_CM_EXPLLD2",
