@@ -133,7 +133,14 @@ Class PBX_CSSG : PBX_WeaponBase
 			C0ID A 1 {
 				CM_HandleCrosshair();
 				PB_CoolDownBarrel();
-				return CSSG_Ready();
+
+				// let pbxplr = PBX_PlayerPawn(invoker.owner);
+				// if(pbxplr && pbxplr.Grappled)
+				// {
+				// 	return A_DoPBWeaponAction(WRF_NOSWITCH|WRF_DISABLESWITCH);	
+				// }
+
+				return A_DoPBWeaponAction();
 			}
 			loop;
 		
