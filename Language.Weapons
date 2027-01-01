@@ -1,4 +1,33 @@
 [enu default]
+//////////////////////////// MENU ///////////////////////////////////////////////////////////////////////////////
+PBX_MENU_ENABLE_KEEPWEAPONS = "Keep Unupgraded Weapons";
+TIP_PBX_CVAR_KEEP_WEAPONS = "Keep unupgraded weapons (PBX Weapons Only)";
+
+PBX_MENU_ASSAULT_RIFLE_START = "Start with the BDP Rifle";
+TIP_PBX_CVAR_ASSAULT_RIFLE_START   = "Start the game with the Platinum Rifle";
+
+PBX_MENU_CROSSBOW_START = "Start with the Crossbow Ballista";
+TIP_PBX_CVAR_CROSSBOW_START    = "Start the game with the Crossbow Ballista";
+
+PBX_MENU_LASER_SIGHT_BEAM = "Laser Sights Show Beam";
+TIP_PBX_CVAR_LASER_SIGHT_BEAM = "Draw the Beam for Laser Sights, may impact performace";
+
+//////////////////////////// SECRET WEAPONS ///////////////////////////////////////////////////////////////////////////////
+PBX_MENU_SECRET_WEAPONS = "Enable Secret Weapons";
+PBX_MENU_SECRET_WEAPONS_SPAWN_CHANCE = "Secret weapon spawn chance (Default is 5)";
+TIP_PBX_CVAR_SECRET_WEAPONS_SPAWN_CHANCE = "How frequent should the secret weapons spawn (In Percent)";
+
+//////////////////////////// WEAPONS CACHE ///////////////////////////////////////////////////////////////////////////////
+PBX_MENU_WEAPONS_CACHE = "Enable Weapons Cache";
+PBX_MENU_WEAPONS_CACHE_SPAWN_CHANCE = "Weapons Cache spawn chance (Default is 25)";
+TIP_PBX_CVAR_SECRET_WEAPONS_SPAWN_CHANCE = "How frequent should Weapons Caches spawn (In Percent)";
+
+//////////////////////////// WEAPON DURATIONS ///////////////////////////////////////////////////////////////////////////////
+PBX_MENU_COOLDOWN_MEATHOOK = "CSSG's Meathook Cooldown";
+TIP_PBX_COOLDOWN_MEATHOOK    = "CSSG's Meathook cooldown (In Seconds)";
+
+PBX_MENU_COOLDOWN_COIN = "Thrown Coin's Cooldown";
+
 //////////////////////////// GENERAL ///////////////////////////////////////////////////////////////////////////////
 PBX_Weapons_SmartScope_MaxHP        = "Max. HP: %u";
 PBX_Weapons_SmartScope_CurrHP       = "HP: %u";

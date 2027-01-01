@@ -1,5 +1,12 @@
 [enu default]
 
+//////////////////////////// MENU ///////////////////////////////////////////////////////////////////////////////
+PBX_MENU_JETPACK_FUEL_USE = "Jet Pack Fuel Use";
+
+PBX_MENU_NVG_HUE = "Night Vision Hue";
+PBX_MENU_NVG_SAT = "Night Vision Saturation";
+PBX_MENU_NVG_LUM = "Night Vision Lightness";
+
 //////////////////////////// INCENDIARY GRENADE ///////////////////////////////////////////////////////////////////////////////
 PB_INCENDIARYGRENADE_TAG = "Incendiary Grenade";
 PB_INCENDIARYGRENADE_WHEEL = "Equipment Selected: \cgIncendiary Grenade";
