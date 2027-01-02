@@ -104,7 +104,6 @@ class PBX_CVAR_Handler : StaticEventHandler
 {
     override void NetworkProcess(ConsoleEvent e)
 	{
-        PBX_ResetALLCVAR(e);
         PBX_ResetHUDCVAR(e);
         PBX_ResetWeaponsCVAR(e);
         PBX_ResetEquipmentsCVAR(e);
