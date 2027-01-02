@@ -1,9 +1,15 @@
+// Core
 #include "./PBX_Player.zs"
-
-#include "./PBX_Tips.zs"
 #include "./PBX_Menu.zs"
+#include "./PBX_Tips.zs"
+#include "./PBX_ZForms.zs"
 
-#include "./Libraries/Includes.zs"
+// Libraries
+#include "./MathNMixins/Includes.zs" // Mostly from BDP
+#include "./ZForms/Include.zsc"
+#include "./Libraries/PBX_Projector.zs"
+#include "./Libraries/PBX_Lightning.zs" //Lightning Library by jekyllgrim
+#include "./Libraries/PBX_BeamZ.zs" // BEAMZ by Lewis3k
 
 class PBX_Handler : EventHandler
 {

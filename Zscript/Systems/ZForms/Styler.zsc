@@ -1,0 +1,70 @@
+/// A data class used as the return type of [`ZF_Styler.setupOnElement`].
+///
+/// This should be created solely inside that element, and returned from it to indicate what ZForms
+/// should do for the element being set up on.
+class PBX_ZF_StylerSetupResult {
+	/// The object to use as per-element state for the element being set up on.
+	///
+	/// This can be of any class, so it is given the type [`Object`]. The element being set up on
+	/// will then have its styler storage set to this.
+	Object localStorage;
+
+	/// The elements to be added to the element being set up on.
+	///
+	/// Stylers cannot `push` to [`ZF_ElementContainer.elements`], so this array should instead
+	/// be populated.
+	Array<PBX_ZF_Element> elements;
+
+	/// Returns a newly created setup result object.
+	///
+	/// This should always be used to create this class. The returned result will have its
+	/// [`localStorage`] set to the argument, and [`elements`] should be pushed to after creation.
+	static PBX_ZF_StylerSetupResult create(Object localStorage) {
+		let ret = new("PBX_ZF_StylerSetupResult");
+		ret.localStorage = localStorage;
+		return ret;
+	}
+}
+
+/// The base class for element stylers in ZForms.
+///
+/// Elements in ZForms which have more complicated visual behaviour (i.e. buttons, sliders, etc.)
+/// delegate their drawing logic to classes deriving from this one.
+///
+/// The stylers that currently exist in ZForms are [`ZF_ButtonStyler`],
+/// [`ZF_SliderStyler`], [`ZF_DropdownListStyler`] and [`ZF_TextInputStyler`].
+///
+/// Typically the job of an styler is to do the following:
+///
+/// - Add some contained elements to, and set up state on, the element being set up for (see
+/// [`setupOnElement`]).
+///
+/// - Handle an "initial setup" event called `initialSetupDone` (see specific styler derived
+/// classes for more details).
+///
+/// - Handle many "`propChange`" events that represent properties being changed on the animated
+/// element. Note that these are exclusively called after `initialSetupDone`, and won't be called
+/// on initial set up.
+class PBX_ZF_Styler abstract ui {
+	/// Called when an element is created that wanted this styler to be used for it.
+	///
+	/// This method should not try to add the child elements to `elem` directly - it should instead
+	/// add these to the [`elements`](ZF_StylerSetupResult.elements) array in
+	/// [`ZF_StylerSetupResult`], and ZForms' styler machinery will handle adding the elements.
+	///
+	/// Stylers which need to store some state on the elements they manage should do so via
+	/// [`ZF_StylerSetupResult.localStorage`]. Please see [`ZF_StylerSetupResult`] for more
+	/// details.
+	abstract PBX_ZF_StylerSetupResult setupOnElement(PBX_ZF_ElementContainer elem);
+
+	/// Called when an styled element's bounding box changes.
+	///
+	/// The old and new values are accessible via `old` and `new`, and the styler state set up in
+	/// [`setupOnElement`] is given as `storage`.
+	abstract void boxChange(PBX_ZF_ElementContainer elem, PBX_ZF_AABB old, PBX_ZF_AABB new, Object storage);
+
+	/// Called once per frame, before the element draws its children.
+	virtual void preDrawer(PBX_ZF_Element self, double dt) {}
+	/// Called once per frame, after the element draws its children.
+	virtual void postDrawer(PBX_ZF_Element self, double dt) {}
+}

@@ -1,0 +1,718 @@
+/// Represents when in the element order the focus indicator element should be
+/// drawn.
+enum PBX_ZF_FocusPriority {
+	/// The focus indicator will be drawn above every element, besides things drawn explicitly on
+	/// top.
+	PBX_ZF_FocusPriority_AboveAll,
+	/// The focus indicator will be drawn immediately below the focused element.
+	PBX_ZF_FocusPriority_JustBelowFocused,
+	/// The focus indicator will be drawn immediately above the focused element.
+	PBX_ZF_FocusPriority_JustAboveFocused,
+}
+
+/// Properties associated with a menu rather than any element in that menu.
+///
+/// # Properties
+///
+/// | Property | Getter | Setter |
+/// |---|---|---|
+/// | `dimA` | [`getDimA()`](getDimA) | [`setDimA()`](setDimA) |
+/// | `dimR` | [`getDimR()`](getDimR) | [`setDimR()`](setDimR) |
+/// | `dimG` | [`getDimG()`](getDimG) | [`setDimG()`](setDimG) |
+/// | `dimB` | [`getDimB()`](getDimB) | [`setDimB()`](setDimB) |
+class PBX_ZF_MenuProperties : PBX_ZF_PropertyHolder {
+	private double dimA;
+	private double dimR;
+	private double dimG;
+	private double dimB;
+
+	/// Returns the currently-set dim alpha value.
+	double getDimA() { return self.dimA; }
+	/// Sets the dim alpha value.
+	void setDimA(double dimA) { self.dimA = dimA; }
+
+	/// Returns the currently-set dim red value.
+	double getDimR() { return self.dimR; }
+	/// Sets the dim red value.
+	void setDimR(double dimR) { self.dimR = dimR; }
+
+	/// Returns the currently-set dim green value.
+	double getDimG() { return self.dimG; }
+	/// Sets the dim green value.
+	void setDimG(double dimG) { self.dimG = dimG; }
+
+	/// Returns the currently-set dim blue value.
+	double getDimB() { return self.dimB; }
+	/// Sets the dim blue value.
+	void setDimB(double dimB) { self.dimB = dimB; }
+
+	override double getF(Name propName) {
+		switch (propName) {
+		case 'dimA': return self.getDimA();
+		case 'dimR': return self.getDimR();
+		case 'dimG': return self.getDimG();
+		case 'dimB': return self.getDimB();
+		default:
+			throwAbortException("Property `%s` does not exist on menu", propName);
+			return 0.0;
+		}
+	}
+	override void setF(Name propName, double value) {
+		switch (propName) {
+		case 'dimA': self.setDimA(value); break;
+		case 'dimR': self.setDimR(value); break;
+		case 'dimG': self.setDimG(value); break;
+		case 'dimB': self.setDimB(value); break;
+		default:
+			throwAbortException("Property `%s` does not exist on menu", propName);
+			return;
+		}
+	}
+}
+
+/// A class containing defaults that ZForms elements can use to customize
+/// behaviour across an entire menu, avoiding needing to specify them many times.
+class PBX_ZF_MenuDefaults ui {
+	/// The font used in the menu.
+	Font font;
+	/// The text scale used in the menu.
+	double textScale;
+
+	/// The spacing between elements in a vertical [`ZF_StackFrame`].
+	double verticalStackSpacing;
+	/// The spacing between elements in a horizontal [`ZF_StackFrame`].
+	double horizontalStackSpacing;
+	/// Sets both the [`verticalStackSpacing`] and the [`horizontalStackSpacing`]
+	/// to be the same.
+	void setStackSpacing(double spacing) {
+		self.verticalStackSpacing = spacing;
+		self.horizontalStackSpacing = spacing;
+	}
+
+	/// The default left padding in a [`ZF_Padder`].
+	double leftPadderPadding;
+	/// The default right padding in a [`ZF_Padder`].
+	double rightPadderPadding;
+	/// The default top padding in a [`ZF_Padder`].
+	double topPadderPadding;
+	/// The default bottom padding in a [`ZF_Padder`].
+	double bottomPadderPadding;
+	/// Sets all padding values to be the same.
+	void setPadderPadding(double padding) {
+		self.leftPadderPadding = padding;
+		self.rightPadderPadding = padding;
+		self.topPadderPadding = padding;
+		self.bottomPadderPadding = padding;
+	}
+
+	/// The default [`ZF_Easer`] to use for transitions.
+	PBX_ZF_Easer easer;
+	/// How quickly box values (position and size) will transition, in seconds.
+	double boxTransitionTime;
+	/// How quickly alpha values will transition, in seconds.
+	double alphaTransitionTime;
+
+	/// How long scrolling from one position to another takes, in seconds.
+	double smoothScrollDuration;
+}
+
+/// The class to inherit from for defining a menu.
+///
+/// To run a menu, see [`ZF_GenericMenu`], [`ZF_ListMenu`] or [`ZF_OptionMenu`].
+class PBX_ZF_BaseMenu abstract ui {
+	/// The engine menu this menu was made from, if applicable.
+	Menu engineMenu;
+
+	/// The engine status bar this menu was made from, if applicable.
+	BaseStatusBar engineStatusBar;
+
+	/// Default values that elements use.
+	PBX_ZF_MenuDefaults defaults;
+
+	/// The root element, which is always a [`ZF_Sizer`] sized to the screen size.
+	PBX_ZF_Sizer root;
+
+	/// The menu descriptor coming from the spawning menu, if one exists.
+	///
+	/// Can be `NULL`.
+	MenuDescriptor descriptor;
+
+	/// The default elements that are focused when the user hasn't got anything
+	/// focused and presses a navigation button.
+	PBX_ZF_Element focusDefaults[PBX_ZF_NavEventType_FocusChangeCount];
+
+	private PBX_ZF_ElementTreeGlobal globalStore;
+	/// Returns the global state used by ZForms for this menu.
+	PBX_ZF_ElementTreeGlobal getGlobalStore() { return self.globalStore; }
+
+	/// Returns where the mouse position currently is in the menu.
+	Vector2 getMousePos() { return globalStore.mousePos; }
+
+	private void getFocusScreenBox(PBX_ZF_AABB ret) {
+		if (self.globalStore.focus != NULL) {
+			let proxy = self.globalStore.focus.getFocusAABBProxy();
+			if (proxy != NULL) {
+				proxy.getScreenBounds(ret);
+				return;
+			}
+			self.globalStore.focus.getScreenBounds(ret);
+		}
+	}
+
+	/// Sets the currently focused element to be `elem`, as if it came from the
+	/// direction `type`.
+	void setFocus(PBX_ZF_Element elem, PBX_ZF_NavEventType type = PBX_ZF_NavEventType_Tab) {
+		if (!self.focusSystemEnabled) {
+			return;
+		}
+
+		let old = globalStore.focus;
+		globalStore.focus = elem;
+		if (elem != NULL) {
+			elem.beenFocused(type);
+			let proxy = elem.getFocusAABBProxy();
+			if (proxy != NULL) {
+				proxy.makeVisible();
+			} else {
+				elem.makeVisible();
+			}
+		}
+		changeFocusIndicator(old, globalStore.focus);
+		let hiddenBefore = globalStore.focusIndicator == NULL || globalStore.focusIndicator.isHidden();
+		if (globalStore.focusIndicator != NULL) globalStore.focusIndicator.setHidden(elem == NULL);
+
+		if (elem != NULL) {
+			PBX_ZF_AABB box; self.getFocusScreenBox(box);
+			positionFocusIndicator(box.pos, box.size, !hiddenBefore);
+		}
+	}
+	/// Returns the element that is drawn as an indicator of what element is
+	/// focused.
+	PBX_ZF_Element getFocusIndicator() { return globalStore.focusIndicator; }
+	/// Sets the element that is drawn as an indicator of what element is
+	/// focused.
+	void setFocusIndicator(PBX_ZF_Element focusIndicator) { globalStore.focusIndicator = focusIndicator; }
+	/// Moves the focus indicator to a new position and size while handling
+	/// animation behavior correctly.
+	void moveFocusIndicator(Vector2 pos, Vector2 size, bool animate) {
+		let pre = self.getGlobalStore().noTransitions;
+		self.getGlobalStore().noTransitions = !animate;
+		let f = self.getFocusIndicator();
+		f.transition('rawPosX', pos.x);
+		f.transition('rawPosY', pos.y);
+		f.transition('rawWidth', size.x);
+		f.transition('rawHeight', size.y);
+		self.getGlobalStore().noTransitions = pre;
+	}
+
+	/// Returns the focus indicator's priority.
+	///
+	/// See [`ZF_FocusPriority`].
+	PBX_ZF_FocusPriority getFocusPriority() { return globalStore.focusPriority; }
+	/// Sets the focus indicator's priority.
+	///
+	/// See [`ZF_FocusPriority`].
+	void setFocusPriority(PBX_ZF_FocusPriority focusPriority) { globalStore.focusPriority = focusPriority; }
+
+	/// The object used for storing what time it currently is for the menu.
+	PBX_ZF_MenuTime time;
+	/// The timer manager for this menu, which can be used to start timers.
+	PBX_ZF_TimerManager timers;
+	/// The property animation manager for this menu, which can be used to start animations.
+	PBX_ZF_PropertyAnimationManager propertyAnims;
+
+	/// The animatable properties for this menu.
+	PBX_ZF_MenuProperties props;
+
+	private Vector2 baseScreenSize() {
+		return self.globalStore.baseScreenSize;
+	}
+
+	private Vector2 screenSize() {
+		return (Screen.getWidth(), Screen.getHeight());
+	}
+
+	private double lastTime;
+
+	/// The base virtual method you should inherit to create your menu.
+	///
+	/// See the [beginner's tutorial](basic_tutorial.md) for example usage.
+	virtual void init(Menu parent) {
+		if (engineMenu != NULL) {
+			engineMenu.animated = true;
+		}
+		globalStore = new("PBX_ZF_ElementTreeGlobal");
+		globalStore.needsMouseUpdate = true;
+
+		globalStore.quad = new("Shape2D");
+
+		globalStore.quad.pushVertex((0.0, 0.0));
+		globalStore.quad.pushCoord((0.0, 0.0));
+
+		globalStore.quad.pushVertex((1.0, 0.0));
+		globalStore.quad.pushCoord((0.0, 0.0));
+
+		globalStore.quad.pushVertex((0.0, 1.0));
+		globalStore.quad.pushCoord((0.0, 0.0));
+
+		globalStore.quad.pushVertex((1.0, 1.0));
+		globalStore.quad.pushCoord((0.0, 0.0));
+
+		globalStore.quad.pushTriangle(0, 1, 2);
+		globalStore.quad.pushTriangle(1, 3, 2);
+
+		globalStore.commandQueue = new('PBX_ZF_HandlerCommandQueue');
+
+		time = new("PBX_ZF_MenuTime");
+		self.time.currentTime = msTimeF() / 1000.0;
+		timers = new("PBX_ZF_TimerManager");
+		timers.menu = self;
+		timers.time = time;
+		timers.commandQueue = globalStore.commandQueue;
+		propertyAnims = new("PBX_ZF_PropertyAnimationManager");
+		propertyAnims.menu = self;
+		propertyAnims.time = time;
+		propertyAnims.commandQueue = globalStore.commandQueue;
+		props = new("PBX_ZF_MenuProperties");
+		if (globalStore.focusIndicator != NULL) {
+			globalStore.focusIndicator.hide();
+		}
+
+		self.defaults = new("PBX_ZF_MenuDefaults");
+		self.defaults.font = newConsoleFont;
+		self.defaults.textScale = 1.0;
+	}
+
+	/// Sets the "main" element, which is placed as the child of the [`root`] [`ZF_Sizer`]
+	/// element.
+	void setMainElem(PBX_ZF_Element elem, PBX_ZF_AlignType alignment = PBX_ZF_AlignType_Center) {
+		self.lastScreenWidth = Screen.getWidth();
+		self.lastScreenHeight = Screen.getHeight();
+		self.root = elem.inSizer(
+			width: Screen.getWidth(), height: Screen.getHeight(),
+			alignment: alignment
+		);
+		self.globalStore.root = self.root;
+		self.globalStore.needsMouseUpdate = true;
+		self.root.requestTransformChange();
+	}
+
+	/// Called whenever the back button is pressed, so that its behaviour can
+	/// be overridden if needed.
+	///
+	/// Normally this gives all the elements in the tree a chance to override
+	/// it, and if none of them did, it closes this menu.
+	virtual void handleBack() {
+		if (!root.handleBack() && engineMenu != NULL) {
+			engineMenu.close();
+			let m = engineMenu.GetCurrentMenu();
+			engineMenu.MenuSound(m != null ? "menu/backup" : "menu/clear");
+			if (!m) menuDelegate.MenuDismissed();
+		}
+	}
+
+	/// ?doc: hidden
+	virtual bool translateKeyboardEvents() {
+		if (globalStore == NULL) return true;
+		return !globalStore.blockMenuEvent;
+	}
+
+	private int lastScreenWidth;
+	private int lastScreenHeight;
+
+	/// Sets whether the menu is in "debug mode".
+	///
+	/// In "debug mode", a range of effects that are useful for menu developers
+	/// are enabled, including colored element boxes and extra logging.
+	void setDebug(bool debug) {
+		self.globalStore.debug = debug;
+	}
+
+	/// Runs before the menu is drawn.
+	virtual void onPreDrawer(double dt) {}
+
+	/// Runs every tick for a [status bar menu](ZF_StatusBarMenu).
+	virtual void onStatusBarTicker() {}
+
+	private void doLayout() {
+		let start = msTimeF();
+		let p = PBX_ZF_ElementLayoutProxy.create(self.root);
+		PBX_ZF_SizeProposal prop; prop.widthUnspecified = true; prop.heightUnspecified = true;
+		p.place((0, 0), prop);
+		let end = msTimeF();
+		if (self.globalStore.debug && end - start > 0.1) {
+			Console.printf("Layout took %fms", end - start);
+		}
+	}
+
+	/// Flushes the layout system, causing it to calculate if needed, and updates whether
+	/// transitions are disabled to `noTransitions`.
+	///
+	/// This is used, for example, to ensure that if a slider is used to make an element bigger,
+	/// that the element can react to the slider value instantly rather than lagging behind
+	/// because of transitions. You can achieve this use case by passing the `continuous` parameter
+	/// to this function, ensuring to call [`newDefaultLayoutChange`] after doing element size changes.
+	void newLayoutChange(bool noTransitions) {
+		self.doLayout();
+		self.globalStore.noTransitions = noTransitions;
+	}
+	/// Resets the layout system into its default state and flushes it.
+	///
+	/// See use cases on [`newLayoutChange`], which is this function's non-default form.
+	void newDefaultLayoutChange() {
+		self.newLayoutChange(false);
+	}
+
+	private bool focusSystemEnabled;
+	private bool hasSetupFocusIndicator;
+	/// ?doc: hidden
+	double nonScreenDrawerThings() {
+		self.globalStore.noTransitions = false;
+
+		let time = msTimeF() / 1000.0;
+		self.time.currentTime = time;
+		let dt = time - self.lastTime;
+		self.lastTime = time;
+
+		if (!self.hasSetupFocusIndicator) {
+			self.focusSystemEnabled = self.setupFocusIndicator();
+			self.hasSetupFocusIndicator = true;
+		}
+
+		self.onPreDrawer(dt);
+
+		timers.ticker(time);
+		propertyAnims.ticker(time);
+
+		Screen.dim(
+			Color(
+				255,
+				int(round(self.props.getDimR() * 255.0)),
+				int(round(self.props.getDimG() * 255.0)),
+				int(round(self.props.getDimB() * 255.0))
+			),
+			self.props.getDimA(),
+			0, 0, Screen.getWidth(), Screen.getHeight()
+		);
+
+		let w = Screen.getWidth();
+		let h = Screen.getHeight();
+		if (w != self.lastScreenWidth || h != self.lastScreenHeight) {
+			self.lastScreenWidth = w;
+			self.lastScreenHeight = h;
+			self.newLayoutChange(true);
+			self.root.setWidth(w);
+			self.root.setHeight(h);
+			self.newDefaultLayoutChange();
+		}
+
+		self.doLayout();
+
+		if (globalStore.focus != NULL) {
+			PBX_ZF_AABB box; self.getFocusScreenBox(box);
+			positionFocusIndicator(box.pos, box.size, false);
+		}
+
+		if (globalStore.needsMouseUpdate) {
+			let mouseBlock = root.handlePriorityMouseBlock(false, globalStore.mousePos);
+			root.handleMousePosition(mouseBlock, globalStore.mousePos);
+			globalStore.needsMouseUpdate = false;
+		}
+
+		self.doLayout();
+
+		for (let i = 0; i < self.globalStore.commandQueue.commands.size(); i++) {
+			self.globalStore.commandQueue.commands[i].doCmd();
+		}
+		self.globalStore.commandQueue.commands.clear();
+
+		self.doLayout();
+
+		return dt;
+	}
+
+	/// ?doc: hidden
+	void drawer() {
+		if (self.root == NULL) {
+			throwAbortException("Main element not set by the time drawer happened! Make sure you call `setMainElem` in your menu init.");
+		}
+
+		let dt = self.nonScreenDrawerThings();
+
+		Screen.enableStencil(true);
+		globalStore.sceneDepth = 0;
+		root.drawer(dt);
+		if (globalStore.focusPriority == PBX_ZF_FocusPriority_AboveAll) {
+			root.drawFocusIndicator(dt);
+		}
+		globalStore.sceneDepth = 0;
+		root.topDrawer(dt);
+		Screen.clearTransform();
+	}
+
+	/// Called when the menu wants a focus indicator to be set up.
+	///
+	/// Returns a boolean indicating that the focus system should be enabled.
+	/// If you're overriding the function, you probably want to just always
+	/// `return true;`.
+	///
+	/// # Examples
+	///
+	/// ```zscript
+	/// override void setupFocusIndicator() {
+	///     let focusBox = ZF_BoxTextures.CreateTexturePixels (
+	///         "Graphics/FocusIndicator.png",
+	///         (16, 16),
+	///         (16, 16),
+	///         true,
+	///         true
+	///     );
+	///
+	///     setFocusIndicator(ZF_BoxImage.create(self, focusBox));
+	///     setFocusPriority(ZF_FocusPriority_JustAboveFocused);
+	/// 
+	///     return true;
+	/// }
+	/// ```
+	virtual bool setupFocusIndicator() {
+		return false;
+	}
+	/// Called when the menu wants the focus indicator to be moved to a new element.
+	/// 
+	/// This should not position the indicator - see [`positionFocusIndicator`].
+	virtual void changeFocusIndicator(PBX_ZF_Element oldFocus, PBX_ZF_Element newFocus) {}
+	/// Called when the focus indicator should change position or size.
+	///
+	/// # Examples
+	///
+	/// ```zscript
+	/// override void positionFocusIndicator(Vector2 pos, Vector2 size, bool animate) {
+	///     let t = 4.0;
+	///     let newPos = pos - (t, t);
+	///     let newSize = size + 2 * (t, t);
+	///
+	///     let pre = self.getGlobalStore().noTransitions;
+	///     self.getGlobalStore().noTransitions = !animate;
+	///     let f = self.getFocusIndicator();
+	///     f.transition('rawPosX', newPos.x);
+	///     f.transition('rawPosY', newPos.y);
+	///     f.transition('rawWidth', newSize.x);
+	///     f.transition('rawHeight', newSize.y);
+	///     self.getGlobalStore().noTransitions = pre;
+	/// }
+	/// ```
+	virtual void positionFocusIndicator(Vector2 pos, Vector2 size, bool animate) {}
+
+	private void fireNavigationEvent(PBX_ZF_NavEventType type, bool fromController) {
+		if (type == PBX_ZF_NavEventType_Deny) {
+			handleBack();
+		}
+
+		if (root.onNavEvent(type, fromController)) return;
+
+		if (type < PBX_ZF_NavEventType_FocusChangeCount) {
+			PBX_ZF_Element newFocus;
+			if (globalStore.focus == NULL) {
+				if (focusDefaults[type] != NULL) {
+					newFocus = focusDefaults[type];
+				} else {
+					newFocus = globalStore.root.elementToFocus(type);
+				}
+			} else {
+				newFocus = globalStore.focus.getFocusNeighbor(type);
+				if (newFocus == NULL) {
+					if (focusDefaults[type] != NULL) {
+						newFocus = focusDefaults[type];
+					} else {
+						newFocus = globalStore.root.elementToFocus(type);
+					}
+				}
+			}
+			if (newFocus != NULL) {
+				setFocus(newFocus, type);
+			}
+		}
+	}
+
+	/// You can override this to make your menu react to UI events, potentially before or after
+	/// ZForms handles them.
+	///
+	/// Make sure your override for this returns `Super.onUIEvent(ev)`, unless you have a specific
+	/// reason for it not to.
+	virtual bool onUIEvent(PBX_ZF_UIEvent ev) {
+		if (ev.type == UIEvent.Type_KeyDown && (ev.keyChar == UIEvent.Key_Escape || ev.keyChar == UIEvent.Key_Back)) {
+			handleBack();
+		}
+		if (!globalStore.blockMenuEvent && (ev.type == UIEvent.Type_KeyDown || ev.type == UIEvent.Type_KeyRepeat) && ev.keyChar == UIEvent.Key_Tab) {
+			fireNavigationEvent(ev.isShift ? PBX_ZF_NavEventType_ShiftTab : PBX_ZF_NavEventType_Tab, false);
+		}
+		if (ev.type == UIEvent.Type_MouseMove) {
+			globalStore.mousePos.x = ev.mouseX;
+			globalStore.mousePos.y = ev.mouseY;
+			globalStore.needsMouseUpdate = true;
+			return true;
+		}
+		if (ev.type == UIEvent.Type_LButtonDown) {
+			let oldFocus = globalStore.focus;
+			globalStore.focus = NULL;
+			changeFocusIndicator(oldFocus, NULL);
+			if (globalStore.focusIndicator != NULL) globalStore.focusIndicator.hide();
+			if (engineMenu != NULL) {
+				engineMenu.SetCapture(true);
+			}
+		}
+		if (ev.type == UIEvent.Type_LButtonUp) {
+			if (engineMenu != NULL) {
+				engineMenu.SetCapture(false);
+			}
+		}
+
+		if (root.onUIEventPriority(ev)) return true;
+		if (root.onUIEvent(ev)) return true;
+
+		return false;
+	}
+
+	/// You can override this to make your menu react to menu events, potentially before or after
+	/// ZForms handles them.
+	///
+	/// Make sure your override for this returns `Super.menuEvent(mkey, fromcontroller)`,
+	/// unless you have a specific reason for it not to.
+	virtual bool menuEvent(int mkey, bool fromcontroller) {
+		if (globalStore != NULL && globalStore.blockMenuEvent) return true;
+
+		switch (mkey) {
+		case Menu.MKEY_Up:    fireNavigationEvent(PBX_ZF_NavEventType_Up, fromcontroller); break;
+		case Menu.MKEY_Down:  fireNavigationEvent(PBX_ZF_NavEventType_Down, fromcontroller); break;
+		case Menu.MKEY_Left:  fireNavigationEvent(PBX_ZF_NavEventType_Left, fromcontroller); break;
+		case Menu.MKEY_Right: fireNavigationEvent(PBX_ZF_NavEventType_Right, fromcontroller); break;
+
+		case Menu.MKEY_PageUp:   fireNavigationEvent(PBX_ZF_NavEventType_PageUp, fromcontroller); break;
+		case Menu.MKEY_PageDown: fireNavigationEvent(PBX_ZF_NavEventType_PageDown, fromcontroller); break;
+
+		case Menu.MKEY_Enter: fireNavigationEvent(PBX_ZF_NavEventType_Confirm, fromcontroller); break;
+		case Menu.MKEY_Back:  fireNavigationEvent(PBX_ZF_NavEventType_Deny, fromcontroller); break;
+		}
+		return true;
+	}
+}
+
+/// The class to inherit from for defining any menu that goes in the place that
+/// ZScript [`GenericMenu`]s normally go.
+class PBX_ZF_GenericMenu : GenericMenu abstract {
+	/// The [`ZF_BaseMenu`] that this menu uses.
+	PBX_ZF_BaseMenu zfMenu;
+
+	override void init(Menu parent) {
+		Super.init(parent);
+		self.zfMenu.engineMenu = self;
+		self.zfMenu.init(parent);
+	}
+
+	override bool translateKeyboardEvents() {
+		return self.zfMenu.translateKeyboardEvents();
+	}
+
+	override void drawer() {
+		self.zfMenu.drawer();
+	}
+
+	override bool onUIEvent(UIEvent ev) {
+		PBX_ZF_UiEvent zfEv;
+		PBX_ZF_UiEvent.fromUZDUiEvent(ev, zfEv);
+		return self.zfMenu.onUIEvent(zfEv);
+	}
+
+	override bool menuEvent(int mkey, bool fromcontroller) {
+		return self.zfMenu.menuEvent(mkey, fromcontroller);
+	}
+}
+
+/// The class to inherit from for defining any menu that goes in the place that
+/// ZScript [`ListMenu`]s normally go.
+class PBX_ZF_ListMenu : ListMenu abstract {
+	/// The [`ZF_BaseMenu`] that this menu uses.
+	PBX_ZF_BaseMenu zfMenu;
+
+	override void init(Menu parent, ListMenuDescriptor desc) {
+		Super.init(parent, desc);
+		self.zfMenu.descriptor = desc;
+		self.zfMenu.engineMenu = self;
+		self.zfMenu.init(parent);
+	}
+
+	override bool translateKeyboardEvents() {
+		return self.zfMenu.translateKeyboardEvents();
+	}
+
+	override void drawer() {
+		self.zfMenu.drawer();
+	}
+
+	override bool onUIEvent(UIEvent ev) {
+		PBX_ZF_UiEvent zfEv;
+		PBX_ZF_UiEvent.fromUZDUiEvent(ev, zfEv);
+		return self.zfMenu.onUIEvent(zfEv);
+	}
+
+	override bool menuEvent(int mkey, bool fromcontroller) {
+		return self.zfMenu.menuEvent(mkey, fromcontroller);
+	}
+}
+
+/// The class to inherit from for defining any menu that goes in the place that
+/// ZScript [`OptionMenu`]s normally go.
+class PBX_ZF_OptionMenu : OptionMenu abstract {
+	/// The [`ZF_BaseMenu`] that this menu uses.
+	PBX_ZF_BaseMenu zfMenu;
+
+	override void init(Menu parent, OptionMenuDescriptor desc) {
+		Super.init(parent, desc);
+		self.zfMenu.descriptor = desc;
+		self.zfMenu.engineMenu = self;
+		self.zfMenu.init(parent);
+	}
+
+	override bool translateKeyboardEvents() {
+		return self.zfMenu.translateKeyboardEvents();
+	}
+
+	override void drawer() {
+		self.zfMenu.drawer();
+	}
+
+	override bool onUIEvent(UIEvent ev) {
+		PBX_ZF_UiEvent zfEv;
+		PBX_ZF_UiEvent.fromUZDUiEvent(ev, zfEv);
+		return self.zfMenu.onUIEvent(zfEv);
+	}
+
+	override bool menuEvent(int mkey, bool fromcontroller) {
+		return self.zfMenu.menuEvent(mkey, fromcontroller);
+	}
+}
+
+/// The class to inherit from for defining any "menu" that goes in the place that
+/// ZScript [`BaseStatusBar`]s normally go.
+class PBX_ZF_StatusBarMenu : BaseStatusBar abstract {
+	/// The [`ZF_BaseMenu`] that this status bar uses.
+	PBX_ZF_BaseMenu zfMenu;
+
+	override void init() {
+		Super.init();
+		self.zfMenu.descriptor = NULL;
+		self.zfMenu.engineMenu = NULL;
+		self.zfMenu.engineStatusBar = self;
+		self.zfMenu.init(NULL);
+	}
+
+	override void tick() {
+		Super.tick();
+		self.zfMenu.onStatusBarTicker();
+	}
+
+	override void draw(int state, double ticFrac) {
+		Super.draw(state, ticFrac);
+		self.zfMenu.drawer();
+	}
+}

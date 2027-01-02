@@ -1,0 +1,809 @@
+/// The styler used for [the slider element](ZF_Slider).
+///
+/// Please also see [`ZF_Styler`] for additional methods and very important usage details.
+///
+/// A simple slider styler where hovering on the slider, clicking it, etc. changes the slider
+/// handle's [box textures](ZF_BoxTextures) is [`ZF_BasicSliderStyler`].
+class PBX_ZF_SliderStyler : PBX_ZF_Styler abstract {
+	/// Called when a slider's lower bound changes.
+	///
+	/// The old and new values are accessible via `old` and `new`, and the styler state set up in
+	/// [`setupOnElement`] is given as `storage`.
+	abstract void lowChange(PBX_ZF_Slider elem, double old, double new, Object storage);
+	/// Called when a slider's upper bound changes.
+	///
+	/// The old and new values are accessible via `old` and `new`, and the styler state set up in
+	/// [`setupOnElement`] is given as `storage`.
+	abstract void highChange(PBX_ZF_Slider elem, double old, double new, Object storage);
+	/// Called when a slider's step size changes.
+	///
+	/// Note that if this is equal to `0.0`, the slider should be treated as continuous.
+	///
+	/// The old and new values are accessible via `old` and `new`, and the styler state set up in
+	/// [`setupOnElement`] is given as `storage`.
+	abstract void stepChange(PBX_ZF_Slider elem, double old, double new, Object storage);
+	/// Called when a slider's currently set value changes.
+	///
+	/// The old and new values are accessible via `old` and `new`, and the styler state set up in
+	/// [`setupOnElement`] is given as `storage`.
+	abstract void valueChange(PBX_ZF_Slider elem, double old, double new, Object storage);
+	/// Called when a slider's requested handle size changes.
+	///
+	/// Note that if this is lower than or equal to `0.0`, the slider should be treated as having a
+	/// handle size equal to its height if horizontal, and width if vertical.
+	///
+	/// The old and new values are accessible via `old` and `new`, and the styler state set up in
+	/// [`setupOnElement`] is given as `storage`.
+	abstract void handleSizeChange(PBX_ZF_Slider elem, double old, double new, Object storage);
+	/// Called when a slider's handle state changes.
+	///
+	/// The old and new values are accessible via `old` and `new`, and the styler state set up in
+	/// [`setupOnElement`] is given as `storage`.
+	abstract void handleStateChange(
+		PBX_ZF_Slider elem, PBX_ZF_SliderHandleState old, PBX_ZF_SliderHandleState new, Object storage
+	);
+	/// Called when a slider changes to vertical from horizontal or vice versa.
+	///
+	/// The old and new values are accessible via `old` and `new`, and the styler state set up in
+	/// [`setupOnElement`] is given as `storage`.
+	abstract void verticalChange(PBX_ZF_Slider elem, bool old, bool new, Object storage);
+
+	/// Called when a slider has finished being set up.
+	///
+	/// This should be used to set up the initial visual state of the slider. The various arguments
+	/// besides `elem` and `storage`, correspond to element properties, details of which can be
+	/// found on the method called `get<PropName>`.
+	abstract void initialSetupDone(
+		PBX_ZF_Slider elem,
+		PBX_ZF_AABB box,
+		double low,
+		double high,
+		double step,
+		double value,
+		double handleSize,
+		PBX_ZF_SliderHandleState handleState,
+		bool vertical,
+		Object storage
+	);
+}
+
+/// The per-element storage class used by [`ZF_BasicSliderStyler`]s.
+class PBX_ZF_BasicSliderStylerStorage {
+	/// The box image used for the slider's background.
+	PBX_ZF_BoxImage background;
+	/// The box images used for each [slider state](ZF_SliderHandleState).
+	PBX_ZF_BoxImage handles[3];
+
+	/// Used along with [`bias`] to calculate where the slider handle should be drawn.
+	///
+	/// This is used to calculate the normalized distance along a slider as `scale * value + bias`.
+	double scale;
+	/// Used along with [`scale`] to calculate where the slider handle should be drawn.
+	///
+	/// This is used to calculate the normalized distance along a slider as `scale * value + bias`.
+	double bias;
+
+	/// The size of the drawn slider handle.
+	double drawHandleSize;
+}
+
+/// A simple slider styler which displays the slider state by switching with a transition between handle
+/// [box textures](ZF_BoxTextures), also displaying box textures as the background.
+///
+/// Normally this should be good enough for most menus, but if you have particularly custom needs,
+/// this class can be used as a reference point for implementing a slider styler.
+class PBX_ZF_BasicSliderStyler : PBX_ZF_SliderStyler {
+	private PBX_ZF_BoxTextures backgroundTexture;
+	private PBX_ZF_BoxTextures handleTextures[3];
+
+	private bool transitionSet[3];
+	private PBX_ZF_Easer easers[3];
+	private double durations[3];
+
+	/// Returns a newly created basic slider styler.
+	///
+	/// The `backgroundTexture` box textures is drawn as the slider's background. The other
+	/// arguments are drawn according to a slider's [state](ZF_SliderHandleState).
+	static PBX_ZF_BasicSliderStyler create(
+		PBX_ZF_BoxTextures backgroundTexture,
+		PBX_ZF_BoxTextures handleNormal,
+		PBX_ZF_BoxTextures handleHover,
+		PBX_ZF_BoxTextures handleClick
+	) {
+		let ret = new("PBX_ZF_BasicSliderStyler");
+		ret.backgroundTexture = backgroundTexture;
+		ret.handleTextures[0] = handleNormal;
+		ret.handleTextures[1] = handleHover;
+		ret.handleTextures[2] = handleClick;
+		return ret;
+	}
+	/// Sets the transition for state `index` to use the easer `easer` and last for `duration` seconds.
+	///
+	/// You may instead want to use one of the convenience functions -
+	/// `<state>Transition` or [`allTransitions`].
+	PBX_ZF_BasicSliderStyler setTransition(PBX_ZF_SliderHandleState index, PBX_ZF_Easer easer, double duration) {
+		self.transitionSet[index] = true;
+		self.easers[index] = easer;
+		self.durations[index] = duration;
+		return self;
+	}
+	/// Sets the transition for `normal`. If `easer` is not set, there will be no transition.
+	PBX_ZF_BasicSliderStyler normalTransition(PBX_ZF_Easer easer = NULL, double duration = -1.0) {
+		return self.setTransition(PBX_ZF_SliderHandleState_Normal, easer, duration);
+	}
+	/// Sets the transition for `hover`. If `easer` is not set, there will be no transition.
+	PBX_ZF_BasicSliderStyler hoverTransition(PBX_ZF_Easer easer = NULL, double duration = -1.0) {
+		return self.setTransition(PBX_ZF_SliderHandleState_Hover, easer, duration);
+	}
+	/// Sets the transition for `click`. If `easer` is not set, there will be no transition.
+	PBX_ZF_BasicSliderStyler clickTransition(PBX_ZF_Easer easer = NULL, double duration = -1.0) {
+		return self.setTransition(PBX_ZF_SliderHandleState_Click, easer, duration);
+	}
+	/// Sets the same transition for all states. If `easer` is not set, there will be no transition.
+	PBX_ZF_BasicSliderStyler allTransitions(PBX_ZF_Easer easer = NULL, double duration = -1.0) {
+		for (let i = 0; i < 3; i++) {
+			self.setTransition(i, easer, duration);
+		}
+		return self;
+	}
+
+	override PBX_ZF_StylerSetupResult setupOnElement(PBX_ZF_ElementContainer elem) {
+		let storage = new("PBX_ZF_BasicSliderStylerStorage");
+		let result = PBX_ZF_StylerSetupResult.Create(storage);
+		let pos = elem.getPos();
+		let size = elem.getSize();
+		let menu = elem.getMenu();
+		let img = backgroundTexture != NULL ? PBX_ZF_BoxImage.create(menu, backgroundTexture) : NULL;
+		if (img != NULL) {
+			img.setRawSize(size);
+			result.elements.push(img);
+		}
+		storage.background = img;
+		for (int i = 0; i < 3; i++) {
+			let img = handleTextures[i] != NULL ? PBX_ZF_BoxImage.create(menu, handleTextures[i]) : NULL;
+			img.setRawSize(size);
+			if (img != NULL) {
+				img.removeTransition('alpha');
+				if (self.transitionSet[i]) {
+					let easer = (self.easers[i] != NULL) ? self.easers[i] : elem.getMenu().defaults.easer;
+					let duration = (self.durations[i] >= 0.0) ? self.durations[i] : elem.getMenu().defaults.alphaTransitionTime;
+					img.addTransition('alpha', easer, duration);
+				}
+				img.setAlpha(0.0);
+				result.elements.push(img);
+			}
+			storage.handles[i] = img;
+		}
+		return result;
+	}
+
+	private void recalculateScaleBias(PBX_ZF_BasicSliderStylerStorage storage, double low, double high) {
+		if (low == high) {
+			storage.scale = 0.0;
+			storage.bias = 0.0;
+		} else {
+			storage.scale = 1 / (high - low);
+			storage.bias = -low / (high - low);
+		}
+	}
+
+	private void recalculateDrawHandleSize(
+		PBX_ZF_BasicSliderStylerStorage storage,
+		PBX_ZF_AABB box,
+		double low,
+		double high,
+		double step,
+		double handleSize,
+		bool vertical
+	) {
+		storage.drawHandleSize = PBX_ZF_Slider.getDrawHandleSize(box, low, high, step, handleSize, vertical);
+	}
+
+	private void recalculateHandlePosition(
+		PBX_ZF_BasicSliderStylerStorage storage, PBX_ZF_AABB box, double value, bool vertical
+	) {
+		let t = storage.scale * value + storage.bias;
+		Vector2 newPos; Vector2 newSize;
+		let hide = false;
+		if (vertical) {
+			newPos = (0.0, t * (box.size.y - storage.drawHandleSize));
+			newSize = (box.size.x, storage.drawHandleSize);
+			if (newSize.y >= box.size.y) {
+				hide = true;
+			}
+		} else {
+			newPos = (t * (box.size.x - storage.drawHandleSize), 0);
+			newSize = (storage.drawHandleSize, box.size.y);
+			if (newSize.x >= box.size.x) {
+				hide = true;
+			}
+		}
+		for (int i = 0; i < 3; i++) {
+			storage.handles[i].setRawBox(hide ? (0.0, 0.0) : newPos, hide ? (0.0, 0.0) : newSize);
+		}
+	}
+
+	override void boxChange(PBX_ZF_ElementContainer elem, PBX_ZF_AABB old, PBX_ZF_AABB new, Object storage) {
+		if (new.size == old.size) { return; }
+		let elem = PBX_ZF_Slider(elem);
+		let storage = PBX_ZF_BasicSliderStylerStorage(storage);
+		let vertical = elem.getVertical();
+
+		if (storage.background != NULL) {
+			storage.background.setRawSize(new.size);
+		}
+		recalculateDrawHandleSize(
+			storage, new, elem.getLow(), elem.getHigh(), elem.getStep(), elem.getHandleSize(), vertical
+		);
+		recalculateHandlePosition(storage, new, elem.getValue(), vertical);
+	}
+
+	override void lowChange(PBX_ZF_Slider elem, double old, double new, Object storage) {
+		let storage = PBX_ZF_BasicSliderStylerStorage(storage);
+
+		PBX_ZF_AABB box; elem.getBox(box);
+		let low = new;
+		let high = elem.getHigh();
+		let vertical = elem.getVertical();
+
+		recalculateScaleBias(storage, low, high);
+		recalculateDrawHandleSize(storage, box, low, high, elem.getStep(), elem.getHandleSize(), vertical);
+		recalculateHandlePosition(storage, box, elem.getValue(), vertical);
+	}
+
+	override void highChange(PBX_ZF_Slider elem, double old, double new, Object storage) {
+		let storage = PBX_ZF_BasicSliderStylerStorage(storage);
+
+		PBX_ZF_AABB box; elem.getBox(box);
+		let low = elem.getLow();
+		let high = new;
+		let vertical = elem.getVertical();
+
+		recalculateScaleBias(storage, low, high);
+		recalculateDrawHandleSize(storage, box, low, high, elem.getStep(), elem.getHandleSize(), elem);
+		recalculateHandlePosition(storage, box, elem.getValue(), elem);
+	}
+
+	override void stepChange(PBX_ZF_Slider elem, double old, double new, Object storage) {
+		let storage = PBX_ZF_BasicSliderStylerStorage(storage);
+
+		PBX_ZF_AABB box; elem.getBox(box);
+		recalculateDrawHandleSize(
+			storage, box, elem.getLow(), elem.getHigh(), new, elem.getHandleSize(), elem.getVertical()
+		);
+	}
+
+	override void valueChange(PBX_ZF_Slider elem, double old, double new, Object storage) {
+		let storage = PBX_ZF_BasicSliderStylerStorage(storage);
+
+		PBX_ZF_AABB box; elem.getBox(box);
+		recalculateHandlePosition(storage, box, new, elem.getVertical());
+	}
+
+	override void handleSizeChange(PBX_ZF_Slider elem, double old, double new, Object storage) {
+		let storage = PBX_ZF_BasicSliderStylerStorage(storage);
+
+		PBX_ZF_AABB box; elem.getBox(box);
+		let vertical = elem.getVertical();
+		recalculateDrawHandleSize(storage, box, elem.getLow(), elem.getHigh(), elem.getStep(), new, vertical);
+		recalculateHandlePosition(storage, box, elem.getValue(), vertical);
+	}
+
+	override void handleStateChange(
+		PBX_ZF_Slider elem, PBX_ZF_SliderHandleState old, PBX_ZF_SliderHandleState new, Object storage
+	) {
+		let storage = PBX_ZF_BasicSliderStylerStorage(storage);
+		
+		for (let i = 0; i < 3; i++) {
+			if (storage.handles[i] == NULL) { continue; }
+			if (i <= int(new)) {
+				storage.handles[i].transition('alpha', 1.0);
+			} else {
+				storage.handles[i].transition('alpha', 0.0);
+			}
+		}
+	}
+
+	override void verticalChange(PBX_ZF_Slider elem, bool old, bool new, Object storage) {
+		let storage = PBX_ZF_BasicSliderStylerStorage(storage);
+		
+		PBX_ZF_AABB box; elem.getBox(box);
+		recalculateDrawHandleSize(
+			storage, box, elem.getLow(), elem.getHigh(), elem.getStep(), elem.getHandleSize(), new
+		);
+		recalculateHandlePosition(storage, box, elem.getValue(), new);
+	}
+
+	override void initialSetupDone(
+		PBX_ZF_Slider elem,
+		PBX_ZF_AABB box,
+		double low,
+		double high,
+		double step,
+		double value,
+		double handleSize,
+		PBX_ZF_SliderHandleState handleState,
+		bool vertical,
+		Object storage
+	) {
+		let storage = PBX_ZF_BasicSliderStylerStorage(storage);
+		
+		recalculateScaleBias(storage, low, high);
+		recalculateDrawHandleSize(storage, box, low, high, step, handleSize, vertical);
+		recalculateHandlePosition(storage, box, value, vertical);
+
+		storage.handles[handleState].setAlpha(1.0);
+	}
+}
+
+/// An enum representing the visual states a slider's handle can be in.
+enum PBX_ZF_SliderHandleState {
+	/// The slider is not being hovered or clicked.
+	PBX_ZF_SliderHandleState_Normal,
+	/// The slider has got the mouse cursor on top of it.
+	PBX_ZF_SliderHandleState_Hover,
+	/// The slider is being clicked on.
+	PBX_ZF_SliderHandleState_Click
+}
+
+/// A slider element, allowing the user to choose a numerical value between two
+/// endpoint values.
+///
+/// # Properties
+///
+/// | Property | Getter | Setter |
+/// |---|---|---|
+/// | `low` | [`getLow()`](getLow) | [`setRange()`](setRange) |
+/// | `high` | [`getHigh()`](getHigh) | [`setRange()`](setRange) |
+/// | `step` | [`getStep()`](getStep) | [`setStep()`](setStep) |
+/// | `value` | [`getValue()`](getValue) | [`setValue()`](setValue) |
+/// | `handleSize` | [`getHandleSize()`](getHandleSize) | [`setHandleSize()`](setHandleSize) |
+///
+/// Properties also inherited from [`ZF_Element`].
+///
+/// # Events
+///
+/// This element uses the events [`onChange`] and [`onShownChange`] (but you probably don't need
+/// [`onShownChange`]).
+///
+/// Events also inherited from [`ZF_Element`].
+class PBX_ZF_Slider : PBX_ZF_ElementContainer {
+	/// ?doc: hidden
+	protected void config(
+		double low, double high, double value, double step, double handleSize,
+		PBX_ZF_SliderStyler styler, bool vertical = false, bool dragHandle = false
+	) {
+		setStyler(styler);
+		setRange(low, high);
+		setStep(step);
+		setValue(value);
+		setHandleSize(handleSize);
+		setHandleState(PBX_ZF_SliderHandleState_Normal);
+		setVertical(vertical);
+		setDragHandle(dragHandle);
+		setAlpha(1.0);
+
+		self.doneInitialSetup = true;
+		if (self.styler != NULL) {
+			let a = PBX_ZF_SliderStyler(self.styler);
+			a.initialSetupDone(
+				self,
+				self.box,
+				self.low,
+				self.high,
+				self.step,
+				self.value,
+				self.handleSize,
+				self.handleState,
+				self.vertical,
+				self.stylerStorage
+			);
+		}
+	}
+
+	/// Returns a newly created slider element.
+	/// 
+	/// The upper and lower bounds of the slider are determined by `low` and `high` - if `high <
+	/// low`, then they will be swapped. The initial value is used from `value`, and the step size
+	/// (i.e. the minimum amount of movement the slider will allow) of the slider is controlled by
+	/// `step`. If `step` is `0.0`, then smooth movement is used instead of stepping discretely.
+	///
+	/// The size of the handle is determined by `handleSize`, which is measured in pixels. If this
+	/// is `<= 0.0`, then a handle size is automatically determined - if `step` is `0.0`, this
+	/// gives a square handle (i.e. handle width = slider height/width, depending on `vertical`),
+	/// otherwise a handle width is used such that the edges of slider handles at different values
+	/// touch.
+	///
+	/// `styler` determines how the slider will look visually. A simple styler where hovering
+	/// on the slider, clicking it, etc. changes the slider handle's [box textures](ZF_BoxTextures)
+	/// is [`ZF_BasicSliderStyler`].
+	///
+	/// # Example
+	///
+	/// ```zscript
+	/// static void mySliderChanged(ZF_Slider caller, bool continuous) {
+	///     Console.printf("Value: %f", caller.getValue());
+	/// }
+	/// 
+	/// // ...
+	/// 
+	/// let sliderStyler = ZF_BasicSliderStyler.create(/* ... */);
+	/// // A slider from 0 to 100 in steps of 10, starting at 50.
+	/// // Sliders take whatever size they're proposed, so give them one:
+	/// let slider = ZF_Slider.create(self, 0.0, 100.0, 50.0, 10.0, styler: sliderStyler)
+	///     .onChange(mySliderChanged)
+	///     .inSizer(width: 400, height: 40);
+	/// ```
+	static PBX_ZF_Slider create(
+		PBX_ZF_BaseMenu menu,
+		double low, double high, double value, double step, double handleSize = 0.0,
+		PBX_ZF_SliderStyler styler = NULL, bool vertical = false, bool dragHandle = false
+	) {
+		let ret = new("PBX_ZF_Slider");
+		ret.setupFromMenu(menu);
+
+		ret.config(low, high, value, step, handleSize, styler, vertical, dragHandle);
+
+		return ret;
+	}
+
+	private Function<ui void(PBX_ZF_Slider, bool)> changeFunc;
+	/// Sets this slider's `onChange` handler function to be `func`, returning `self`.
+	///
+	/// This is called whenever the slider has its value changed.
+	///
+	/// The arguments to the function are the slider itself, followed by the continuous flag.
+	/// If the continuous flag is `false`, then the slider value has "jumped" suddenly to a new value.
+	/// If the continuous flag is `true`, then the slider interaction was something like a drag replacing
+	/// an already-clicked value.
+	PBX_ZF_Slider onChange(Function<ui void(PBX_ZF_Slider, bool)> func) { self.changeFunc = func; return self; }
+	/// Removes this slider's [`onChange`] handler function.
+	void clearOnChange() { self.changeFunc = NULL; }
+
+	private Function<ui void(PBX_ZF_Slider)> shownChangeFunc;
+	/// Sets this slider's `onShownChange` handler function to be `func`, returning `self`.
+	///
+	/// This is called whenever the value that the slider is currently showing changes.
+	/// Note that this is not the value the user wants to use! It is instead the result
+	/// of things like animation, and should generally catch up with the user-intended value,
+	/// but it is not guaranteed to - for example if the menu is closed before the animation
+	/// finishes. Most use cases center around animating some other element to perfectly match
+	/// a slider. For example, [`ZF_ScrollContainer`]s use it for exactly that, ensuring smooth
+	/// scrolling always matches the scrollbar.
+	PBX_ZF_Slider onShownChange(Function<ui void(PBX_ZF_Slider)> func) { self.shownChangeFunc = func; return self; }
+	/// Removes this slider's [`onShownChange`] handler function.
+	void clearOnShownChange() { self.shownChangeFunc = NULL; }
+
+	override Vector2 sizeFromProposalImpl(PBX_ZF_SizeProposal proposal, Array<PBX_ZF_ElementLayoutProxy> elems) {
+		return proposal.replacingUnspecifiedBy(0.0, 0.0);
+	}
+
+	private double low, high, step;
+	/// Sets the range of this slider's values.
+	void setRange(double r0, double r1) {
+		let oldLow = self.low;
+		let oldHigh = self.high;
+		let low = min(r0, r1);
+		let high = max(r0, r1);
+		self.low = low;
+		self.high = high;
+		swapIfNecessary();
+		let styler = PBX_ZF_SliderStyler(styler);
+		if (shouldUpdateStyler()) {
+			if (self.low != oldLow) {
+				styler.lowChange(self, oldLow, self.low, stylerStorage);
+			}
+			if (self.high != oldHigh) {
+				styler.highChange(self, oldHigh, self.high, stylerStorage);
+			}
+		}
+		finalizeValue(value, false);
+		self.requestMouseUpdate();
+	}
+	/// Returns the lower bound on this slider's value.
+	double getLow() { return self.low; }
+	/// Returns the upper bound on this slider's value.
+	double getHigh() { return self.high; }
+	/// Gets the step size of this slider, i.e. the minimum value it can jump
+	/// by. `0.0` means a continuous slider.
+	double getStep() { return self.step; }
+	/// Sets the step size of this slider, i.e. the minimum value it can jump
+	/// by. `0.0` means a continuous slider.
+	///
+	/// This is set to `0.0` if a negative value is put in.
+	void setStep(double step) {
+		let old = self.step;
+		self.step = max(step, 0.0);
+		let styler = PBX_ZF_SliderStyler(styler);
+		if (shouldUpdateStyler()) { styler.stepChange(self, old, self.step, stylerStorage); }
+		self.requestMouseUpdate();
+	}
+
+	private void swapIfNecessary() {
+		if (low > high) {
+			let tmp = low;
+			low = high;
+			high = tmp;
+		}
+	}
+
+	private PBX_ZF_SliderHandleState handleState;
+	/// Returns the slider's current handle state.
+	PBX_ZF_SliderHandleState getHandleState() { return self.handleState; }
+	private void setHandleState(PBX_ZF_SliderHandleState handleState) {
+		let old = self.handleState;
+		self.handleState = handleState;
+		let styler = PBX_ZF_SliderStyler(styler);
+		if (shouldUpdateStyler()) { styler.handleStateChange(self, old, self.handleState, stylerStorage); }
+	}
+
+	private void finalizeValue(double old, bool continuous) {
+		self.value = clamp(self.value, low, high);
+		if (old != value) {
+			self.queueCommand(PBX_ZF_SliderChangedCommand.create(self.changeFunc, self, continuous));
+		}
+		let styler = PBX_ZF_SliderStyler(styler);
+		if (continuous) {
+			self.setShownValue(self.value);
+		} else {
+			self.transition('readonlyShownValue', self.value);
+		}
+	}
+
+	private double value;
+	/// Returns the value that this slider is currently set to.
+	double getValue() { return self.value; }
+	/// Sets the value that this slider is currently set to.
+	void setValue(double value, bool continuous = false) {
+		let old = self.value;
+		self.value = value;
+		finalizeValue(old, continuous);
+	}
+
+	private double shownValue;
+	/// Returns the value that this slider is currently showing visually, which may be in the middle
+	/// of animating.
+	double getShownValue() { return self.shownValue; }
+	private void setShownValue(double shownValue) {
+		let old = self.shownValue;
+		self.shownValue = shownValue;
+		let styler = PBX_ZF_SliderStyler(styler);
+		if (shouldUpdateStyler()) { styler.valueChange(self, old, self.shownValue, stylerStorage); }
+		if (old != self.shownValue) {
+			self.queueCommand(PBX_ZF_SliderShownChangedCommand.create(self.shownChangeFunc, self));
+		}
+	}
+
+	private double handleSize;
+	/// Returns the desired size of the handle.
+	///
+	/// If this is `<= 0.0`, special behaviour is used. See [`create`].
+	double getHandleSize() { return self.handleSize; }
+	/// Sets the desired size of the handle.
+	///
+	/// If this is `<= 0.0`, special behaviour is used. See [`create`].
+	void setHandleSize(double handleSize) {
+		let old = self.handleSize;
+		self.handleSize = handleSize;
+		let styler = PBX_ZF_SliderStyler(styler);
+		if (shouldUpdateStyler()) { styler.handleSizeChange(self, old, self.handleSize, stylerStorage); }
+		self.requestMouseUpdate();
+	}
+
+	private bool vertical;
+	/// Returns if the slider is in vertical mode (`true`) or horizontal mode (`false`).
+	bool getVertical() { return self.vertical; }
+	/// Sets the slider to be either vertical (`true`) or horizontal (`false`).
+	void setVertical(bool vertical) {
+		let old = self.vertical;
+		self.vertical = vertical;
+		let styler = PBX_ZF_SliderStyler(styler);
+		if (shouldUpdateStyler()) { styler.verticalChange(self, old, self.vertical, stylerStorage); }
+		self.requestMouseUpdate();
+	}
+
+	private bool dragHandle;
+	/// Returns if the slider is in "drag handle" mode, i.e. the slider is operated by clicking
+	/// specifically on the handle, and moves relative to where the click initially happened.
+	bool getDragHandle() { return self.dragHandle; }
+	/// Sets if the slider is in "drag handle" mode, i.e. the slider is operated by clicking
+	/// specifically on the handle, and moves relative to where the click initially happened.
+	void setDragHandle(bool dragHandle) {
+		self.dragHandle = dragHandle;
+		self.requestMouseUpdate();
+	}
+
+	/// Returns the calculated size of how big the drawn slider handle should be.
+	static double getDrawHandleSize(
+		PBX_ZF_AABB box,
+		double low,
+		double high,
+		double step,
+		double handleSize,
+		bool vertical
+	) {
+		let mainAxisSize = vertical ? box.size.y : box.size.x;
+		let subAxisSize = vertical ? box.size.x : box.size.y;
+		if (handleSize <= 0.0) {
+			if (step == 0.0) {
+				return subAxisSize;
+			} else {
+				let ratio = (high - low) / step + 1;
+				return max(1.0 / ratio * mainAxisSize, subAxisSize);
+			}
+		} else {
+			return max(handleSize, subAxisSize);
+		}
+	}
+	private double getSelfDrawHandleSize() {
+		return getDrawHandleSize(self.box, self.low, self.high, self.step, self.handleSize, self.vertical);
+	}
+
+	private double drawHandleDragOffset;
+	private bool clicking;
+	private bool hover;
+
+	private void getCollisionBox(PBX_ZF_AABB collisionBox) {
+		if (dragHandle) {
+			let t = (high == low) ? 0.0 : ((value - low) / (high - low));
+			Vector2 newPos; Vector2 newSize;
+			let drawHandleSize = getSelfDrawHandleSize();
+			PBX_ZF_AABB tmp;
+			if (vertical) {
+				tmp.pos = (0.0, t * (box.size.y - drawHandleSize));
+				tmp.size = (box.size.x, drawHandleSize);
+			} else {
+				tmp.pos = (t * (box.size.x - drawHandleSize), 0);
+				tmp.size = (drawHandleSize, box.size.y);
+			}
+			tmp.clone(collisionBox);
+		} else {
+			collisionBox.pos = (0.0, 0.0);
+			collisionBox.size = self.box.size;
+		}
+	}
+
+	private void recalculateMousePos(bool mouseBlock, Vector2 mousePos, bool continuous) {
+		PBX_ZF_AABB collisionBox; getCollisionBox(collisionBox);
+		let needsToCheck = !mouseBlock && !getHoverBlock() && isEnabled();
+		hover =
+			clicking
+				? true
+				: (
+					!mouseBlock &&
+					!getHoverBlock() &&
+					isEnabled() &&
+					self.relAABBContainsScreenPos(collisionBox, mousePos)
+				);
+
+		if (clicking) {
+			let denom =
+				vertical
+					? (box.size.y - getSelfDrawHandleSize())
+					: (box.size.x - getSelfDrawHandleSize());
+
+			if (denom > 0.0) {
+				let diff = self.screenToRel(mousePos);
+				if (vertical) {
+					diff.y -= drawHandleDragOffset;
+				} else {
+					diff.x -= drawHandleDragOffset;
+				}
+				let t = 0.0;
+				if (vertical) {
+					t = diff.y / denom;
+				} else {
+					t = diff.x / denom;
+				}
+				t = clamp(t, 0.0, 1.0);
+				let newVal = (high - low) * t;
+				if (step != 0.0) {
+					newVal /= step;
+					newVal = round(newVal);
+					newVal *= step;
+				}
+				setValue(low + newVal, continuous);
+			}
+		}
+
+		let t = (high == low) ? 0.0 : ((value - low) / (high - low));
+		let s =
+			clicking
+				? PBX_ZF_SliderHandleState_Click
+				: hover
+					? PBX_ZF_SliderHandleState_Hover
+					: PBX_ZF_SliderHandleState_Normal;
+
+		if (handleState != s) {
+			setHandleState(s);
+		}
+	}
+
+	override void onBoxChanged(PBX_ZF_AABB old) {
+		Super.onBoxChanged(old);
+	}
+
+	override bool handleMousePosition(bool mouseBlock, Vector2 mousePos) {
+		self.recalculateMousePos(mouseBlock, mousePos, true);
+		return false;
+	}
+
+	override bool onNavEvent(PBX_ZF_NavEventType type, bool fromController) {
+		if (isEnabled() && isFocused()) {
+			let newStep = step;
+			if (step == 0.0) {
+				newStep = (high - low) / 25.0;
+			}
+			let oldVal = value;
+			switch (type) {
+			case PBX_ZF_NavEventType_Left: {
+				setValue(value - newStep);
+				return true;
+			}
+			case PBX_ZF_NavEventType_Right: {
+				setValue(value + newStep);
+				return true;
+			}
+			}
+		}
+		return false;
+	}
+
+	override bool onUIEvent(PBX_ZF_UiEvent ev) {
+		if (ev.type == UIEvent.Type_LButtonDown) {
+			if (hover) {
+				clicking = true;
+				let mousePos = getGlobalStore().mousePos;
+				if (dragHandle && step == 0.0) {
+					PBX_ZF_AABB collisionBox; getCollisionBox(collisionBox);
+					let t = self.screenToRel(mousePos);
+					let diff = t - collisionBox.pos;
+					if (vertical) {
+						drawHandleDragOffset = diff.y;
+					} else {
+						drawHandleDragOffset = diff.x;
+					}
+				} else {
+					drawHandleDragOffset = getSelfDrawHandleSize() / 2;
+				}
+				becomeHoverBlock();
+				recalculateMousePos(self.mouseBlock, mousePos, false);
+			}
+		}
+		else if (ev.type == UIEvent.Type_LButtonUp) {
+			clicking = false;
+			unbecomeHoverBlock();
+		}
+		return false;
+	}
+
+	override double getF(Name propName) {
+		switch (propName) {
+		case 'low':        return self.getLow();
+		case 'high':       return self.getHigh();
+		case 'step':       return self.getStep();
+		case 'value':      return self.getValue();
+		case 'handleSize': return self.getHandleSize();
+
+		case 'readonlyShownValue': return self.getShownValue();
+
+		default:           return Super.getF(propName);
+		}
+	}
+
+	override void setF(Name propName, double value) {
+		switch (propName) {
+		case 'low':        self.setRange(value, self.getHigh()); break;
+		case 'high':       self.setRange(self.getLow(), value); break;
+		case 'step':       self.setStep(value); break;
+		case 'value':      self.setValue(value); break;
+		case 'handleSize': self.setHandleSize(value); break;
+
+		case 'readonlyShownValue': self.setShownValue(value); break;
+
+		default:           Super.setF(propName, value); break;
+		}
+	}
+
+	override PBX_ZF_Element elementToFocus(PBX_ZF_NavEventType dir) { return self; }
+}

@@ -1,0 +1,126 @@
+/// A composite element which is the base class for user-facing multiple-element containers.
+///
+/// If you're used to older ZForms versions, this used to be the fundamental class
+/// for composition in the library. In newer versions, there is a layout system which
+/// is normally going to be preferable to placing elements at specific coordinates,
+/// which this class still does.
+///
+/// To learn how to use that system, you should read the [layout tutorial](layout_tutorial.html).
+///
+/// # Properties
+///
+/// Properties inherited from [`ZF_Element`].
+///
+/// # Events
+///
+/// Events inherited from [`ZF_Element`].
+class PBX_ZF_Frame : PBX_ZF_ElementContainer {
+	/// Returns a newly-created frame element.
+	///
+	/// # Example
+	///
+	/// ```zscript
+	/// let frame = ZF_Frame.create(self);
+	/// // Frames don't lay out their children, so position them explicitly
+	/// let img = ZF_Image.create(self, "M_DOOM");
+	/// img.setPosX(100.0);
+	/// img.setPosY(50.0);
+	/// frame.add(img);
+	/// // Frames take whatever size they're proposed, so usually put them in a sizer
+	/// let sizedFrame = frame.inSizer(width: 400.0, height: 300.0);
+	/// ```
+	static PBX_ZF_Frame create(PBX_ZF_BaseMenu menu) {
+		let ret = new();
+
+		ret.setupFromMenu(menu);
+		ret.alpha = 1;
+
+		return ret;
+	}
+
+	override Vector2 sizeFromProposalImpl(PBX_ZF_SizeProposal proposal, Array<PBX_ZF_ElementLayoutProxy> elems) {
+		return proposal.replacingUnspecifiedBy(0.0, 0.0);
+	}
+	override void placeSubElementsImpl(Vector2 decidedSize, PBX_ZF_SizeProposal proposal, Array<PBX_ZF_ElementLayoutProxy> elems) {
+		for (let i = 0; i < elems.size(); i++) {
+			PBX_ZF_SizeProposal prop; prop.makeUnspecified();
+			elems[i].place((0.0, 0.0), prop);
+		}
+	}
+
+	/// Returns the amount of elements in the frame.
+	///
+	/// Note that this does not count nested sub-elements. Only the elements directly under this
+	/// one are counted.
+	uint elementCount() { return elements.size(); }
+	/// Finds the index of an element within this frame.
+	///
+	/// Elements with higher indices are drawn on top of elements with lower indices.
+	///
+	///If the element isn't inside this frame, an index equal to [`elementCount`]`()` is returned.
+	int indexOfElement(PBX_ZF_Element elem) { return elements.find(elem); }
+	/// Swaps the elements at the given indices in the frame.
+	///
+	/// To get the indices needed, see [`indexOfElement`].
+	void swapElements(uint index0, uint index1) {
+		let ma = max(index0, index1);
+		let mi = min(index0, index1);
+		let tmp = elements[index0];
+		elements[index0] = elements[index1];
+		elements[index1] = tmp;
+	}
+	/// Moves an element to another index within the frame by shuffling other elements.
+	///
+	/// This is used so that elements can be made to be drawn at specific depths in the frame at
+	/// runtime without reconstructing the entire frame.
+	///
+	/// For example, moving an element to [`elementCount`]`() - 1` makes it draw on top of
+	/// everything else in the frame.
+	///
+	/// To get the indices needed, see [`indexOfElement`].
+	void moveElement(uint beforeIndex, uint afterIndex) {
+		if (beforeIndex == afterIndex) return;
+		if (afterIndex > beforeIndex) afterIndex -= 1;
+		let tmp = elements[beforeIndex];
+		elements.delete(beforeIndex);
+		elements.insert(afterIndex, tmp);
+	}
+
+	/// Adds an element to this frame.
+	///
+	/// This will automatically add a transition on that element from 0 alpha
+	/// to the element's alpha when added, if you've set up that
+	/// transition to happen.
+	void add(PBX_ZF_Element elem) {
+		if (elem.master != NULL) {
+			elem.unpack();
+		}
+		self.addToSelf(elem);
+		self.requestMouseUpdate();
+		if (self.drawnOnce && !elem.drawnOnce) {
+			let pre = elem.getAlpha();
+			elem.setAlpha(0.0);
+			elem.transition('alpha', pre);
+		}
+	}
+
+	/// Returns the element at position `index`.
+	PBX_ZF_Element getElement(uint index) {
+		return elements[index];
+	}
+
+	/// ?doc: hidden
+	void internalRemove(PBX_ZF_Element elem) {
+		if (elem.master != self) {
+			throwAbortException("This shouldn't happen unless the user called internalRemove themselves");
+		}
+		int index = self.elements.find(elem);
+		if (index != self.elements.Size()) {
+			self.elements.delete(index, 1);
+		}
+		elem.master = NULL;
+
+		self.requestMouseUpdate();
+		self.requestNewLayout();
+	}
+}

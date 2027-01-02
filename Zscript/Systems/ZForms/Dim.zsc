@@ -1,0 +1,57 @@
+/// An aesthetic-only element used for putting a dimming region in a menu.
+///
+/// # Properties
+///
+/// Properties inherited from [`ZF_Element`].
+///
+/// # Events
+///
+/// Events inherited from [`ZF_Element`].
+class PBX_ZF_FillRegion : PBX_ZF_Element {
+	/// The red component.
+	protected double r;
+	/// The green component.
+	protected double g;
+	/// The blue component.
+	protected double b;
+
+	/// Returns a newly-created fill region element.
+	///
+	/// `r`, `g` and `b` are the red, green and blue components respectively,
+	/// normalized from `0.0` to `1.0`.
+	///
+	/// # Example
+	///
+	/// ```zscript
+	/// let fill = ZF_FillRegion.create(self, /* r */ 0.0, /* g */ 0.0, /* b */ 1.0)
+	///     .inSizer(width: 300.0, height: 150.0);
+	/// ```
+	static PBX_ZF_FillRegion create(PBX_ZF_BaseMenu menu, double r, double g, double b) {
+		let ret = new();
+		ret.setupFromMenu(menu);
+
+		ret.r = r;
+		ret.g = g;
+		ret.b = b;
+		ret.alpha = 1.0;
+
+		return ret;
+	}
+
+	override Vector2 sizeFromProposalImpl(PBX_ZF_SizeProposal proposal, Array<PBX_ZF_ElementLayoutProxy> elems) {
+		return proposal.replacingUnspecifiedBy(0.0, 0.0);
+	}
+
+	override void drawer(double dt) {
+		if (hidden) { return; }
+
+		self.drawSelfToStencil();
+
+		let col = Color(1, int(round(self.r * 255.0)), int(round(self.g * 255.0)), int(round(self.b * 255.0)));
+		fill((0, 0), box.size, col, 1.0);
+
+		self.removeSelfFromStencil();
+
+		Super.drawer(dt);
+	}
+}

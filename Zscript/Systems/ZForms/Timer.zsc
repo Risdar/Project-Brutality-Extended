@@ -1,0 +1,449 @@
+/// Class which allows elements to share the current time the menu is using
+/// for the currently rendering frame.
+class PBX_ZF_MenuTime {
+	/// The current time of the menu.
+	double currentTime;
+}
+
+/// ?doc: hidden
+class PBX_ZF_Timer {
+	PBX_ZF_BaseMenu menu;
+	double startTime;
+	double duration;
+	double currentTime;
+	double lastTime;
+	double playbackRate;
+	double startDelay;
+	double betweenDelay;
+	double endDelay;
+	bool started;
+	bool paused;
+	bool autoDelete;
+	int iterations;
+
+	PBX_ZF_HandlerCommandQueue commandQueue;
+	Function<ui void(PBX_ZF_BaseMenu, double)> cycleStartFunc;
+	Function<ui void(PBX_ZF_BaseMenu, double)> cycleEndFunc;
+	Function<ui void(PBX_ZF_BaseMenu, double)> finishFunc;
+
+	ui void queueCommand(PBX_ZF_HandlerCommand command) {
+		if (command.valid()) {
+			self.commandQueue.commands.push(command);
+		}
+	}
+
+	void recalc(double time) {
+		if (!self.paused) {
+			self.currentTime = (time - self.startTime) * self.playbackRate;
+		}
+	}
+
+	virtual ui void applyT(double t) {}
+	ui void fireFinalEndEvent() {
+		let innerDuration =
+			(self.iterations == -1)
+			? double.infinity
+			: self.duration * double(self.iterations) + self.betweenDelay * double(self.iterations - 1u);
+
+		self.queueCommand(PBX_ZF_TimerFinishedCommand.create(
+			self.finishFunc, self.menu, self.playbackRate > 0.0 ? (self.startDelay + innerDuration + self.endDelay) : 0.0
+		));
+	}
+	virtual ui void commitEnd() {}
+
+	private int startBucket(double time) {
+		return int(clamp(
+			floor(
+				(time - self.startDelay)
+				/ (self.duration + self.betweenDelay)
+			),
+			-1, self.iterations - 1
+		));
+	}
+	private int endBucket(double time) {
+		return int(clamp(
+			floor(
+				(time - self.startDelay + self.betweenDelay)
+				/ (self.duration + self.betweenDelay)
+			),
+			0, self.iterations
+		));
+	}
+
+	private Array<double> eventTimes;
+	private Array<bool> eventEnds;
+
+	/// ?doc: hidden
+	ui bool ticker(double time) {
+		self.lastTime = self.currentTime;
+		self.recalc(time);
+
+		if (!self.paused) {
+			let lastStartBucket =
+				self.started ? self.startBucket(self.lastTime)
+				: (self.playbackRate > 0.0) ? -1 : (self.iterations - 1);
+			let curStartBucket = self.startBucket(self.currentTime);
+			let lastEndBucket =
+				self.started ? self.endBucket(self.lastTime)
+				: (self.playbackRate > 0.0) ? 0 : self.iterations;
+			let curEndBucket = self.endBucket(self.currentTime);
+
+			self.started = true;
+
+			self.eventTimes.clear();
+			self.eventEnds.clear();
+
+			for (let i = min(lastStartBucket, curStartBucket) + 1; i <= max(lastStartBucket, curStartBucket); i++) {
+				self.eventTimes.push(i * (self.duration + self.betweenDelay) + self.startDelay);
+				self.eventEnds.push(false);
+			}
+			for (let i = min(lastEndBucket, curEndBucket) + 1; i <= max(lastEndBucket, curEndBucket); i++) {
+				self.eventTimes.push(i * (self.duration + self.betweenDelay) + self.startDelay - self.betweenDelay);
+				self.eventEnds.push(true);
+			}
+			for (let i = 1; i < self.eventTimes.size(); i++) {
+				for (let j = i; j > 0 && self.eventTimes[j - 1] > self.eventTimes[j]; j--) {
+					let tmpF = self.eventTimes[j - 1];
+					self.eventTimes[j - 1] = self.eventTimes[j];
+					self.eventTimes[j] = tmpF;
+
+					let tmpB = self.eventEnds[j - 1];
+					self.eventEnds[j - 1] = self.eventEnds[j];
+					self.eventEnds[j] = tmpB;
+				}
+			}
+			let start = (self.playbackRate > 0.0) ? 0 : (self.eventTimes.size() - 1);
+			let end = (self.playbackRate > 0.0) ? self.eventTimes.size() : -1;
+			let dir = (self.playbackRate > 0.0) ? 1 : -1;
+			for (let i = start; i != end; i += dir) {
+				self.queueCommand(PBX_ZF_TimerCycleCommand.create(
+					self.eventEnds[i] ? self.cycleEndFunc : self.cycleStartFunc, self.menu, self.eventTimes[i]
+				));
+			}
+		}
+
+		let innerDuration =
+			(self.iterations == -1)
+			? double.infinity
+			: self.duration * double(self.iterations) + self.betweenDelay * double(self.iterations - 1u);
+		let rawT =
+			clamp(self.currentTime - self.startDelay, 0.0, innerDuration) / (self.duration + self.betweenDelay);
+		let t = clamp((rawT % 1.0) * (1.0 + self.betweenDelay / self.duration), 0.0, 1.0);
+		if (rawT != 0.0 && t == 0.0) {
+			t = 1.0;
+		}
+
+		self.applyT(t);
+		if (
+			(self.playbackRate > 0.0 && self.currentTime >= self.startDelay + innerDuration + self.endDelay) ||
+			(self.playbackRate < 0.0 && self.currentTime <= 0.0)
+		) {
+			self.fireFinalEndEvent();
+			return self.autoDelete;
+		}
+		return false;
+	}
+}
+
+/// A timer handle which allows controlling and interacting with a ZForms timer.
+class PBX_ZF_TimerHandle {
+	private bool cancelled;
+	/// Cancels the timer, meaning it will be removed and stop having any effect.
+	void cancel() {
+		self.cancelled = true;
+	}
+	/// ?doc: hidden
+	bool isCancelled() {
+		return cancelled;
+	}
+	private PBX_ZF_Timer timer;
+	private PBX_ZF_MenuTime time;
+
+	/// Sets this timer's `onCycleEnd` handler, which is called whenever it finishes a "cycle".
+	///
+	/// The handler takes two arguments. One gives access to the menu this timer uses,
+	/// and the second gives the time value that this event fires at.
+	///
+	/// This can fire at a different time to `onCycleStart` if there is a between delay.
+	ui PBX_ZF_TimerHandle onCycleEnd(Function<ui void(PBX_ZF_BaseMenu, double)> func) { self.timer.cycleEndFunc = func; return self; }
+	/// Sets this timer's `onCycleStart` handler, which is called whenever it finishes a "cycle".
+	///
+	/// The handler takes two arguments. One gives access to the menu this timer uses,
+	/// and the second gives the time value that this event fires at.
+	///
+	/// This can fire at a different time to `onCycleStart` if there is a between delay.
+	ui PBX_ZF_TimerHandle onCycleStart(Function<ui void(PBX_ZF_BaseMenu, double)> func) { self.timer.cycleStartFunc = func; return self; }
+	/// Sets this timer's `onFinish` handler, which is called whenever it finishes, whether
+	/// that be in reverse or not.
+	///
+	/// The handler takes two arguments. One gives access to the menu this timer uses,
+	/// and the second gives the time value that this event fires at.
+	///
+	/// The time argument can be used to determine whether the timer finished in reverse or not,
+	/// since a reversing timer will always end at a time `<= 0.0`.
+	ui PBX_ZF_TimerHandle onFinish(Function<ui void(PBX_ZF_BaseMenu, double)> func) { self.timer.finishFunc = func; return self; }
+
+	/// ?doc: hidden
+	static PBX_ZF_TimerHandle create(PBX_ZF_Timer timer, PBX_ZF_MenuTime time) {
+		let ret = new();
+		ret.timer = timer;
+		ret.time = time;
+		return ret;
+	}
+
+	/// Returns the amount of iterations this timer has been set to do.
+	///
+	/// A value of `-1` means that it loops infinitely.
+	ui int getIterations() {
+		return self.timer.iterations;
+	}
+
+	/// Sets the amount of iterations that this timer will do,
+	/// and returns the handle for method chaining.
+	///
+	/// A value of `-1` means that it loops infinitely.
+	ui PBX_ZF_TimerHandle setIterations(int iterations) {
+		self.timer.iterations = iterations;
+		return self;
+	}
+
+	/// Returns whether this timer has been set to automatically
+	/// delete itself when it finishes.
+	ui bool getAutoDelete() {
+		return self.timer.autoDelete;
+	}
+
+	/// Sets whether this timer will automatically
+	/// delete itself when it finishes, returning the handle
+	/// for method chaining.
+	ui PBX_ZF_TimerHandle setAutoDelete(bool autoDelete) {
+		self.timer.autoDelete = autoDelete;
+		return self;
+	}
+	/// Makes the timer not delete itself when it is finished.
+	///
+	/// Shorthand for [`setAutoDelete`]`(false)`.
+	ui PBX_ZF_TimerHandle preserve() {
+		return self.setAutoDelete(false);
+	}
+
+	/// Returns this timer's playback rate, where `1.0` means
+	/// normal speed, `2.0` means double speed, `-1.0` means reversing, etc.
+	ui double getPlaybackRate() {
+		return self.timer.playbackRate;
+	}
+
+	/// Sets this timer's playback rate, where `1.0` means
+	/// normal speed, `2.0` means double speed, `-1.0` means reversing, etc., returning
+	/// the handle for method chaining.
+	ui PBX_ZF_TimerHandle setPlaybackRate(double playbackRate) {
+		let r0 = self.timer.playbackRate;
+		let r1 = playbackRate;
+		let s0 = self.timer.startTime;
+		let t = self.time.currentTime;
+
+		self.timer.startTime = t - r0 / r1 * (t - s0);
+		self.timer.playbackRate = playbackRate;
+
+		if ((r0 < 0.0 && r1 > 0.0 && self.timer.currentTime <= 0.0) ||
+		    (r0 > 0.0 && r1 < 0.0 && self.timer.currentTime >= self.getActiveDuration())) {
+			self.timer.startTime = t;
+		}
+
+		self.timer.recalc(t);
+
+		return self;
+	}
+
+	/// Puts the timer into reverse, returning the handle for method chaining.
+	///
+	/// This mostly just makes the playback rate into its value but negative,
+	/// except in one common case - if the timer hasn't yet been started,
+	/// it will also be moved to the end duration so that it plays out from back
+	/// to start. If the timer has started already, it will instead just start
+	/// going backwards from wherever it currently is in the timer.
+	ui PBX_ZF_TimerHandle reverse() {
+		self.setPlaybackRate(-self.getPlaybackRate());
+		if (!self.timer.started) {
+			self.setCurrentTime(self.getActiveDuration());
+		}
+		return self;
+	}
+
+	/// Sets whether the timer is paused, returning the handle for method chaining.
+	ui PBX_ZF_TimerHandle setPaused(bool paused) {
+		if (paused) {
+			self.pauseT();
+		} else {
+			self.playT();
+		}
+		return self;
+	}
+	/// Returns whether the timer is paused.
+	ui bool getPaused() {
+		return self.timer.paused;
+	}
+
+	/// Unpauses the timer.
+	ui PBX_ZF_TimerHandle playT() {
+		self.timer.paused = false;
+		self.timer.startTime = self.time.currentTime - (self.timer.currentTime / self.timer.playbackRate);
+		self.timer.recalc(self.time.currentTime);
+		return self;
+	}
+	/// Pauses the timer.
+	ui PBX_ZF_TimerHandle pauseT() {
+		self.timer.paused = true;
+		self.timer.recalc(self.time.currentTime);
+		return self;
+	}
+
+	/// Returns the start delay, i.e. how long this timer will wait before starting.
+	ui double getStartDelay() {
+		return self.timer.startDelay;
+	}
+	/// Sets the start delay, i.e. how long this timer will wait before starting, returning
+	/// the handle for method chaining.
+	ui PBX_ZF_TimerHandle setStartDelay(double startDelay) {
+		self.timer.startDelay = startDelay;
+		return self;
+	}
+	/// Returns the between delay, i.e. how long this timer will wait between cycles.
+	ui double getBetweenDelay() {
+		return self.timer.betweenDelay;
+	}
+	/// Sets the between delay, i.e. how long this timer will wait between cycles, returning
+	/// the handle for method chaining.
+	ui PBX_ZF_TimerHandle setBetweenDelay(double betweenDelay) {
+		self.timer.betweenDelay = betweenDelay;
+		return self;
+	}
+	/// Returns the end delay, i.e. how long this timer will wait before finishing.
+	ui double getEndDelay() {
+		return self.timer.endDelay;
+	}
+	/// Sets the end delay, i.e. how long this timer will wait before finishing, returning
+	/// the handle for method chaining.
+	ui PBX_ZF_TimerHandle setEndDelay(double endDelay) {
+		self.timer.endDelay = endDelay;
+		return self;
+	}
+
+	/// Returns the base duration of the timer, i.e. how long each cycle lasts.
+	///
+	/// See [`getActiveDuration`] for a function returning the total time the timer
+	/// will run from start to finish, including delays and iterations.
+	ui double getDuration() {
+		return self.timer.duration;
+	}
+	/// Returns the total duration of the timer, accounting for delays and iterations.
+	ui double getActiveDuration() {
+		if (self.timer.iterations == -1) {
+			return double.infinity;
+		}
+		return
+			self.timer.startDelay
+			+ self.timer.duration * double(self.timer.iterations)
+			+ self.timer.betweenDelay * double(self.timer.iterations - 1u)
+			+ self.timer.endDelay;
+	}
+	/// Returns the time this timer will be finished at.
+	ui double getEndTime() {
+		return self.timer.startTime + self.getActiveDuration() / self.timer.playbackRate;
+	}
+
+	/// Returns the current time through the timer.
+	ui double getCurrentTime() {
+		return self.timer.currentTime;
+	}
+	/// Sets the current time through the timer, returning the handle for method chaining.
+	ui PBX_ZF_TimerHandle setCurrentTime(double currentTime) {
+		self.timer.startTime = self.time.currentTime - currentTime / self.timer.playbackRate;
+		self.timer.recalc(self.time.currentTime);
+		return self;
+	}
+
+	/// Returns the time this timer starts at.
+	ui double getStartTime() {
+		return self.timer.startTime;
+	}
+	/// Sets the time this timer starts at.
+	ui PBX_ZF_TimerHandle setStartTime(double startTime) {
+		self.timer.startTime = startTime;
+		self.timer.recalc(self.time.currentTime);
+		return self;
+	}
+
+	/// Asks this timer to do anything that should happen when it finishes,
+	/// allowing for early ending.
+	ui void commitEnd() {
+		self.timer.commitEnd();
+	}
+
+	/// Returns whether this timer is finished.
+	ui bool isFinished() {
+		self.timer.recalc(self.time.currentTime);
+		if (self.timer.playbackRate > 0.0) {
+			return self.timer.currentTime >= self.getActiveDuration();
+		} else if (self.timer.playbackRate < 0.0) {
+			return self.timer.currentTime <= 0.0;
+		} else {
+			return false;
+		}
+	}
+}
+
+/// ?doc: hidden
+class PBX_ZF_ControlledTimer {
+	PBX_ZF_Timer timer;
+	PBX_ZF_TimerHandle handle;
+}
+/// Class which manages ticking timers, designed to be owned by a menu.
+class PBX_ZF_TimerManager {
+	private Array<PBX_ZF_ControlledTimer> timers;
+	/// ?doc: hidden
+	PBX_ZF_HandlerCommandQueue commandQueue;
+
+	/// ?doc: hidden
+	PBX_ZF_BaseMenu menu;
+	/// ?doc: hidden
+	PBX_ZF_MenuTime time;
+
+	/// ?doc: hidden
+	ui void ticker(double time) {
+		let i = 0;
+		while (i < self.timers.size()) {
+			let t = self.timers[i];
+			if (t.handle.isCancelled() || t.timer.ticker(time)) {
+				self.timers.delete(i);
+				t.destroy();
+			} else {
+				i += 1;
+			}
+		}
+	}
+
+	/// Adds a timer to the timer manager, returning the handle
+	/// that can be used to further customize it beyond the `duration`
+	/// argument.
+	ui PBX_ZF_TimerHandle addTimer(double duration) {
+		let time = self.time.currentTime;
+
+		let t = new("PBX_ZF_Timer");
+		t.menu = self.menu;
+		t.iterations = 1;
+		t.playbackRate = 1.0;
+		t.startTime = time;
+		t.currentTime = -0.001;
+		t.duration = duration;
+		t.autoDelete = true;
+		t.commandQueue = self.commandQueue;
+
+		let c = new("PBX_ZF_ControlledTimer");
+		c.timer = t;
+		c.handle = PBX_ZF_TimerHandle.create(t, self.time);
+		self.timers.push(c);
+
+		return c.handle;
+	}
+}

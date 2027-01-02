@@ -1,0 +1,360 @@
+/// A mostly aesthetic-only element used for displaying text in the menu.
+///
+/// This has one-non aesthetic function, which is that when clicked on, it can activate other
+/// elements which support this, namely [`ZF_ToggleButton`], [`ZF_RadioButton`], and
+/// [`ZF_TextInput`].
+///
+/// # Properties
+///
+/// | Property | Getter | Setter |
+/// |---|---|---|
+/// | `textScale` | [`getTextScale()`](getTextScale) | [`setTextScale()`](setTextScale) |
+/// | `lineSpacing` | [`getLineSpacing()`](getLineSpacing) | [`setLineSpacing()`](setLineSpacing) |
+///
+/// Properties also inherited from [`ZF_Element`].
+///
+/// # Events
+///
+/// Events inherited from [`ZF_Element`].
+class PBX_ZF_Label : PBX_ZF_Element {
+	/// Returns a newly created label element.
+	///
+	/// If `fnt` is `NULL`, then the menu's default font will be used instead.
+	///
+	/// If `forElement` is not `NULL`, clicking on the returned label will call
+	/// [`ZF_Element.activate`] on `forElement`.
+	///
+	/// # Example
+	///
+	/// ```zscript
+	/// let label = ZF_Label.create(self, "Hello, world!", alignment: ZF_AlignType_Center);
+	/// ```
+	static PBX_ZF_Label create(
+		PBX_ZF_BaseMenu menu, string text = "", Font fnt = NULL, PBX_ZF_AlignType alignment = PBX_ZF_AlignType_TopLeft,
+		bool wrap = true, double textScale = -1.0, .Font.EColorRange textColor = Font.CR_WHITE,
+		double lineSpacing = 0, PBX_ZF_Element forElement = NULL
+	) {
+		let ret = new();
+		ret.setupFromMenu(menu);
+
+		ret.setFont(fnt);
+		ret.setText(text);
+		ret.setAlignment(alignment);
+		ret.setWrap(wrap);
+		ret.setTextScale(textScale);
+		ret.setTextColor(textColor);
+		ret.setAlpha(1.0);
+		ret.setLineSpacing(lineSpacing);
+		ret.setForElement(forElement);
+
+		ret.recalculateLines();
+		ret.setLineLimit(int.MAX);
+
+		return ret;
+	}
+
+	private Font fnt;
+	/// Returns the font this label will use for drawing.
+	Font getFont() { return fnt; }
+	/// Sets the font this label will use for drawing.
+	///
+	/// If this is `NULL`, then the menu's default font will be used instead.
+	void setFont(Font fnt) {
+		if (fnt == NULL) {
+			self.fnt = self.menu.defaults.font;
+		}
+		else {
+			self.fnt = fnt;
+		}
+		self.requestNewLayout();
+	}
+
+	private string text;
+	/// Returns the text that will be drawn to the screen.
+	string getText() { return self.text; }
+	/// Sets the text that will be drawn to the screen.
+	void setText(string text) {
+		if (text == self.text) {
+			return;
+		}
+		self.text = text;
+		self.recalculateLines();
+		self.requestNewLayout();
+	}
+
+	private double textScale;
+	/// Returns the scaling factor for the drawn text.
+	double getTextScale() { return self.textScale; }
+	/// Sets the scaling factor for the drawn text.
+	void setTextScale(double textScale) {
+		if (textScale < 0.0) {
+			textScale = self.menu.defaults.textScale;
+		}
+		self.textScale = textScale; self.recalculateLines(); self.requestNewLayout();
+	}
+
+	private PBX_ZF_AlignType alignment;
+	/// Returns the alignment that will be used for drawing the text.
+	PBX_ZF_AlignType getAlignment() { return self.alignment; }
+	/// Sets the alignment that will be used for drawing the text.
+	void setAlignment(PBX_ZF_AlignType alignment) { self.alignment = alignment; }
+
+	private int lineLimit;
+	/// Returns the line limit for layout.
+	int getLineLimit() { return self.lineLimit; }
+	/// Sets the line limit for layout.
+	void setLineLimit(int lineLimit) {
+		self.lineLimit = lineLimit;
+		self.requestNewLayout();
+	}
+
+	private .Font.EColorRange textColor;
+	/// Returns the text color.
+	.Font.EColorRange getTextColor() { return self.textColor; }
+	/// Sets the text color.
+	void setTextColor(.Font.EColorRange textColor) { self.textColor = textColor; }
+
+	private bool wrap;
+	/// Returns `true` if the text wraps, `false` if it overflows.
+	bool getWrap() { return self.wrap; }
+	/// Sets whether the text wraps or overflows.
+	void setWrap(bool wrap) { self.wrap = wrap; self.requestNewLayout(); }
+
+	private double lineSpacing;
+	/// Returns the amount of pixels between lines in the label.
+	double getLineSpacing() { return self.lineSpacing; }
+	/// Sets the amount of pixels between lines in the label.
+	void setLineSpacing(double lineSpacing) { self.lineSpacing = lineSpacing; }
+
+	private PBX_ZF_Element forElement;
+	/// Returns the element that will be sent `activate` function calls if this element is clicked.
+	///
+	/// A `NULL` return means no element will receive these calls from this label.
+	PBX_ZF_Element getForElement() { return self.forElement; }
+	/// Sets the element that will be sent `activate` function calls if this element is clicked.
+	///
+	/// A `NULL` argument means that no element will receive these calls from this label.
+	void setForElement(PBX_ZF_Element forElement) { self.forElement = forElement; }
+
+	private bool clicking;
+
+	private Array<String> lines;
+	private double lastHeight;
+	private double lastWidth;
+	private bool breakingSpaceChar(int c) {
+		if (c < 0x2000) {
+			return c == 0x0020 || c == 0x1680;
+		} else {
+			return
+				c == 0x2000 ||
+				c == 0x2001 ||
+				c == 0x2002 ||
+				c == 0x2003 ||
+				c == 0x2004 ||
+				c == 0x2005 ||
+				c == 0x2006 ||
+				c == 0x2008 ||
+				c == 0x2009 ||
+				c == 0x200A ||
+				c == 0x3000;
+		}
+	}
+	private void appendString(out String target, String source) {
+		let pos = 0u;
+
+		while (pos < source.length()) {
+			int codepoint;
+			[codepoint, pos] = source.getNextCodePoint(pos);
+			target.appendCharacter(codepoint);
+		}
+	}
+	private void splitText(out Array<string> lines, String text, double width) {
+		lines.clear();
+		if (!self.wrap) {
+			self.text.split(lines, "\n");
+			return;
+		}
+
+		if (text.length() == 0) {
+			lines.push("");
+			return;
+		}
+
+		let pos = 0u;
+		String committed;
+		String provisional;
+		String pendingSpaces;
+
+		while (pos < text.length()) {
+			int codepoint;
+			[codepoint, pos] = text.getNextCodePoint(pos);
+
+			if (codepoint == "\n") {
+				if (provisional.length() > 0) {
+					appendString(committed, pendingSpaces);
+					appendString(committed, provisional);
+					lines.push(committed);
+				} else {
+					lines.push(committed);
+				}
+
+				committed = "";
+				provisional = "";
+				pendingSpaces = "";
+			} else if (codepoint == " ") {
+				if (committed.length() == 0 && provisional.length() == 0) {
+					continue;
+				}
+				if (provisional.length() > 0) {
+					appendString(committed, pendingSpaces);
+					appendString(committed, provisional);
+					provisional = "";
+					pendingSpaces = "";
+				}
+				pendingSpaces.appendCharacter(" ");
+			} else {
+				// wrap at a word boundary, then wrap at a character boundary if needed. we're not looping until successful
+				// here as it kinda either works or it doesn't
+				for (int i = 0; i < 2; i++) {
+					let try = committed;
+					appendString(try, pendingSpaces);
+					appendString(try, provisional);
+					try.appendCharacter(codepoint);
+					if (fnt.stringWidth(try, false) <= width) {
+						break;
+					}
+
+					if (committed.length() > 0) {
+						lines.push(committed);
+						committed = "";
+					} else if (provisional.length() > 0) {
+						lines.push(provisional);
+						provisional = "";
+					}
+					pendingSpaces = "";
+				}
+				provisional.appendCharacter(codepoint);
+			}
+		}
+		if (provisional.length() > 0) {
+			appendString(committed, pendingSpaces);
+			appendString(committed, provisional);
+			lines.push(committed);
+		} else {
+			lines.push(committed);
+		}
+	}
+	private void recalculateLines() {
+		if (textScale == 0) {
+			return;
+		}
+		splitText(self.lines, text, self.box.size.x / textScale);
+	}
+
+	override void onBoxChanged(PBX_ZF_AABB old) {
+		if (old.size != self.box.size) {
+			recalculateLines();
+		}
+	}
+
+	private PBX_ZF_TextDrawer textDrawer;
+
+	override void transformChange() {
+		Super.transformChange();
+		PBX_ZF_GM_Matrix3S t; self.getVisualScreenTransform(t);
+		textDrawer.transformChange(t);
+	}
+
+	override void drawer(double dt) {
+		if (hidden) { return; }
+
+		self.drawSelfToStencil();
+
+		self.doTransformChangeIfNeeded();
+
+		int fntHeight = fnt.getHeight();
+		float lineHeight = fntHeight + lineSpacing;
+
+		Vector2 boxInt = (int(box.size.x) / textScale, int(box.size.y) / textScale);
+
+		for (int i = 0; i < lines.size(); i++) {
+			string line = lines[i];
+			Vector2 linePos = getAlignedDrawPos(boxInt, (fnt.stringWidth(line, false), 0), alignment);
+			linePos.x = max(0, round(linePos.x));
+			textDrawer.drawPrePositioned(
+				self,
+				(0, 0),
+				(linePos.x, lineHeight * i),
+				fnt, line, textColor, textScale
+			);
+		}
+
+		self.removeSelfFromStencil();
+
+		Super.drawer(dt);
+	}
+
+	override bool onNavEvent(PBX_ZF_NavEventType type, bool fromController) {
+		if (forElement == NULL) return false;
+
+		if (isFocused() && type == PBX_ZF_NavEventType_Confirm) {
+			if (forElement.isEnabled()) {
+				forElement.activate();
+				return true;
+			}
+		}
+		return false;
+	}
+
+	override bool onUIEvent(PBX_ZF_UiEvent ev) {
+		if (forElement == NULL) return false;
+		if (ev.type == UIEvent.Type_LButtonDown) {
+			let mousePos = getGlobalStore().mousePos;
+			if (!mouseBlock && isEnabled() && self.containsScreenPos(mousePos)) {
+				clicking = true;
+				becomeHoverBlock();
+			}
+		}
+		else if (ev.type == UIEvent.Type_LButtonUp) {
+			let mousePos = getGlobalStore().mousePos;
+			if (isEnabled() && self.containsScreenPos(mousePos) && clicking) {
+				if (forElement.isEnabled()) forElement.activate();
+				clicking = false;
+				unbecomeHoverBlock();
+			}
+		}
+		return false;
+	}
+
+	override double getF(Name propName) {
+		switch (propName) {
+		case 'textScale':   return self.getTextScale();
+		case 'lineSpacing': return self.getLineSpacing();
+		default:            return Super.getF(propName);
+		}
+	}
+
+	override void setF(Name propName, double value) {
+		switch (propName) {
+		case 'textScale':   self.setTextScale(value); break;
+		case 'lineSpacing': self.setLineSpacing(value); break;
+		default:            Super.setF(propName, value); break;
+		}
+	}
+
+	override Vector2 sizeFromProposalImpl(PBX_ZF_SizeProposal proposal, Array<PBX_ZF_ElementLayoutProxy> elems) {
+		Array<string> split;
+		self.text.split(split, "\n");
+		let ideal = 0.0;
+		for (let i = 0; i < split.size(); i++) {
+			ideal = max(ideal, self.fnt.stringWidth(split[i], false) * self.textScale);
+		}
+		if (!self.wrap || proposal.widthUnspecified || ideal <= proposal.width) {
+			return (ideal, self.fnt.getHeight() * self.textScale * min(split.size(), self.lineLimit));
+		} else {	
+			Array<String> lines;
+			self.splitText(lines, self.text, proposal.width / textScale);
+			return (proposal.width, self.fnt.getHeight() * self.textScale * min(lines.size(), self.lineLimit));
+		}
+	}
+}

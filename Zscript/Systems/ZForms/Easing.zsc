@@ -1,0 +1,480 @@
+/// Defines an easing curve, which can be used with [ZF_Easer] to ease in, ease
+/// out, or ease in and out.
+class PBX_ZF_EasingCurve abstract {
+	/// Defines the easing function, which should follow these rules:
+	///
+	/// - f: [0, 1] -> R
+	/// - `f(0.0) == 0.0`
+	/// - `f(1.0) == 1.0`
+	///
+	/// Otherwise, what `f(x)` does is completely up to the implementor. It
+	/// doesn't even have to be continuous.
+	abstract double f(double x);
+}
+
+/// Common easing functions from [easings.net](https://easings.net/).
+///
+/// To turn into an instance of [`ZF_Easer`], use [`ZF_Easer.getFromFunction`].
+enum PBX_ZF_EasingFunction {
+	/// Linear easing, i.e. no easing.
+	PBX_ZF_EasingFunction_Linear,
+
+	/// See [easeInSine on easings.net](https://easings.net/#easeInSine).
+	PBX_ZF_EasingFunction_InSine,
+	/// See [easeOutSine on easings.net](https://easings.net/#easeOutSine).
+	PBX_ZF_EasingFunction_OutSine,
+	/// See [easeInOutSine on easings.net](https://easings.net/#easeInOutSine).
+	PBX_ZF_EasingFunction_InOutSine,
+
+	/// See [easeInQuad on easings.net](https://easings.net/#easeInQuad).
+	PBX_ZF_EasingFunction_InQuad,
+	/// See [easeOutQuad on easings.net](https://easings.net/#easeOutQuad).
+	PBX_ZF_EasingFunction_OutQuad,
+	/// See [easeInOutQuad on easings.net](https://easings.net/#easeInOutQuad).
+	PBX_ZF_EasingFunction_InOutQuad,
+
+	/// See [easeInCubic on easings.net](https://easings.net/#easeInCubic).
+	PBX_ZF_EasingFunction_InCubic,
+	/// See [easeOutCubic on easings.net](https://easings.net/#easeOutCubic).
+	PBX_ZF_EasingFunction_OutCubic,
+	/// See [easeInOutCubic on easings.net](https://easings.net/#easeInOutCubic).
+	PBX_ZF_EasingFunction_InOutCubic,
+
+	/// See [easeInQuart on easings.net](https://easings.net/#easeInQuart).
+	PBX_ZF_EasingFunction_InQuart,
+	/// See [easeOutQuart on easings.net](https://easings.net/#easeOutQuart).
+	PBX_ZF_EasingFunction_OutQuart,
+	/// See [easeInOutQuart on easings.net](https://easings.net/#easeInOutQuart).
+	PBX_ZF_EasingFunction_InOutQuart,
+
+	/// See [easeInQuint on easings.net](https://easings.net/#easeInQuint).
+	PBX_ZF_EasingFunction_InQuint,
+	/// See [easeOutQuint on easings.net](https://easings.net/#easeOutQuint).
+	PBX_ZF_EasingFunction_OutQuint,
+	/// See [easeInOutQuint on easings.net](https://easings.net/#easeInOutQuint).
+	PBX_ZF_EasingFunction_InOutQuint,
+
+	/// See [easeInExpo on easings.net](https://easings.net/#easeInExpo).
+	PBX_ZF_EasingFunction_InExpo,
+	/// See [easeOutExpo on easings.net](https://easings.net/#easeOutExpo).
+	PBX_ZF_EasingFunction_OutExpo,
+	/// See [easeInOutExpo on easings.net](https://easings.net/#easeInOutExpo).
+	PBX_ZF_EasingFunction_InOutExpo,
+
+	/// See [easeInCirc on easings.net](https://easings.net/#easeInCirc).
+	PBX_ZF_EasingFunction_InCirc,
+	/// See [easeOutCirc on easings.net](https://easings.net/#easeOutCirc).
+	PBX_ZF_EasingFunction_OutCirc,
+	/// See [easeInOutCirc on easings.net](https://easings.net/#easeInOutCirc).
+	PBX_ZF_EasingFunction_InOutCirc,
+
+	/// See [easeInBack on easings.net](https://easings.net/#easeInBack).
+	PBX_ZF_EasingFunction_InBack,
+	/// See [easeOutBack on easings.net](https://easings.net/#easeOutBack).
+	PBX_ZF_EasingFunction_OutBack,
+	/// See [easeInOutBack on easings.net](https://easings.net/#easeInOutBack).
+	PBX_ZF_EasingFunction_InOutBack,
+
+	/// See [easeInElastic on easings.net](https://easings.net/#easeInElastic).
+	PBX_ZF_EasingFunction_InElastic,
+	/// See [easeOutElastic on easings.net](https://easings.net/#easeOutElastic).
+	PBX_ZF_EasingFunction_OutElastic,
+	/// See [easeInOutElastic on easings.net](https://easings.net/#easeInOutElastic).
+	PBX_ZF_EasingFunction_InOutElastic,
+
+	/// See [easeInBounce on easings.net](https://easings.net/#easeInBounce).
+	PBX_ZF_EasingFunction_InBounce,
+	/// See [easeOutBounce on easings.net](https://easings.net/#easeOutBounce).
+	PBX_ZF_EasingFunction_OutBounce,
+	/// See [easeInOutBounce on easings.net](https://easings.net/#easeInOutBounce).
+	PBX_ZF_EasingFunction_InOutBounce,
+}
+
+/// The base class for the set of three easers, ["in easing"](ZF_InEaser), ["out
+/// easing"](ZF_OutEaser) and ["in/out easing"](ZF_InOutEaser).
+///
+/// It's very likely that what you want to use is [`ZF_Easer.getFromFunction`] or
+/// [`ZF_Easer.steps`] - other use of this class is possible but fairly niche, such
+/// as creating custom easing functions.
+class PBX_ZF_Easer : PBX_ZF_EasingCurve abstract {
+	/// Returns an easer from one of the predefined easing function aliases stored
+	/// in the [`ZF_EasingFunction`] enum.
+	///
+	/// See that enum's documentation for more details on the options available.
+	static PBX_ZF_Easer getFromFunction(PBX_ZF_EasingFunction func) {
+		switch (func) {
+			case PBX_ZF_EasingFunction_Linear:
+				return PBX_ZF_InEaser.create(PBX_ZF_LinearEasingCurve.create());
+			
+			case PBX_ZF_EasingFunction_InSine:
+				return PBX_ZF_InEaser.create(PBX_ZF_SineEasingCurve.create());
+			case PBX_ZF_EasingFunction_OutSine:
+				return PBX_ZF_OutEaser.create(PBX_ZF_SineEasingCurve.create());
+			case PBX_ZF_EasingFunction_InOutSine:
+				return PBX_ZF_InOutEaser.create(PBX_ZF_SineEasingCurve.create());
+
+			case PBX_ZF_EasingFunction_InQuad:
+				return PBX_ZF_InEaser.create(PBX_ZF_PolyEasingCurve.create(2));
+			case PBX_ZF_EasingFunction_OutQuad:
+				return PBX_ZF_OutEaser.create(PBX_ZF_PolyEasingCurve.create(2));
+			case PBX_ZF_EasingFunction_InOutQuad:
+				return PBX_ZF_InOutEaser.create(PBX_ZF_PolyEasingCurve.create(2));
+
+			case PBX_ZF_EasingFunction_InCubic:
+				return PBX_ZF_InEaser.create(PBX_ZF_PolyEasingCurve.create(3));
+			case PBX_ZF_EasingFunction_OutCubic:
+				return PBX_ZF_OutEaser.create(PBX_ZF_PolyEasingCurve.create(3));
+			case PBX_ZF_EasingFunction_InOutCubic:
+				return PBX_ZF_InOutEaser.create(PBX_ZF_PolyEasingCurve.create(3));
+
+			case PBX_ZF_EasingFunction_InQuart:
+				return PBX_ZF_InEaser.create(PBX_ZF_PolyEasingCurve.create(4));
+			case PBX_ZF_EasingFunction_OutQuart:
+				return PBX_ZF_OutEaser.create(PBX_ZF_PolyEasingCurve.create(4));
+			case PBX_ZF_EasingFunction_InOutQuart:
+				return PBX_ZF_InOutEaser.create(PBX_ZF_PolyEasingCurve.create(4));
+
+			case PBX_ZF_EasingFunction_InQuint:
+				return PBX_ZF_InEaser.create(PBX_ZF_PolyEasingCurve.create(5));
+			case PBX_ZF_EasingFunction_OutQuint:
+				return PBX_ZF_OutEaser.create(PBX_ZF_PolyEasingCurve.create(5));
+			case PBX_ZF_EasingFunction_InOutQuint:
+				return PBX_ZF_InOutEaser.create(PBX_ZF_PolyEasingCurve.create(5));
+
+			case PBX_ZF_EasingFunction_InExpo:
+				return PBX_ZF_InEaser.create(PBX_ZF_ExpoEasingCurve.create(10.0));
+			case PBX_ZF_EasingFunction_OutExpo:
+				return PBX_ZF_OutEaser.create(PBX_ZF_ExpoEasingCurve.create(10.0));
+			case PBX_ZF_EasingFunction_InOutExpo:
+				return PBX_ZF_InOutEaser.create(PBX_ZF_ExpoEasingCurve.create(10.0));
+
+			case PBX_ZF_EasingFunction_InCirc:
+				return PBX_ZF_InEaser.create(PBX_ZF_CircEasingCurve.create());
+			case PBX_ZF_EasingFunction_OutCirc:
+				return PBX_ZF_OutEaser.create(PBX_ZF_CircEasingCurve.create());
+			case PBX_ZF_EasingFunction_InOutCirc:
+				return PBX_ZF_InOutEaser.create(PBX_ZF_CircEasingCurve.create());
+
+			case PBX_ZF_EasingFunction_InBack:
+				return PBX_ZF_InEaser.create(PBX_ZF_BackEasingCurve.create(1.70154));
+			case PBX_ZF_EasingFunction_OutBack:
+				return PBX_ZF_OutEaser.create(PBX_ZF_BackEasingCurve.create(1.70154));
+			case PBX_ZF_EasingFunction_InOutBack:
+				return PBX_ZF_InOutEaser.create(PBX_ZF_BackEasingCurve.create(2.59239));
+
+			case PBX_ZF_EasingFunction_InElastic:
+				return PBX_ZF_InEaser.create(PBX_ZF_ElasticEasingCurve.create(10.0, 10.0));
+			case PBX_ZF_EasingFunction_OutElastic:
+				return PBX_ZF_OutEaser.create(PBX_ZF_ElasticEasingCurve.create(10.0, 10.0));
+			case PBX_ZF_EasingFunction_InOutElastic:
+				return PBX_ZF_InOutEaser.create(PBX_ZF_ElasticEasingCurve.create(10.0, 10.0 * 2.0 / 3.0));
+
+			case PBX_ZF_EasingFunction_InBounce:
+				return PBX_ZF_InEaser.create(PBX_ZF_BounceEasingCurve.create());
+			case PBX_ZF_EasingFunction_OutBounce:
+				return PBX_ZF_OutEaser.create(PBX_ZF_BounceEasingCurve.create());
+			case PBX_ZF_EasingFunction_InOutBounce:
+				return PBX_ZF_InOutEaser.create(PBX_ZF_BounceEasingCurve.create());
+
+			default:
+				throwAbortException("this shouldn't happen");
+				return NULL;
+		}
+	}
+
+	/// Returns a "steps" easer, which goes from 0 to 1 in `steps` discrete jumps,
+	/// with behaviour controlled by the `jumpTerm`.
+	///
+	/// This is basically a copy of CSS's `steps` function, so it may be helpful to look at
+	/// [its documentation](https://developer.mozilla.org/en-US/docs/Web/CSS/easing-function/steps).
+	static PBX_ZF_Easer steps(uint steps, PBX_ZF_JumpTerm jumpTerm) {
+		return PBX_ZF_InEaser.create(PBX_ZF_StepsEasingCurve.create(steps, jumpTerm));
+	}
+}
+
+/// Eases by applying the wrapped curve directly.
+///
+/// With the built-in curves, this implies an easing in behaviour where the
+/// curve starts at 0 speed.
+class PBX_ZF_InEaser : PBX_ZF_Easer {
+	private PBX_ZF_EasingCurve curve;
+
+	/// Returns a new in easer which wraps `curve`.
+	static PBX_ZF_InEaser create(PBX_ZF_EasingCurve curve) {
+		let ret = new();
+		ret.curve = curve;
+		return ret;
+	}
+	override double f(double x) {
+		return curve.f(x);
+	}
+}
+
+/// Eases by "reversing" the wrapped curve, so that it starts at its end, and
+/// ends at its start.
+///
+/// With the built-in curves, this implies an easing out behaviour where the
+/// curve ends at 0 speed.
+class PBX_ZF_OutEaser : PBX_ZF_Easer {
+	private PBX_ZF_EasingCurve curve;
+
+	/// Returns a new out easer which wraps `curve`.
+	static PBX_ZF_OutEaser create(PBX_ZF_EasingCurve curve) {
+		let ret = new();
+		ret.curve = curve;
+		return ret;
+	}
+	override double f(double x) {
+		return 1.0 - curve.f(1.0 - x);
+	}
+}
+
+/// Eases by using two curves, where one is used to start the curve, and the
+/// other is used (in reverse) to end it.
+///
+/// With the built-in curves, this implies an easing in and out behaviour where
+/// the curve starts and ends at 0 speed.
+class PBX_ZF_InOutEaser : PBX_ZF_Easer {
+	private PBX_ZF_EasingCurve inCurve;
+	private PBX_ZF_EasingCurve outCurve;
+	private Vector2 s;
+
+	/// Returns a new out easer which wraps `inCurve` at first, then switches
+	/// to `outCurve` in reverse.
+	///
+	/// When `outCurve` is `NULL`, it will be set to `inCurve`.
+	///
+	/// Switching from one curve to the other happens at `x == switchPoint.x`.
+	/// `f(switchPoint.x) == switchPoint.y` so long as the rules on easing
+	/// curves are met.
+	///
+	/// Note that if `inCurve` is the same as `outCurve`, the switch between
+	/// curves is "smooth" (in the sense of having the same derivative) if and
+	/// only if `switchPoint.x == switchPoint.y`.
+	static PBX_ZF_InOutEaser create(
+		PBX_ZF_EasingCurve inCurve,
+		PBX_ZF_EasingCurve outCurve = NULL,
+		Vector2 switchPoint = (0.5, 0.5)
+	) {
+		let ret = new();
+		ret.inCurve = inCurve;
+		ret.outCurve = (outCurve != NULL) ? outCurve : inCurve;
+		ret.s = switchPoint;
+		return ret;
+	}
+	override double f(double x) {
+		if (x <= self.s.x) {
+			return self.s.y * inCurve.f(x / self.s.x);
+		} else {
+			return 1.0 - (1.0 - self.s.y) * outCurve.f((1.0 - x) / (1.0 - self.s.x));
+		}
+	}
+}
+
+/// A linear easing curve, `f(x) = x`.
+class PBX_ZF_LinearEasingCurve : PBX_ZF_EasingCurve {
+	/// Creates the easing curve object.
+	static PBX_ZF_LinearEasingCurve create() { return new(); }
+	override double f(double x) {
+		return x;
+	}
+}
+
+/// "Sine" easing curve, `f(x) = 1.0 - cos(x * 180 / 2)`.
+class PBX_ZF_SineEasingCurve : PBX_ZF_EasingCurve {
+	/// Creates the easing curve object.
+	static PBX_ZF_SineEasingCurve create() { return new(); }
+	override double f(double x) {
+		return 1.0 - cos(x * (180.0 / 2.0));
+	}
+}
+
+/// Polynomial easing curve, `f(x) = x ** n`.
+class PBX_ZF_PolyEasingCurve : PBX_ZF_EasingCurve {
+	private double n;
+	/// Creates the easing curve object.
+	///
+	/// `n` is the exponent.
+	static PBX_ZF_PolyEasingCurve create(double n) {
+		let ret = new();
+		ret.n = n;
+		return ret;
+	}
+	override double f(double x) {
+		return x ** self.n;
+	}
+}
+
+/// Exponential easing curve, `f(x) = m * (2 ** (a * (x - 1))) + c`.
+///
+/// `a` is the curve's "curviness" (with `0` being linear,
+/// positive values giving a curve that accelerates towards `1`,
+/// and negative values giving a curve that decelerates towards `1`),
+/// and `m` and `c` being constants derived from `a` that ensure
+/// the curve starts at `0` and ends at `1`.
+class PBX_ZF_ExpoEasingCurve : PBX_ZF_EasingCurve {
+	private double a;
+	private double m;
+	private double c;
+	/// Creates the easing curve object.
+	///
+	/// `a` is the curviness constant described in the class documentation.
+	static PBX_ZF_ExpoEasingCurve create(double a) {
+		let ret = new();
+		ret.a = a;
+		ret.m = 1.0 / (1.0 - 2.0 ** (-a));
+		ret.c = -(2.0 ** (-a)) * ret.m;
+		return ret;
+	}
+	override double f(double x) {
+		return self.m * (2 ** (self.a * (x - 1))) + self.c;
+	}
+}
+
+/// Circular easing curve, `f(x) = 1 - sqrt(1 - x ** 2)`.
+class PBX_ZF_CircEasingCurve : PBX_ZF_EasingCurve {
+	/// Creates the easing curve object.
+	static PBX_ZF_CircEasingCurve create() { return new(); }
+	override double f(double x) {
+		return 1.0 - sqrt(1.0 - x * x);
+	}
+}
+
+/// "Back" easing curve, `f(x) = (k + 1) * x ** 3 - k * x ** 2`.
+///
+/// `k` is a constant which decides how much the curve swings out.
+class PBX_ZF_BackEasingCurve : PBX_ZF_EasingCurve {
+	private double k;
+	/// Creates the easing curve object.
+	///
+	/// `k` is the swing constant described in the class documentation.
+	static PBX_ZF_BackEasingCurve create(double k) {
+		let ret = new();
+		ret.k = k;
+		return ret;
+	}
+	override double f(double x) {
+		return (self.k + 1.0) * x * x * x - self.k * x * x;
+	}
+}
+
+/// Elastic easing curve, complicated `f(x)`.
+class PBX_ZF_ElasticEasingCurve : PBX_ZF_EasingCurve {
+	private PBX_ZF_ExpoEasingCurve expPart;
+	private double b;
+	/// Creates the easing curve object.
+	///
+	/// `a` and `b` are parameters determining the exponential behaviour
+	/// and the oscillating behaviour respectively.
+	static PBX_ZF_ElasticEasingCurve create(double a, double b) {
+		let ret = new();
+		ret.expPart = PBX_ZF_ExpoEasingCurve.create(a);
+		ret.b = b;
+		return ret;
+	}
+	override double f(double x) {
+		return -self.expPart.f(x) * sin((360.0 / 3.0) * self.b * (x - 1.0) - (360.0 / 4.0));
+	}
+}
+
+/// Bounce easing curve, complicated `f(x)`.
+class PBX_ZF_BounceEasingCurve : PBX_ZF_EasingCurve {
+	/// ?doc: hidden
+	const N = 7.5625;
+	/// ?doc: hidden
+	const D = 2.75;
+	/// Creates the easing curve object.
+	static PBX_ZF_BounceEasingCurve create() { return new(); }
+
+	private double g(double x) {
+		if (x <= 1.0 / D) {
+			let x0 = x;
+			return N * x0 * x0;
+		} else if (x <= 2.0 / D) {
+			let x1 = x - 1.5 / D;
+			return N * x1 * x1 + 0.75;
+		} else if (x <= 2.5 / D) {
+			let x2 = x - 2.25 / D;
+			return N * x2 * x2 + 0.9375;
+		} else {
+			let x3 = x - 2.625 / D;
+			return N * x3 * x3 + 0.984375;
+		}
+	}
+	override double f(double x) {
+		return 1.0 - self.g(1.0 - x);
+	}
+}
+
+/// The "jump term" for [`ZF_Easer.steps`].
+///
+/// See [CSS documentation](https://developer.mozilla.org/en-US/docs/Web/CSS/easing-function/steps#step-position)
+/// for details.
+enum PBX_ZF_JumpTerm {
+	/// Indicates that the first step happens when the animation begins.
+	PBX_ZF_JumpTerm_JumpStart,
+	/// Indicates that the first step happens when the animation ends.
+	PBX_ZF_JumpTerm_JumpEnd,
+	/// Indicates neither early nor late jumps happen.
+	PBX_ZF_JumpTerm_JumpNone,
+	/// Indicates both early and late jumps happen.
+	PBX_ZF_JumpTerm_JumpBoth,
+}
+/// Steps easing curve, complicated `f(x)`.
+class PBX_ZF_StepsEasingCurve : PBX_ZF_EasingCurve {
+	private static double jumpStart(uint steps, double x) {
+		let s = double(steps);
+		return ceil(s * x) / s;
+	}
+	private static double jumpEnd(uint steps, double x) {
+		let s = double(steps);
+		return floor(s * x) / s;
+	}
+	private static double jumpNone(uint steps, double x) {
+		let s = double(steps);
+		return floor(s * x) / (s - 1.0);
+	}
+	private static double jumpBoth(uint steps, double x) {
+		let s = double(steps);
+		return ceil(s * x) / (s + 1.0);
+	}
+
+	private uint steps;
+	private PBX_ZF_JumpTerm jumpTerm;
+
+	/// Creates the easing curve object.
+	///
+	/// See [`ZF_Easer.steps`] for parameter documentation.
+	static PBX_ZF_StepsEasingCurve create(uint steps, PBX_ZF_JumpTerm jumpTerm) {
+		if (steps == 0 || (jumpTerm == PBX_ZF_JumpTerm_JumpNone && steps == 1)) {
+			throwAbortException("Invalid steps easing curve");
+		}
+		if (
+			jumpTerm != PBX_ZF_JumpTerm_JumpStart &&
+			jumpTerm != PBX_ZF_JumpTerm_JumpEnd &&
+			jumpTerm != PBX_ZF_JumpTerm_JumpNone &&
+			jumpTerm != PBX_ZF_JumpTerm_JumpBoth
+		) {
+			throwAbortException("Invalid jumpTerm");
+			return NULL;
+		}
+		let ret = new();
+		ret.steps = steps;
+		ret.jumpTerm = jumpTerm;
+		return ret;
+	}
+
+	override double f(double x) {
+		if (x == 0.0) { return 0.0; }
+		if (x == 1.0) { return 1.0; }
+		switch (self.jumpTerm) {
+		case PBX_ZF_JumpTerm_JumpStart: return jumpStart(self.steps, x);
+		case PBX_ZF_JumpTerm_JumpEnd:   return jumpEnd(self.steps, x);
+		case PBX_ZF_JumpTerm_JumpNone:  return jumpNone(self.steps, x);
+		case PBX_ZF_JumpTerm_JumpBoth:  return jumpBoth(self.steps, x);
+		default:
+			throwAbortException("Invalid jumpTerm");
+			return 0.0;
+		}
+	}
+}

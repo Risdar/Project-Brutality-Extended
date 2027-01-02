@@ -1,0 +1,290 @@
+/// Abstract class representing anything that has properties that can be animated.
+class PBX_ZF_PropertyHolder abstract {
+	/// Sets the property with name `propName` to be `value`.
+	///
+	/// To implement, you should generally use a `switch` statement on `propertyName`,
+	/// and throw an abort exception if the property name is invalid, rather than silently
+	/// failing.
+	///
+	/// However, if implementing as a derived class of something that already overrides this,
+	/// e.g. [`ZF_Element`], it'd be better to have the `default:` case call `Super.setF`,
+	/// and letting it handle the abort exception.
+	abstract ui void setF(Name propName, double value);
+	/// Returns the value of the property with name `propName`.
+	///
+	/// To implement, you should generally use a `switch` statement on `propertyName`,
+	/// and throw an abort exception if the property name is invalid, rather than silently
+	/// failing.
+	///
+	/// However, if implementing as a derived class of something that already overrides this,
+	/// e.g. [`ZF_Element`], it'd be better to have the `default:` case call `Super.getF`,
+	/// and letting it handle the abort exception.
+	abstract ui double getF(Name propName);
+}
+
+/// ?doc: hidden
+class PBX_ZF_PropertyAnimationPart {
+	PBX_ZF_PropertyHolder elem;
+	Name propName;
+
+	PBX_ZF_Easer easer;
+
+	double startT;
+	double endT;
+
+	double startF;
+	double endF;
+}
+/// ?doc: hidden
+class PBX_ZF_PropertyAnimationPartList {
+	Array<PBX_ZF_PropertyAnimationPart> arr;
+
+	ui void apply(double t) {
+		for (let i = 0; i < arr.size(); i++) {
+			let p = arr[i];
+			if (p.startT <= t && t <= p.endT) {
+				if (p.endT == p.startT) {
+					p.elem.setF(p.propName, p.endF);
+				} else {
+					let rescaledT = (t - p.startT) / (p.endT - p.startT);
+					let ft = p.easer.f(rescaledT);
+					let newVal = p.startF * (1.0 - ft) + p.endF * ft;
+					if (rescaledT == 1.0 || t == 1.0) {
+						newVal = p.endF;
+					}
+					p.elem.setF(p.propName, newVal);
+				}
+			}
+		}
+	}
+}
+
+/// ?doc: hidden
+class PBX_ZF_KeyFrameProperty {
+	PBX_ZF_PropertyHolder elem;
+	Name propName;
+	double value;
+	
+	double offset;
+}
+/// A key frame in an animation.
+///
+/// Key frames are formed of 3 main components - the `offset`, the `easer`
+/// and the properties.
+///
+/// The `offset` represents when the key frame will happen, and the properties represent
+/// what values will be set on the key frame. The `easer` determines how those properties
+/// will move towards their new value.
+///
+/// See the [animation tutorial](animation_tutorial.html) for usage examples.
+class PBX_ZF_KeyFrame {
+	/// ?doc: hidden
+	double offset;
+	/// ?doc: hidden
+	PBX_ZF_Easer easer;
+	/// ?doc: hidden
+	Array<PBX_ZF_KeyFrameProperty> props;
+
+	/// Creates the key frame with time offset `offset` and optionally an `easer`.
+	///
+	/// If `easer` is `NULL`, a linear one will be used. If you'd like a sudden jump,
+	/// look into [`ZF_Easer.steps`].
+	ui static PBX_ZF_KeyFrame create(double offset, PBX_ZF_Easer easer = NULL) {
+		let ret = new();
+		ret.offset = offset;
+		ret.easer = easer;
+		return ret;
+	}
+
+	/// Adds a property to this key frame, setting the value for `propName` on `elem`
+	/// to be `value` when the key frame is reached.
+	ui PBX_ZF_KeyFrame prop(PBX_ZF_PropertyHolder elem, Name propName, double value) {
+		let p = new("PBX_ZF_KeyFrameProperty");
+		p.elem = elem;
+		p.propName = propName;
+		p.value = value;
+		p.offset = self.offset;
+		self.props.push(p);
+		return self;
+	}
+}
+/// A container for key frames, allowing animation of ZForms elements and other things
+/// with properties.
+///
+/// See the [animation tutorial](animation_tutorial.html) for usage examples.
+class PBX_ZF_KeyFrames {
+	/// ?doc: hidden
+	Array<PBX_ZF_KeyFrame> keyFrames;
+	
+	/// Removes all of the key frames in this.
+	ui void reset() {
+		self.keyFrames.clear();
+	}
+	/// Creates a new set of key frames.
+	ui static PBX_ZF_KeyFrames create() {
+		return new();
+	}
+	/// Adds a key frame to this.
+	ui PBX_ZF_KeyFrames add(PBX_ZF_KeyFrame k) {
+		self.keyFrames.push(k);
+		return self;
+	}
+	
+	private ui static PBX_ZF_KeyFrameProperty, bool getLast(
+		Array<PBX_ZF_KeyFrameProperty> lastProps, PBX_ZF_PropertyHolder elem, Name propName
+	) {
+		for (let i = 0; i < lastProps.size(); i++) {
+			let p = lastProps[i];
+			if (p.elem == elem && p.propName == propName) {
+				return p, false;
+			}
+		}
+		let ret = new("PBX_ZF_KeyFrameProperty");
+		ret.elem = elem;
+		ret.propName = propName;
+		ret.value = ret.elem.getF(ret.propName);
+		return ret, true;
+	}
+
+	private ui static void updateLast(
+		Array<PBX_ZF_KeyFrameProperty> lastProps, PBX_ZF_KeyFrameProperty now
+	) {
+		for (let i = 0; i < lastProps.size(); i++) {
+			let p = lastProps[i];
+			if (p.elem == now.elem && p.propName == now.propName) {
+				p.value = now.value;
+				p.offset = now.offset;
+				return;
+			}
+		}
+		lastProps.push(now);
+	}
+
+	/// ?doc: hidden
+	ui PBX_ZF_PropertyAnimationPartList toPropAnimList() {
+		let last = 0.0;
+		for (let i = 0; i < self.keyFrames.size(); i++) {
+			let k = self.keyFrames[i];
+			if (k.offset < 0.0 || k.offset > 1.0) {
+				throwAbortException("Invalid keyframes: offset out of range (%f)", k.offset);
+			}
+			if (k.offset < last) {
+				throwAbortException("Invalid keyframes: offsets not in ascending order (%f < %f)", k.offset, last);
+			}
+			last = k.offset;
+		}
+
+		Array<PBX_ZF_KeyFrameProperty> lastProps;
+
+		let linear = PBX_ZF_Easer.getFromFunction(PBX_ZF_EasingFunction_Linear);
+
+		let ret = new("PBX_ZF_PropertyAnimationPartList");
+		for (let i = 0; i < self.keyFrames.size(); i++) {
+			let k = self.keyFrames[i];
+			for (let j = 0; j < k.props.size(); j++) {
+				let p = k.props[j];
+				let [last, implicitLast] = getLast(lastProps, p.elem, p.propName);
+
+				if (!(implicitLast && p.offset == 0.0)) {
+					let part = new("PBX_ZF_PropertyAnimationPart");
+					part.elem = p.elem;
+					part.propName = p.propName;
+					part.easer = (k.easer != NULL) ? k.easer : linear;
+					part.startT = last.offset;
+					part.endT = p.offset;
+					part.startF = last.value;
+					part.endF = p.value;
+					ret.arr.push(part);
+				}
+
+				updateLast(lastProps, p);
+			}
+		}
+		for (let i = 0; i < lastProps.size(); i++) {
+			let last = lastProps[i];
+			if (last.offset != 1.0) {
+				let part = new("PBX_ZF_PropertyAnimationPart");
+				part.elem = last.elem;
+				part.propName = last.propName;
+				part.easer = linear;
+				part.startT = last.offset;
+				part.endT = 1.0;
+				part.startF = last.value;
+				part.endF = last.value;
+			}
+		}
+
+		return ret;
+	}
+}
+
+/// ?doc: hidden
+class PBX_ZF_PropertyAnimationGroup : PBX_ZF_Timer {
+	PBX_ZF_PropertyAnimationPartList list;
+
+	override void applyT(double t) {
+		self.list.apply(t);
+	}
+	override void commitEnd() {
+		self.list.apply(1.0);
+	}
+}
+
+/// ?doc: hidden
+class PBX_ZF_ControlledAnimation {
+	PBX_ZF_PropertyAnimationGroup group;
+	PBX_ZF_TimerHandle handle;
+}
+
+/// Class which manages ticking animations, designed to be owned by a menu.
+class PBX_ZF_PropertyAnimationManager {
+	private Array<PBX_ZF_ControlledAnimation> controlling;
+	/// ?doc: hidden
+	PBX_ZF_HandlerCommandQueue commandQueue;
+
+	/// ?doc: hidden
+	PBX_ZF_BaseMenu menu;
+
+	/// ?doc: hidden
+	PBX_ZF_MenuTime time;
+
+	/// ?doc: hidden
+	ui void ticker(double time) {
+		let i = 0;
+		while (i < self.controlling.size()) {
+			let p = self.controlling[i];
+			if (p.handle.isCancelled() || p.group.ticker(time)) {
+				self.controlling.delete(i);
+				p.handle.destroy();
+			} else {
+				i += 1;
+			}
+		}
+	}
+
+	/// Adds an animation, lasting for duration `duration`, using key frames `keyFrames`.
+	///
+	/// This returns a [`PBX_ZF_TimerHandle`], and if you want the animation to do
+	/// something other than just play once, you'll want to check out that class's documentation.
+	ui PBX_ZF_TimerHandle addAnim(double duration, PBX_ZF_KeyFrames keyFrames) {
+		let time = self.time.currentTime;
+
+		let group = new("PBX_ZF_PropertyAnimationGroup");
+		group.menu = self.menu;
+		group.iterations = 1;
+		group.playbackRate = 1.0;
+		group.startTime = time;
+		group.currentTime = -0.001;
+		group.duration = duration;
+		group.autoDelete = true;
+		group.list = keyFrames.toPropAnimList();
+		group.commandQueue = self.commandQueue;
+
+		let c = new("PBX_ZF_ControlledAnimation");
+		c.group = group;
+		c.handle = PBX_ZF_TimerHandle.create(c.group, self.time);
+		self.controlling.push(c);
+
+		return c.handle;
+	}
+}

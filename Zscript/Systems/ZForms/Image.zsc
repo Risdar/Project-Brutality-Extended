@@ -1,0 +1,140 @@
+/// Determines how a [`ZF_Image`] will react when proposed a different size
+/// to that of the image.
+enum PBX_ZF_ImageResizeMode {
+	/// Refuse the proposal and go with the image size unconditionally.
+	PBX_ZF_ImageResizeMode_NoResize,
+	/// Stretches to match the proposal.
+	///
+	/// If one of the axes in the proposal is unspecified, it uses the image size on that axis.
+	PBX_ZF_ImageResizeMode_Stretch,
+	/// Tiles to match the proposal.
+	///
+	/// If one of the axes in the proposal is unspecified, it uses the image size on that axis.
+	PBX_ZF_ImageResizeMode_Tile
+}
+
+/// An aesthetic-only element used for putting an image into a menu.
+///
+/// # Properties
+///
+/// Properties inherited from [`ZF_Element`].
+///
+/// # Events
+///
+/// Events inherited from [`ZF_Element`].
+class PBX_ZF_Image : PBX_ZF_Element {
+	/// Creates an image element, using `image` as the image to display.
+	///
+	/// `imageScale` determines how big the image is relative to the image's actual size,
+	/// for example `(2, 1)` will make it twice as big on the X axis.
+	///
+	/// `resizeMode` determines how the image works in the layout system. See the
+	/// [`ZF_ImageResizeMode`] documentation for more details.
+	///
+	/// # Examples
+	///
+	/// ```zscript
+	/// let img = ZF_Image.create(self, "M_DOOM");
+	/// ```
+	///
+	/// ```zscript
+	/// let tiled = ZF_Image.create(self, "STARTAN2", resizeMode: ZF_ImageResizeMode_Tile)
+	///     .inSizer(width: 256.0, height: 256.0);
+	/// ```
+	static PBX_ZF_Image create(
+		PBX_ZF_BaseMenu menu,
+		Name image = "",
+		Vector2 imageScale = (1, 1),
+		PBX_ZF_ImageResizeMode resizeMode = PBX_ZF_ImageResizeMode_NoResize
+	) {
+		let ret = new();
+		ret.setupFromMenu(menu);
+
+		ret.alpha = 1;
+		ret.setImage(image);
+		ret.setImageScale(imageScale);
+		ret.setResizeMode(resizeMode);
+
+		return ret;
+	}
+
+	private Name image;
+	/// Returns the name of the texture that will be used for drawing.
+	Name getImage() { return self.image; }
+	/// Sets the texture that will be used for drawing, taking it in as a texture name string.
+	void setImage(Name image) {
+		if (image == self.image) {
+			return;
+		}
+		self.image = image;
+		self.requestNewLayout();
+	}
+
+	private Vector2 imageScale;
+	/// Returns the scale that will be applied to the image when drawing.
+	Vector2 getImageScale() { return self.imageScale; }
+	/// Sets the scale that will be applied to the image when drawing.
+	void setImageScale(Vector2 imageScale) {
+		self.imageScale = imageScale;
+		self.requestNewLayout();
+	}
+
+	private PBX_ZF_ImageResizeMode resizeMode;
+	/// Returns the images resize mode.
+	PBX_ZF_ImageResizeMode getResizeMode() { return self.resizeMode; }
+	/// Sets the images resize mode.
+	///
+	/// Using this method will cause a new layout request.
+	void setResizeMode(PBX_ZF_ImageResizeMode resizeMode) {
+		self.resizeMode = resizeMode;
+		self.requestNewLayout();
+	}
+
+	private PBX_ZF_ImageDrawer imageDrawer;
+	private PBX_ZF_TiledImageDrawer tiledImageDrawer;
+
+	override void transformChange() {
+		Super.transformChange();
+		PBX_ZF_GM_Matrix3S t; self.getVisualScreenTransform(t);
+		imageDrawer.transformChange(t);
+		tiledImageDrawer.transformChange(t);
+	}
+
+	/// Returns the size this image will be drawn at, assuming the no-resize
+	/// resize mode.
+	Vector2 getDrawnSize() {
+		TextureID tex = TexMan.checkForTexture(image, TexMan.Type_Any);
+		if (!tex.exists()) { return (0, 0); }
+		Vector2 imageSize = TexMan.getScaledSize(tex);
+		imageSize.x *= imageScale.x;
+		imageSize.y *= imageScale.y;
+		return imageSize;
+	}
+
+	override Vector2 sizeFromProposalImpl(PBX_ZF_SizeProposal proposal, Array<PBX_ZF_ElementLayoutProxy> elems) {
+		if (self.resizeMode == PBX_ZF_ImageResizeMode_NoResize) {
+			return self.getDrawnSize();
+		} else {
+			let drawnSize = self.getDrawnSize();
+			return proposal.replacingUnspecifiedBy(drawnSize.x, drawnSize.y);
+		}
+	}
+
+	override void drawer(double dt) {
+		if (hidden) { return; }
+
+		self.drawSelfToStencil();
+		let imageSize = self.getDrawnSize();
+
+		self.doTransformChangeIfNeeded();
+		if (self.resizeMode == PBX_ZF_ImageResizeMode_Tile) {
+			tiledImageDrawer.draw(self, (0, 0), box.size, image, true, imageScale);
+		} else {
+			imageDrawer.draw(self, (0, 0), image, true, box.size);
+		}
+
+		self.removeSelfFromStencil();
+
+		Super.drawer(dt);
+	}
+}

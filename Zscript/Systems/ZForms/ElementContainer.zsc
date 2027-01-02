@@ -1,0 +1,217 @@
+/// An overridable element for containing other elements.
+///
+/// This shouldn't ever exist on its own - the point of it is to be derived from. For a user-facing
+/// element that contains elements, see [`ZF_Frame`].
+///
+/// This handles drawing each element, giving them UI events, etc.
+///
+/// # Properties
+///
+/// Properties inherited from [`ZF_Element`].
+///
+/// # Events
+///
+/// Events inherited from [`ZF_Element`].
+class PBX_ZF_ElementContainer : PBX_ZF_Element {
+	/// The elements that belong to this element container.
+	///
+	/// Elements later in the array are drawn on top of earlier ones.
+	///
+	/// Note that some care must be taken when adding to this - unless you have
+	/// some great reason not to, it's best to use [`addToSelf`].
+	protected Array<PBX_ZF_Element> elements;
+
+	/// The styler that this element should send change events to.
+	///
+	/// This should be written to exclusively with [`setStyler`], and only read from.
+	protected PBX_ZF_Styler styler;
+	/// The storage object that [`styler`] expects to use.
+	protected Object stylerStorage;
+	/// Sets this elements [`styler`] to be `styler`.
+	///
+	/// This should be called in element `create` methods for elements that use stylers.
+	protected void setStyler(PBX_ZF_Styler styler) {
+		if (styler == NULL) return;
+		if (self.styler != NULL) {
+			if (self.styler == styler) { return; }
+			throwAbortException("re-setting a styler is not supported");
+		}
+		let res = styler.setupOnElement(self);
+		self.stylerStorage = res.localStorage;
+		self.styler = styler;
+		for (int i = 0; i < res.elements.size(); i++) {
+			let e = res.elements[i];
+			self.addToSelf(e);
+		}
+	}
+
+	/// Represents whether "initial setup" has been done, to avoid sending change events to an
+	/// styler when they should not be sent.
+	protected bool doneInitialSetup;
+	/// Returns `true` if stylers should currently be updated, by `NULL`-checking [`styler`]
+	/// and checking if [`doneInitialSetup`] is `true`.
+	protected bool shouldUpdateStyler() {
+		return styler != NULL && doneInitialSetup;
+	}
+
+	override void onBoxChanged(PBX_ZF_AABB old) {
+		if (shouldUpdateStyler()) { styler.boxChange(self, old, box, stylerStorage); }
+	}
+
+	/// Adds an element `elem` to be a child of this one.
+	///
+	/// This function takes care of error handling and cache invalidation.
+	protected void addToSelf(PBX_ZF_Element elem) {
+		if (elem.master != NULL) {
+			throwAbortException("Element added to an element container that already had a master");
+		}
+		if (elem.globalStore != self.globalStore) {
+			throwAbortException("Elements not intended for the same element tree: %p != %p", elem.globalStore, self.globalStore);
+		}
+		self.elements.push(elem);
+		elem.master = self;
+
+		let g = self.getGlobalStore();
+		elem.requestTransformChange();
+
+		// requesting new layout on the child will also request it on `this`
+		elem.requestNewLayout();
+	}
+
+	override void makeLayoutProxies(out Array<PBX_ZF_ElementLayoutProxy> ret) {
+		for (let i = 0; i < self.elements.size(); i++) {
+			ret.push(PBX_ZF_ElementLayoutProxy.create(self.elements[i]));
+		}
+	}
+
+	override void requestTransformChange() {
+		Super.requestTransformChange();
+		for (let i = 0; i < elements.size(); i++) {
+			elements[i].requestTransformChange();
+		}
+	}
+
+	override bool handleBack() {
+		let ret = false;
+		for (int i = 0; i < elements.size(); i++) {
+			if (elements[i] != NULL) {
+				ret = ret || elements[i].handleBack();
+			}
+		}
+		return ret;
+	}
+
+	private void drawerInternal(double dt, bool top) {
+		if (hidden) { return; }
+
+		if (!top) {
+			// stuff in the frame shouldn't draw outside the frame
+			self.drawSelfToStencil();
+
+			if (self.styler != NULL) {
+				self.styler.preDrawer(self, dt);
+			}
+		}
+		
+		for (int i = 0; i < elements.size(); i++) {
+			if (elements[i] != NULL && !elements[i].hidden) {
+				if (top) { elements[i].topDrawer(dt); }
+				else { drawSubElement(dt, elements[i]); }
+			}
+		}
+
+		if (!top) {
+			if (self.styler != NULL) {
+				self.styler.postDrawer(self, dt);
+			}
+			self.removeSelfFromStencil();
+			Super.drawer(dt);
+		}
+	}
+
+	override bool handlePriorityMouseBlock(bool mouseBlock, Vector2 mousePos) {
+		let outOfBounds = self.maskSelf && !self.containsScreenPos(mousePos);
+		for (int i = elements.size() - 1; i >= 0; i--) {
+			let elem = elements[i];
+			if (elem != NULL && !elem.hidden) {
+				elem.mouseBlock = mouseBlock || outOfBounds;
+				let res = elem.handlePriorityMouseBlock(mouseBlock || outOfBounds, mousePos);
+				if (!outOfBounds) {
+					mouseBlock = mouseBlock || res;
+				}
+			}
+		}
+		return mouseBlock;
+	}
+
+	override bool handleMousePosition(bool mouseBlock, Vector2 mousePos) {
+		let outOfBounds = self.maskSelf && !self.containsScreenPos(mousePos);
+		for (int i = elements.size() - 1; i >= 0; i--) {
+			let elem = elements[i];
+			if (elem != NULL && !elem.hidden) {
+				elem.mouseBlock = mouseBlock || outOfBounds;
+				let res = elem.mousePosAndBlock(mouseBlock || outOfBounds, mousePos);
+				elem.doHover(mouseBlock || outOfBounds, mousePos);
+				if (!outOfBounds) {
+					mouseBlock = mouseBlock || res;
+				}
+			}
+		}
+		return mouseBlock;
+	}
+
+	override void drawer(double dt) {
+		drawerInternal(dt, false);
+	}
+	override void topDrawer(double dt) {
+		drawerInternal(dt, true);
+	}
+	
+	override bool onNavEvent(PBX_ZF_NavEventType type, bool fromController) {
+		for (int i = elements.size() - 1; i >= 0; i--) {
+			let elem = elements[i];
+			if (elem != NULL && !elem.hidden) {
+				let res = elem.onNavEvent(type, fromController);
+				if (res) return true;
+			}
+		}
+		return false;
+	}
+
+	override bool onUIEventPriority(PBX_ZF_UiEvent ev) {
+		let mousePos = getGlobalStore().mousePos;
+		for (int i = elements.size() - 1; i >= 0; i--) {
+			let elem = elements[i];
+			if (elem != NULL && !elem.hidden) {
+				let res = elem.onUIEventPriority(ev);
+				if (res) return true;
+			}
+		}
+		return false;
+	}
+
+	override bool onUIEvent(PBX_ZF_UiEvent ev) {
+		let mousePos = getGlobalStore().mousePos;
+		for (int i = elements.size() - 1; i >= 0; i--) {
+			let elem = elements[i];
+			if (elem != NULL && !elem.hidden) {
+				let res = elem.onUIEvent(ev);
+				if (res) return true;
+			}
+		}
+		return false;
+	}
+
+	override PBX_ZF_Element elementToFocus(PBX_ZF_NavEventType dir) {
+		for (let i = 0; i < self.elements.size(); i++) {
+			let elem = self.elements[i];
+			if (elem != NULL) {
+				let focus = elem.elementToFocus(dir);
+				if (focus != NULL) {
+					return focus;
+				}
+			}
+		}
+		return NULL;
+	}
+}

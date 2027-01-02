@@ -1,0 +1,83 @@
+/// An aesthetic-only element used for putting "[box textures](ZF_BoxTextures)"
+/// in a menu.
+///
+/// This element scales the box textures to the element's size, using the box textures'
+/// configuration, so understanding of [`ZF_BoxTextures`] is needed to use this.
+///
+/// # Properties
+///
+/// Properties inherited from [`ZF_Element`].
+///
+/// # Events
+///
+/// Events inherited from [`ZF_Element`].
+class PBX_ZF_BoxImage : PBX_ZF_Element {
+	/// Returns a newly-created box image element.
+	///
+	/// The scale is interpreted as a scale factor for pixels in the box - the element will still draw exactly
+	/// as big as its bounding box, just with "chunkier" or "skinnier" pixels.
+	///
+	/// `textures` should not be `NULL`. Elements needing a box image child should instead avoid
+	/// creating the element in the first place if needed.
+	///
+	/// # Example
+	///
+	/// ```zscript
+	/// let tex = ZF_BoxTextures.createTexturePixels("Graphics/CommonBackground.png", (7, 7), (14, 14), true, true);
+	/// // Box images take whatever size they're proposed, so give it one:
+	/// let box = ZF_BoxImage.create(self, tex)
+	///     .inSizer(width: 200.0, height: 100.0);
+	/// ```
+	static PBX_ZF_BoxImage create(PBX_ZF_BaseMenu menu, PBX_ZF_BoxTextures textures, Vector2 scale = (1, 1)) {
+		let ret = new();
+		ret.setupFromMenu(menu);
+
+		ret.setBoxTex(textures);
+		ret.setBoxScale(scale);
+		ret.setAlpha(1.0);
+
+		return ret;
+	}
+
+	private PBX_ZF_BoxTextures boxTex;
+	/// Returns the box textures this image will draw using.
+	PBX_ZF_BoxTextures getBoxTex() { return self.boxTex; }
+	/// Sets the box textures this image will draw using. Must not be `NULL`.
+	void setBoxTex(PBX_ZF_BoxTextures boxTex) {
+		if (boxTex == NULL) { throwAbortException("boxTex was NULL"); }
+		self.boxTex = boxTex;
+	}
+	private PBX_ZF_BoxDrawer boxDrawer;
+
+	override void transformChange() {
+		Super.transformChange();
+		PBX_ZF_GM_Matrix3S t; self.getVisualScreenTransform(t);
+		boxDrawer.transformChange(t);
+	}
+
+	private Vector2 boxScale;
+	/// Returns the box drawing scale this image will use.
+	Vector2 getBoxScale() { return self.boxScale; }
+	/// Sets the box drawing scale this image will use.
+	///
+	/// Bigger scales effectively make the pixels "chunkier".
+	void setBoxScale(Vector2 boxScale) { self.boxScale = boxScale; }
+
+	override void drawer(double dt) {
+		if (hidden) { return; }
+
+		self.drawSelfToStencil();
+
+		self.doTransformChangeIfNeeded();
+
+		boxDrawer.draw(self, (0, 0), box.size, boxTex, true, boxScale);
+
+		self.removeSelfFromStencil();
+
+		Super.drawer(dt);
+	}
+
+	override Vector2 sizeFromProposalImpl(PBX_ZF_SizeProposal proposal, Array<PBX_ZF_ElementLayoutProxy> elems) {
+		return proposal.replacingUnspecifiedBy(0.0, 0.0);
+	}
+}

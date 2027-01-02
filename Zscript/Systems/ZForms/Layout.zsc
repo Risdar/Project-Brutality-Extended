@@ -1,0 +1,1568 @@
+/// An element which constrains the size of a child element.
+///
+/// See [`ZF_Element.inSizer`] for details on usage, as that's the normal way to use this class.
+///
+/// # Properties
+///
+/// Properties inherited from [`ZF_Element`].
+///
+/// # Events
+///
+/// Events inherited from [`ZF_Element`].
+class PBX_ZF_Sizer : PBX_ZF_ElementContainer {
+	/// Returns a newly created sizer element.
+	///
+	/// Check [`ZF_Element.inSizer`] for usage details, as that's the normal way to use this class.
+	static PBX_ZF_Sizer create(
+		PBX_ZF_BaseMenu menu,
+		PBX_ZF_Element containing,
+		PBX_ZF_AlignType alignment = PBX_ZF_AlignType_Center,
+		bool keepRatio = false
+	) {
+		let ret = new();
+		ret.setupFromMenu(menu);
+		ret.addToSelf(containing);
+		ret.setAlignment(alignment);
+		ret.unsetWidth();
+		ret.unsetHeight();
+		ret.alpha = 1.0;
+		ret.keepRatio = keepRatio;
+		return ret;
+	}
+
+	private double minWidth;
+	private double maxWidth;
+	private double idealWidth;
+	private double minHeight;
+	private double maxHeight;
+	private double idealHeight;
+	private bool ignoreWidthProposalWhenProposing;
+	private bool ignoreHeightProposalWhenProposing;
+	private bool ignoreWidthProposalWhenSizing;
+	private bool ignoreHeightProposalWhenSizing;
+	private bool keepRatio;
+	private PBX_ZF_AlignType alignment;
+
+	private void modifyProposal(PBX_ZF_SizeProposal newProposal, PBX_ZF_SizeProposal proposal) {
+		newProposal.axis = proposal.axis;
+
+		let ratioScale = 1.0;
+
+		let widthUnspecified = proposal.widthUnspecified;
+		if (self.ignoreWidthProposalWhenProposing) {
+			widthUnspecified = true;
+		}
+		if (widthUnspecified && self.idealWidth == self.idealWidth) {
+			newProposal.width = self.idealWidth;
+		} else if (widthUnspecified) {
+			newProposal.widthUnspecified = true;
+		} else {
+			newProposal.width = proposal.width;
+		}
+		if (self.minWidth == self.minWidth) {
+			let old = newProposal.width;
+			if (newProposal.width < self.minWidth) {
+				newProposal.width = self.minWidth;
+				if (self.keepRatio && old != 0) ratioScale = newProposal.width / old;
+			}
+		}
+		if (self.maxWidth == self.maxWidth) {
+			let old = newProposal.width;
+			if (newProposal.width > self.maxWidth) {
+				newProposal.width = self.maxWidth;
+				if (self.keepRatio && old != 0) ratioScale = newProposal.width / old;
+			}
+		}
+
+		let heightUnspecified = proposal.heightUnspecified;
+		if (self.ignoreHeightProposalWhenProposing) {
+			heightUnspecified = true;
+		}
+		if (heightUnspecified && self.idealHeight == self.idealHeight) {
+			newProposal.height = self.idealHeight;
+		} else if (heightUnspecified) {
+			newProposal.heightUnspecified = true;
+		} else {
+			newProposal.height = proposal.height;
+		}
+		if (self.minHeight == self.minHeight) {
+			let old = newProposal.height;
+			if (newProposal.height < self.minHeight) {
+				newProposal.height = self.minHeight;
+				if (self.keepRatio && old != 0) ratioScale = newProposal.height / old;
+			}
+		}
+		if (self.maxHeight == self.maxHeight) {
+			let old = newProposal.height;
+			if (newProposal.height > self.maxHeight) {
+				newProposal.height = self.maxHeight;
+				if (self.keepRatio && old != 0) ratioScale = newProposal.height / old;
+			}
+		}
+
+		if (self.keepRatio) {
+			if (self.minWidth == self.minWidth || self.maxWidth == self.maxWidth) {
+				newProposal.height *= ratioScale;
+			} else {
+				newProposal.width *= ratioScale;
+			}
+		}
+	}
+
+	override Vector2 sizeFromProposalImpl(PBX_ZF_SizeProposal proposal, Array<PBX_ZF_ElementLayoutProxy> elems) {
+		PBX_ZF_SizeProposal newProposal; self.modifyProposal(newProposal, proposal);
+
+		let widthUnspecified = proposal.widthUnspecified;
+		if (self.ignoreWidthProposalWhenSizing) {
+			widthUnspecified = true;
+		}
+		let heightUnspecified = proposal.heightUnspecified;
+		if (self.ignoreHeightProposalWhenSizing) {
+			heightUnspecified = true;
+		}
+
+		let elemSize = elems[0].sizeFromProposal(newProposal);
+
+		let x = 0.0;
+		if (
+			(self.minWidth == self.minWidth && self.maxWidth == maxWidth)
+			|| (self.minWidth == self.minWidth && !widthUnspecified && proposal.width < elemSize.x)
+			|| (self.maxWidth == self.maxWidth && !widthUnspecified && proposal.width > elemSize.x)
+		) {
+			x = proposal.width;
+		} else {
+			x = elemSize.x;
+		}
+		if (self.minWidth == self.minWidth) {
+			x = max(x, self.minWidth);
+		}
+		if (self.maxWidth == self.maxWidth) {
+			x = min(x, self.maxWidth);
+		}
+
+		let y = 0.0;
+		if (
+			(self.minHeight == self.minHeight && self.maxHeight == maxHeight)
+			|| (self.minHeight == self.minHeight && !heightUnspecified && proposal.height < elemSize.y)
+			|| (self.maxHeight == self.maxHeight && !heightUnspecified && proposal.height > elemSize.y)
+		) {
+			y = proposal.height;
+		} else {
+			y = elemSize.y;
+		}
+		if (self.minHeight == self.minHeight) {
+			y = max(y, self.minHeight);
+		}
+		if (self.maxHeight == self.maxHeight) {
+			y = min(y, self.maxHeight);
+		}
+
+		return (x, y);
+	}
+	override void placeSubElementsImpl(Vector2 decidedSize, PBX_ZF_SizeProposal proposal, Array<PBX_ZF_ElementLayoutProxy> elems) {
+		PBX_ZF_SizeProposal newProposal; self.modifyProposal(newProposal, proposal);
+		let elemSize = elems[0].sizeFromProposal(newProposal);
+		let xfac =
+			  ((self.alignment & 15) == PBX_ZF_AlignType_Left)    ? 0.0
+			: ((self.alignment & 15) == PBX_ZF_AlignType_HCenter) ? 0.5
+			: ((self.alignment & 15) == PBX_ZF_AlignType_Right)   ? 1.0
+			: 0.0;
+		let yfac =
+			  ((self.alignment & (15 << 4)) == PBX_ZF_AlignType_Top)     ? 0.0
+			: ((self.alignment & (15 << 4)) == PBX_ZF_AlignType_VCenter) ? 0.5
+			: ((self.alignment & (15 << 4)) == PBX_ZF_AlignType_Bottom)  ? 1.0
+			: 0.0;
+
+		elems[0].place(
+			((decidedSize.x - elemSize.x) * xfac, (decidedSize.y - elemSize.y) * yfac),
+			newProposal
+		);
+	}
+
+	/// Sets the `minWidth`, `maxWidth` and `idealWidth` to one value.
+	///
+	/// See [`ZF_Element.inSizer`].
+	///
+	/// Using this method will cause a new layout request.
+	void setWidth(double width) {
+		self.minWidth = width;
+		self.maxWidth = width;
+		self.idealWidth = width;
+		self.requestNewLayout();
+	}
+	/// Sets the `minHeight`, `maxHeight` and `idealHeight` to one value.
+	///
+	/// See [`ZF_Element.inSizer`].
+	///
+	/// Using this method will cause a new layout request.
+	void setHeight(double height) {
+		self.minHeight = height;
+		self.maxHeight = height;
+		self.idealHeight = height;
+		self.requestNewLayout();
+	}
+	/// Sets the min width of this sizer.
+	///
+	/// See [`ZF_Element.inSizer`].
+	///
+	/// Using this method will cause a new layout request.
+	void setMinWidth(double minWidth) {
+		self.minWidth = minWidth;
+		self.requestNewLayout();
+	}
+	/// Sets the max width of this sizer.
+	///
+	/// See [`ZF_Element.inSizer`].
+	///
+	/// Using this method will cause a new layout request.
+	void setMaxWidth(double maxWidth) {
+		self.maxWidth = maxWidth;
+		self.requestNewLayout();
+	}
+	/// Sets the min and max width of this sizer.
+	///
+	/// See [`ZF_Element.inSizer`].
+	///
+	/// Using this method will cause a new layout request.
+	void setWidthRange(double min, double max) {
+		self.minWidth = min;
+		self.maxWidth = max;
+		self.requestNewLayout();
+	}
+	/// Sets the min height of this sizer.
+	///
+	/// See [`ZF_Element.inSizer`].
+	///
+	/// Using this method will cause a new layout request.
+	void setMinHeight(double minHeight) {
+		self.minHeight = minHeight;
+		self.requestNewLayout();
+	}
+	/// Sets the max height of this sizer.
+	///
+	/// See [`ZF_Element.inSizer`].
+	///
+	/// Using this method will cause a new layout request.
+	void setMaxHeight(double maxHeight) {
+		self.maxHeight = maxHeight;
+		self.requestNewLayout();
+	}
+	/// Sets the min and max height of this sizer.
+	///
+	/// See [`ZF_Element.inSizer`].
+	///
+	/// Using this method will cause a new layout request.
+	void setHeightRange(double min, double max) {
+		self.minHeight = min;
+		self.maxHeight = max;
+		self.requestNewLayout();
+	}
+	/// Sets the ideal width of this sizer.
+	///
+	/// See [`ZF_Element.inSizer`].
+	///
+	/// Using this method will cause a new layout request.
+	void setIdealWidth(double idealWidth) {
+		self.idealWidth = idealWidth;
+		self.requestNewLayout();
+	}
+	/// Sets the ideal height of this sizer.
+	///
+	/// See [`ZF_Element.inSizer`].
+	///
+	/// Using this method will cause a new layout request.
+	void setIdealHeight(double idealHeight) {
+		self.idealHeight = idealHeight;
+		self.requestNewLayout();
+	}
+	/// Unsets all the width values of this sizer.
+	///
+	/// See [`ZF_Element.inSizer`].
+	///
+	/// Using this method will cause a new layout request.
+	void unsetWidth() {
+		self.minWidth = double.NAN;
+		self.maxWidth = double.NAN;
+		self.idealWidth = double.NAN;
+		self.requestNewLayout();
+	}
+	/// Unsets all the height values of this sizer.
+	///
+	/// See [`ZF_Element.inSizer`].
+	///
+	/// Using this method will cause a new layout request.
+	void unsetHeight() {
+		self.minHeight = double.NAN;
+		self.maxHeight = double.NAN;
+		self.idealHeight = double.NAN;
+		self.requestNewLayout();
+	}
+	/// Unsets all the alignment of this sizer.
+	///
+	/// See [`ZF_Element.inSizer`].
+	///
+	/// Using this method will cause a new layout request.
+	void setAlignment(PBX_ZF_AlignType alignment) {
+		self.alignment = alignment;
+		self.requestNewLayout();
+	}
+	/// Sets whether this sizer ignores width proposals when proposing.
+	///
+	/// See [`ZF_Element.inSizer`].
+	///
+	/// Using this method will cause a new layout request.
+	void setIgnoreWidthProposalWhenProposing(bool ignoreWidthProposalWhenProposing) {
+		self.ignoreWidthProposalWhenProposing = ignoreWidthProposalWhenProposing;
+		self.requestNewLayout();
+	}
+	/// Sets whether this sizer ignores height proposals when proposing.
+	///
+	/// See [`ZF_Element.inSizer`].
+	///
+	/// Using this method will cause a new layout request.
+	void setIgnoreHeightProposalWhenProposing(bool ignoreHeightProposalWhenProposing) {
+		self.ignoreHeightProposalWhenProposing = ignoreHeightProposalWhenProposing;
+		self.requestNewLayout();
+	}
+	/// Sets whether this sizer ignores width proposals when sizing.
+	///
+	/// See [`ZF_Element.inSizer`].
+	///
+	/// Using this method will cause a new layout request.
+	void setIgnoreWidthProposalWhenSizing(bool ignoreWidthProposalWhenSizing) {
+		self.ignoreWidthProposalWhenSizing = ignoreWidthProposalWhenSizing;
+		self.requestNewLayout();
+	}
+	/// Sets whether this sizer ignores height proposals when sizing.
+	///
+	/// See [`ZF_Element.inSizer`].
+	///
+	/// Using this method will cause a new layout request.
+	void setIgnoreHeightProposalWhenSizing(bool ignoreHeightProposalWhenSizing) {
+		self.ignoreHeightProposalWhenSizing = ignoreHeightProposalWhenSizing;
+		self.requestNewLayout();
+	}
+
+	/// Gets the contained element in this sizer.
+	PBX_ZF_Element getElem() {
+		return self.elements[0];
+	}
+}
+
+/// An element which adds padding around a child element.
+///
+/// See [`ZF_Element.inPadder`] for details on usage, as that's the normal way to use this class.
+///
+/// # Properties
+///
+/// Properties inherited from [`ZF_Element`].
+///
+/// # Events
+///
+/// Events inherited from [`ZF_Element`].
+class PBX_ZF_Padder : PBX_ZF_ElementContainer {
+	/// Returns a newly-created padder element.
+	///
+	/// See [`ZF_Element.inPadder`] for details on usage, as that's the normal way to use this class.
+	static PBX_ZF_Padder create(PBX_ZF_BaseMenu menu, PBX_ZF_Element containing, double left, double right, double top, double bottom) {
+		let ret = new();
+		ret.setupFromMenu(menu);
+		ret.addToSelf(containing);
+		ret.setLeft(left);
+		ret.setRight(right);
+		ret.setTop(top);
+		ret.setBottom(bottom);
+		ret.alpha = 1.0;
+		return ret;
+	}
+
+	private void modifyProposal(PBX_ZF_SizeProposal ret, PBX_ZF_SizeProposal proposal) {
+		ret.copyFrom(proposal);
+		if (!ret.widthUnspecified) {
+			ret.width -= self.left + self.right;
+		}
+		if (!ret.heightUnspecified) {
+			ret.height -= self.top + self.bottom;
+		}
+	}
+
+	override Vector2 sizeFromProposalImpl(PBX_ZF_SizeProposal proposal, Array<PBX_ZF_ElementLayoutProxy> elems) {
+		PBX_ZF_SizeProposal modifiedProposal; modifyProposal(modifiedProposal, proposal);
+		let containingSize = elems[0].sizeFromProposal(modifiedProposal);
+		return (containingSize.x + self.left + self.right, containingSize.y + self.top + self.bottom);
+	}
+	override void placeSubElementsImpl(Vector2 decidedSize, PBX_ZF_SizeProposal proposal, Array<PBX_ZF_ElementLayoutProxy> elems) {
+		PBX_ZF_SizeProposal modifiedProposal; modifyProposal(modifiedProposal, proposal);
+		elems[0].place((self.left, self.top), modifiedProposal);
+	}
+
+	private double left;
+	/// Returns the left padding.
+	double getLeft() { return self.left; }
+	/// Sets the left padding.
+	///
+	/// Using this method will cause a new layout request.
+	void setLeft(double left) {
+		if (left != left) {
+			left = self.menu.defaults.leftPadderPadding;
+		}
+		self.left = left;
+		self.requestNewLayout();
+	}
+
+	private double right;
+	/// Returns the right padding.
+	double getRight() { return self.right; }
+	/// Sets the right padding.
+	///
+	/// Using this method will cause a new layout request.
+	void setRight(double right) {
+		if (right != right) {
+			right = self.menu.defaults.rightPadderPadding;
+		}
+		self.right = right;
+		self.requestNewLayout();
+	}
+
+	private double top;
+	/// Returns the top padding.
+	double getTop() { return self.top; }
+	/// Sets the top padding.
+	///
+	/// Using this method will cause a new layout request.
+	void setTop(double top) {
+		if (top != top) {
+			top = self.menu.defaults.topPadderPadding;
+		}
+		self.top = top;
+		self.requestNewLayout();
+	}
+
+	private double bottom;
+	/// Returns the bottom padding.
+	double getBottom() { return self.bottom; }
+	/// Sets the bottom padding.
+	///
+	/// Using this method will cause a new layout request.
+	void setBottom(double bottom) {
+		if (bottom != bottom) {
+			bottom = self.menu.defaults.bottomPadderPadding;
+		}
+		self.bottom = bottom;
+		self.requestNewLayout();
+	}
+}
+
+/// Whether a [`ZF_StackFrame`] is a horizontal or vertical stack.
+enum PBX_ZF_StackAxis {
+	/// Horizontal stack.
+	PBX_ZF_StackAxis_Horizontal,
+	/// Vertical stack.
+	PBX_ZF_StackAxis_Vertical
+}
+/// A container element which arranges multiple elements in a flexible stack,
+/// either vertically or horizontally.
+///
+/// This is one of the key elements used in the layout system, since especially
+/// vertical stacks are the most common form of UI layout.
+///
+/// The element will attempt to split all the available space evenly among the elements
+/// in the stack, in groups of their [priority order](ZF_Element.getPriorityOrder).
+/// Not all elements will be able to take on the proposed size, and the stack will be able
+/// to deal with that - for instance, an image in [`ZF_ImageResizeMode_NoResize`] will
+/// not be able to take on any size other than its image-defined one, so the other elements
+/// will automatically be given the remaining space. To achieve this, elements will be proposed
+/// sizes in order of the "least flexible" element up to the "most flexible".
+///
+/// # Properties
+///
+/// Properties inherited from [`ZF_Element`].
+///
+/// # Events
+///
+/// Events inherited from [`ZF_Element`].
+class PBX_ZF_StackFrame : PBX_ZF_Frame {
+	/// Returns a newly created stack frame element on the axis `axis`.
+	///
+	/// `spacing` controls the distance between elements in the stack. If negative, it will use a
+	/// [default horizontal scaling](ZF_MenuDefaults.horizontalStackSpacing) or
+	/// [default vertical scaling](ZF_MenuDefaults.verticalStackSpacing) based on the `axis`.
+	/// `alignment` controls the alignment of elements on the axis which isn't the main `axis`.
+	///
+	/// # Example
+	///
+	/// ```zscript
+	/// let main = ZF_StackFrame.create(self, ZF_StackAxis_Vertical, spacing: 16.0);
+	/// main.add(ZF_Image.create(self, "M_DOOM"));
+	/// main.add(ZF_Label.create(self, "Some text below the image"));
+	/// ```
+	static PBX_ZF_StackFrame create(
+		PBX_ZF_BaseMenu menu, PBX_ZF_StackAxis axis, double spacing = -1.0, PBX_ZF_AlignType alignment = PBX_ZF_AlignType_VCenter
+	) {
+		let ret = new();
+
+		ret.setupFromMenu(menu);
+		ret.setSpacing(spacing);
+		ret.setAlignment(alignment);
+		ret.axis = axis;
+		ret.alpha = 1;
+
+		return ret;
+	}
+
+	private double spacing;
+	/// Returns the current spacing between elements in this stack.
+	double getSpacing() { return self.spacing; }
+	/// Sets the spacing between elements in this stack.
+	///
+	/// If negative, it will use a
+	/// [default horizontal scaling](ZF_MenuDefaults.horizontalStackSpacing) or
+	/// [default vertical scaling](ZF_MenuDefaults.verticalStackSpacing) based on the `axis`.
+	///
+	/// Using this method will cause a new layout request.
+	void setSpacing(double spacing) {
+		if (spacing < 0.0) {
+			if (self.axis == PBX_ZF_StackAxis_Horizontal) {
+				spacing = self.menu.defaults.horizontalStackSpacing;
+			}
+			if (self.axis == PBX_ZF_StackAxis_Vertical) {
+				spacing = self.menu.defaults.verticalStackSpacing;
+			}
+		}
+		self.spacing = spacing;
+		self.requestNewLayout();
+	}
+
+	private PBX_ZF_AlignType alignment;
+	/// Returns the alignment of elements on the non-main axis for this stack.
+	PBX_ZF_AlignType getAlignment() { return self.alignment; }
+	/// Sets the alignment of elements on the non-main axis for this stack.
+	///
+	/// Using this method will cause a new layout request.
+	void setAlignment(PBX_ZF_AlignType alignment) {
+		self.alignment = alignment;
+		self.requestNewLayout();
+	}
+
+	private Array<int> flexibilityOrder;
+
+	private PBX_ZF_StackAxis axis;
+	private double, double axesV(Vector2 v) {
+		if (self.axis == PBX_ZF_StackAxis_Horizontal) {
+			return v.x, v.y;
+		} else {
+			return v.y, v.x;
+		}
+	}
+	private double majorV(Vector2 v) {
+		let [major, minor] = self.axesV(v);
+		return major;
+	}
+	private double minorV(Vector2 v) {
+		let [major, minor] = self.axesV(v);
+		return minor;
+	}
+	private Vector2 makeV(double major, double minor) {
+		if (self.axis == PBX_ZF_StackAxis_Horizontal) {
+			return (major, minor);
+		} else {
+			return (minor, major);
+		}
+	}
+	private void makeProposal(PBX_ZF_SizeProposal ret, double major, double minor) {
+		if (self.axis == PBX_ZF_StackAxis_Horizontal) {
+			ret.width = major;
+			ret.height = minor;
+			ret.axis = PBX_ZF_ProposalAxis_Horizontal;
+		} else {
+			ret.width = minor;
+			ret.height = major;
+			ret.axis = PBX_ZF_ProposalAxis_Vertical;
+		}
+	}
+	
+	override void makeCustomLayoutCacheImpl(Array<PBX_ZF_ElementLayoutProxy> elems) {
+		Array<double> flexibilities;
+		self.flexibilityOrder.clear();
+		for (let i = 0; i < elems.size(); i++) {
+			PBX_ZF_SizeProposal maxProposal; self.makeProposal(maxProposal, double.INFINITY, 10.0);
+			PBX_ZF_SizeProposal minProposal; self.makeProposal(minProposal,             0.0, 10.0);
+
+			let e = elems[i];
+			let maxResponse = e.sizeFromProposal(maxProposal);
+			let minResponse = e.sizeFromProposal(minProposal);
+			// note - here a min is used to get the bounds below 10,000,000, which is arbitrarily chosen
+			// as "big enough" that it's effectively equivalent to infinity - the reason is to ensure
+			// that an element with a flexible range of (a, ∞) is considered more flexible than one with
+			// a range of (a + ε, ∞) (for ε > 0) - without the clamp they'd have the same flexibility of ∞.
+			//
+			// this would break if the max size was bigger than 10,000,000 but luckily screen resolutions
+			// aren't that huge lmao
+			let NUM = 10000000.0;
+			let flexibility = max(0.0, min(self.majorV(maxResponse), NUM) - min(self.majorV(minResponse), NUM));
+			flexibility += -double(e.layoutPriority()) * (NUM + 1.0);
+			flexibilities.push(flexibility);
+			self.flexibilityOrder.push(i);
+		}
+		// this is an implementation of insertion sort, because I couldn't really be bothered with quicksort
+		// and insertion sort is typically the fastest of the average-O(n²) sorting algorithms
+		for (let i = 1; i < flexibilities.size(); i++) {
+			for (let j = i; j > 0 && flexibilities[j - 1] > flexibilities[j]; j--) {
+				let tmpF = flexibilities[j - 1];
+				flexibilities[j - 1] = flexibilities[j];
+				flexibilities[j] = tmpF;
+
+				let tmpI = self.flexibilityOrder[j - 1];
+				self.flexibilityOrder[j - 1] = self.flexibilityOrder[j];
+				self.flexibilityOrder[j] = tmpI;
+			}
+		}
+	}
+	private static void priorityCounts(out Map<int, int> ret, Array<PBX_ZF_ElementLayoutProxy> elems) {
+		for (let i = 0; i < elems.size(); i++) {
+			let e = elems[i];
+			let p = e.layoutPriority();
+			let c = ret.get(p);
+			ret.insert(p, c + 1);
+		}
+	}
+	private static int getCountAndReduce(out Map<int, int> counts, PBX_ZF_ElementLayoutProxy elem) {
+		let p = elem.layoutPriority();
+		let v = counts.get(p);
+		counts.insert(p, v - 1);
+		return v;
+	}
+	override Vector2 sizeFromProposalImpl(PBX_ZF_SizeProposal proposal, Array<PBX_ZF_ElementLayoutProxy> elems) {
+		let proposal = proposal.replacingUnspecifiedBy(0.0, 0.0);
+		double availableSpace = self.majorV(proposal) - spacing * (elems.size() - 1);
+		let x = 0.0;
+		let maxY = 0.0;
+		Map<int, int> counts; priorityCounts(counts, elems);
+		for (let i = 0; i < elems.size(); i++) {
+			let e = elems[self.flexibilityOrder[i]];
+			let sizeX = availableSpace / getCountAndReduce(counts, e);
+			PBX_ZF_SizeProposal innerProposal; self.makeProposal(innerProposal, sizeX, self.minorV(proposal));
+
+			let wantedSize = e.sizeFromProposal(innerProposal);
+			maxY = max(maxY, self.minorV(wantedSize));
+			x += self.majorV(wantedSize);
+			if (i != elems.size() - 1) {
+				x += self.spacing;
+			}
+			availableSpace -= self.majorV(wantedSize);
+			availableSpace = max(availableSpace, 0.0);
+		}
+		return self.makeV(x, maxY);
+	}
+	override void placeSubElementsImpl(Vector2 decidedSize, PBX_ZF_SizeProposal proposal, Array<PBX_ZF_ElementLayoutProxy> elems) {
+		let proposal = proposal.replacingUnspecifiedBy(0.0, 0.0);
+
+		Array<PBX_ZF_SizeProposalClass> props;
+		props.resize(elems.size());
+
+		Map<int, int> counts; priorityCounts(counts, elems);
+		{
+			double availableSpace = self.majorV(proposal) - spacing * (elems.size() - 1);
+			let x = 0.0;
+			for (let i = 0; i < elems.size(); i++) {
+				let e = elems[self.flexibilityOrder[i]];
+				let sizeX = availableSpace / getCountAndReduce(counts, e);
+				PBX_ZF_SizeProposal innerProposal; self.makeProposal(innerProposal, sizeX, self.minorV(proposal));
+
+				let wantedSize = e.sizeFromProposal(innerProposal);
+				let c = new("PBX_ZF_SizeProposalClass"); c.p.copyFrom(innerProposal);
+				props[self.flexibilityOrder[i]] = c;
+
+				x += self.majorV(wantedSize);
+				if (i != elems.size() - 1) {
+					x += self.spacing;
+				}
+				availableSpace -= self.majorV(wantedSize);
+				availableSpace = max(availableSpace, 0.0);
+			}
+		}
+
+		let yfac =
+			  ((self.alignment & (15 << 4)) == PBX_ZF_AlignType_Top)     ? 0.0
+			: ((self.alignment & (15 << 4)) == PBX_ZF_AlignType_VCenter) ? 0.5
+			: ((self.alignment & (15 << 4)) == PBX_ZF_AlignType_Bottom)  ? 1.0
+			: 0.0;
+		{
+			let x = 0.0;
+			for (let i = 0; i < elems.size(); i++) {
+				let innerProposal = props[i];
+				let wantedSize = elems[i].sizeFromProposal(innerProposal.p);
+				let pos = self.makeV(x, (self.minorV(decidedSize) - self.minorV(wantedSize)) * yfac);
+				elems[i].place(pos, innerProposal.p);
+				x += self.majorV(wantedSize);
+				if (i != elems.size() - 1) {
+					x += self.spacing;
+				}
+			}
+		}
+	}
+
+	private PBX_ZF_Element lastFocus;
+
+	override PBX_ZF_Element elementToFocus(PBX_ZF_NavEventType dir) {
+		if (
+			(self.axis == PBX_ZF_StackAxis_Vertical && (dir == PBX_ZF_NavEventType_Left || dir == PBX_ZF_NavEventType_Right)) ||
+			(self.axis == PBX_ZF_StackAxis_Horizontal && (dir == PBX_ZF_NavEventType_Up || dir == PBX_ZF_NavEventType_Down))
+		) {
+			// use the last-focused element within this stack if possible so that navigation feels more coherent
+			if (self.lastFocus != NULL) {
+				let potentialFocus = self.lastFocus.elementToFocus(dir);
+				if (potentialFocus != NULL) {
+					return potentialFocus;
+				}
+			}
+			// otherwise scan the whole element list for something that can be focused
+			for (let i = 0; i < self.elements.size(); i++) {
+				let elem = self.elements[i];
+				if (elem == NULL) {
+					continue;
+				}
+				let focus = elem.elementToFocus(dir);
+				if (focus == NULL) {
+					continue;
+				}
+				self.lastFocus = elem;
+				return focus;
+			}
+			// nothing in the stack is focusable so skip past this stack frame
+			return NULL;
+		}
+
+		let dirInt = (dir != PBX_ZF_NavEventType_Left && dir != PBX_ZF_NavEventType_Up && dir != PBX_ZF_NavEventType_ShiftTab) ? 1 : -1;
+		let end = (dir != PBX_ZF_NavEventType_Left && dir != PBX_ZF_NavEventType_Up && dir != PBX_ZF_NavEventType_ShiftTab) ? self.elements.size() : -1;
+		let start = (dir != PBX_ZF_NavEventType_Left && dir != PBX_ZF_NavEventType_Up && dir != PBX_ZF_NavEventType_ShiftTab) ? 0 : (self.elements.size() - 1);
+		for (let i = start; i != end; i += dirInt) {
+			let elem = self.elements[i];
+			if (elem != NULL) {
+				let focus = elem.elementToFocus(dir);
+				if (focus != NULL) {
+					self.lastFocus = elem;
+					return focus;
+				}
+			}
+		}
+		return NULL;
+	}
+
+	override PBX_ZF_Element switchFocusFrom(PBX_ZF_Element element, PBX_ZF_NavEventType dir) {
+		if (self.axis == PBX_ZF_StackAxis_Vertical && (dir == PBX_ZF_NavEventType_Left || dir == PBX_ZF_NavEventType_Right)) {
+			return Super.switchFocusFrom(element, dir);
+		}
+		if (self.axis == PBX_ZF_StackAxis_Horizontal && (dir == PBX_ZF_NavEventType_Up || dir == PBX_ZF_NavEventType_Down)) {
+			return Super.switchFocusFrom(element, dir);
+		}
+
+		let dirInt = (dir != PBX_ZF_NavEventType_Left && dir != PBX_ZF_NavEventType_Up && dir != PBX_ZF_NavEventType_ShiftTab) ? 1 : -1;
+		let end = (dir != PBX_ZF_NavEventType_Left && dir != PBX_ZF_NavEventType_Up && dir != PBX_ZF_NavEventType_ShiftTab) ? self.elements.size() : -1;
+		let start = self.elements.find(element);
+		for (let i = start + dirInt; i != end; i += dirInt) {
+			let elem = self.elements[i];
+			if (elem != NULL) {
+				let focus = elem.elementToFocus(dir);
+				if (focus != NULL) {
+					self.lastFocus = elem;
+					return focus;
+				}
+			}
+		}
+		return Super.switchFocusFrom(element, dir);
+	}
+}
+
+/// ?doc: hidden
+class PBX_ZF_PrivateGridCellData {
+	int row;
+	int col;
+	int width;
+	int height;
+}
+/// A container element which arranges multiple elements in a grid.
+///
+/// # Properties
+///
+/// Properties inherited from [`ZF_Element`].
+///
+/// # Events
+///
+/// Events inherited from [`ZF_Element`].
+class PBX_ZF_GridFrame : PBX_ZF_Frame {
+	/// Returns a newly-created grid element with `columns` amount of columns.
+	///
+	/// Rows are based purely on amount of inserted elements. `horzSpacing` and `vertSpacing` control the gaps
+	/// between columns and rows, and if negative, use the	
+	/// [default horizontal scaling](ZF_MenuDefaults.horizontalStackSpacing) and
+	/// [default vertical scaling](ZF_MenuDefaults.verticalStackSpacing).
+	/// `alignment` controls where grid elements which are within a row/column bigger than them
+	/// are placed within that bigger grid cell.
+	///
+	/// # Example
+	///
+	/// ```zscript
+	/// // 3 columns by 2 rows grid. The number of rows is just dependent on the amount of inserted child elements.
+	/// let grid = ZF_GridFrame.create(self, /* columns: */ 3, horzSpacing: 8.0, vertSpacing: 8.0);
+	/// grid.add(ZF_FillRegion.create(self, 1.0, 0.0, 0.0).inSizer(width: 50.0, height: 50.0));
+	/// grid.add(ZF_FillRegion.create(self, 0.0, 1.0, 0.0).inSizer(width: 50.0, height: 50.0));
+	/// grid.add(ZF_FillRegion.create(self, 0.0, 0.0, 1.0).inSizer(width: 50.0, height: 50.0));
+	/// grid.add(ZF_FillRegion.create(self, 1.0, 1.0, 0.0).inSizer(width: 50.0, height: 50.0));
+	/// grid.add(ZF_FillRegion.create(self, 0.0, 1.0, 1.0).inSizer(width: 50.0, height: 50.0));
+	/// grid.add(ZF_FillRegion.create(self, 1.0, 0.0, 1.0).inSizer(width: 50.0, height: 50.0));
+	/// ```
+	static PBX_ZF_GridFrame create(
+		PBX_ZF_BaseMenu menu,
+		int columns,
+		double horzSpacing = -1.0,
+		double vertSpacing = -1.0,
+		PBX_ZF_AlignType alignment = PBX_ZF_AlignType_Center
+	) {
+		let ret = new();
+
+		ret.setupFromMenu(menu);
+		ret.setColumns(columns);
+		ret.setHorzSpacing(horzSpacing);
+		ret.setVertSpacing(vertSpacing);
+		ret.setAlignment(alignment);
+		ret.alpha = 1;
+
+		ret.lastRow = -1;
+		ret.lastColumn = -1;
+
+		return ret;
+	}
+
+	private double horzSpacing;
+	/// Returns the spacing between columns.
+	double getHorzSpacing() { return self.horzSpacing; }
+	/// Sets the spacing between columns.
+	///
+	/// If negative, uses the [default horizontal scaling](ZF_MenuDefaults.horizontalStackSpacing).
+	///
+	/// Using this method will cause a new layout request.
+	void setHorzSpacing(double horzSpacing) {
+		if (horzSpacing < 0.0) {
+			horzSpacing = self.menu.defaults.horizontalStackSpacing;
+		}
+		self.horzSpacing = horzSpacing;
+		self.requestNewLayout();
+	}
+	private double vertSpacing;
+	/// Returns the spacing between rows.
+	double getVertSpacing() { return self.vertSpacing; }
+	/// Sets the spacing between rows.
+	///
+	/// If negative, uses the [default vertical scaling](ZF_MenuDefaults.verticalStackSpacing).
+	///
+	/// Using this method will cause a new layout request.
+	void setVertSpacing(double vertSpacing) {
+		if (vertSpacing < 0.0) {
+			vertSpacing = self.menu.defaults.verticalStackSpacing;
+		}
+		self.vertSpacing = vertSpacing;
+		self.requestNewLayout();
+	}
+
+	private int columns;
+	/// Returns the amount of columns.
+	int getColumns() { return self.columns; }
+	/// Sets the amount of columns.
+	///
+	/// Using this method will cause a new layout request.
+	void setColumns(int columns) { self.columns = columns; self.requestNewLayout(); }
+	private int rows;
+
+	private PBX_ZF_AlignType alignment;
+	/// Returns the alignment of items which are smaller than their row or column.
+	PBX_ZF_AlignType getAlignment() { return self.alignment; }
+	/// Sets the alignment of items which are smaller than their row or column.
+	///
+	/// Using this method will cause a new layout request.
+	void setAlignment(PBX_ZF_AlignType alignment) {
+		self.alignment = alignment;
+		self.requestNewLayout();
+	}
+
+	private Map<int, PBX_ZF_AlignType> colAligns;
+	/// Gets the alignment for a specific column index, returning the default if no override is active.
+	PBX_ZF_AlignType getColAlign(int col) {
+		let [ret, has] = self.colAligns.checkValue(col);
+		if (has) {
+			return ret;
+		} else {
+			return self.alignment;
+		}
+	}
+	/// Sets the alignment override for a specific column index.
+	void setColAlign(int col, PBX_ZF_AlignType alignment) { self.colAligns.insert(col, alignment); }
+	/// Removes the alignment override for a specific column index.
+	void removeColAlign(int col) { self.colAligns.remove(col); }
+
+	private Map<int, PBX_ZF_AlignType> rowAligns;
+	/// Gets the alignment for a specific row index, returning the default if no override is active.
+	PBX_ZF_AlignType getRowAlign(int row) {
+		let [ret, has] = self.rowAligns.checkValue(row);
+		if (has) {
+			return ret;
+		} else {
+			return self.alignment;
+		}
+	}
+	/// Sets the alignment override for a specific row index.
+	void setRowAlign(int row, PBX_ZF_AlignType alignment) { self.rowAligns.insert(row, alignment); }
+	/// Removes the alignment override for a specific row index.
+	void removeRowAlign(int row) { self.rowAligns.remove(row); }
+
+	private Array<int> flexibilityOrder;
+	
+	private static bool greaterFlex(double w0, double w1, double h0, double h1) {
+		if (w0 != w1) {
+			return w0 > w1;
+		} else {
+			return h0 > h1;
+		}
+	}
+
+	override void makeCustomLayoutCacheImpl(Array<PBX_ZF_ElementLayoutProxy> elems) {
+		Array<double> widthFlexibilities;
+		Array<double> heightFlexibilities;
+		self.flexibilityOrder.clear();
+
+		self.rows = int(ceil(double(elems.size()) / double(self.columns)));
+
+		self.indices.clear();
+		for (let i = 0; i < self.rows * self.columns; i++) {
+			self.indices.push(elems.size());
+		}
+
+		for (let i = 0; i < elems.size(); i++) {
+			PBX_ZF_SizeProposal maxWidthProposal;  maxWidthProposal.width   = double.INFINITY; maxWidthProposal.height = 10.0;
+			PBX_ZF_SizeProposal minWidthProposal;  minWidthProposal.width   =             0.0; minWidthProposal.height = 10.0;
+			PBX_ZF_SizeProposal maxHeightProposal; maxHeightProposal.height = double.INFINITY; maxHeightProposal.width = 10.0;
+			PBX_ZF_SizeProposal minHeightProposal; minHeightProposal.height =             0.0; minHeightProposal.width = 10.0;
+
+			let e = elems[i];
+			let maxWidthResponse = e.sizeFromProposal(maxWidthProposal);
+			let minWidthResponse = e.sizeFromProposal(minWidthProposal);
+			let maxHeightResponse = e.sizeFromProposal(maxHeightProposal);
+			let minHeightResponse = e.sizeFromProposal(minHeightProposal);
+
+			let NUM = 10000000.0;
+			let widthFlexibility = max(0.0, min(maxWidthResponse.x, NUM) - min(minWidthResponse.x, NUM));
+			let heightFlexibility = max(0.0, min(maxHeightResponse.x, NUM) - min(minHeightResponse.x, NUM));
+			//widthFlexibility += -double(e.layoutPriority()) * (NUM + 1.0);
+			//heightFlexibility += -double(e.layoutPriority()) * (NUM + 1.0);
+			widthFlexibilities.push(widthFlexibility);
+			heightFlexibilities.push(heightFlexibility);
+			self.flexibilityOrder.push(i);
+
+			let s = PBX_ZF_PrivateGridCellData(e.storage("PBX_ZF_PrivateGridCellData"));
+			s.col = i % self.columns;
+			s.row = i / self.columns;
+			s.width = 1;
+			s.height = 1;
+
+			self.indices[s.row * self.columns + s.col] = i;
+		}
+
+		for (let i = 1; i < widthFlexibilities.size(); i++) {
+			for (
+				let j = i;
+				j > 0 && greaterFlex(
+					widthFlexibilities[j - 1], widthFlexibilities[j],
+					heightFlexibilities[j - 1], heightFlexibilities[j]
+				);
+				j--
+			) {
+				let tmpF = widthFlexibilities[j - 1];
+				widthFlexibilities[j - 1] = widthFlexibilities[j];
+				widthFlexibilities[j] = tmpF;
+
+				tmpF = heightFlexibilities[j - 1];
+				heightFlexibilities[j - 1] = heightFlexibilities[j];
+				heightFlexibilities[j] = tmpF;
+
+				let tmpI = self.flexibilityOrder[j - 1];
+				self.flexibilityOrder[j - 1] = self.flexibilityOrder[j];
+				self.flexibilityOrder[j] = tmpI;
+			}
+		}
+	}
+
+	private int, int, int, int indexData(int index) {
+		let s = PBX_ZF_PrivateGridCellData(self.elements[index].storage("PBX_ZF_PrivateGridCellData"));
+		return s.col, s.row, s.width, s.height;
+	}
+	private Array<int> indices;
+	private int indexFromColAndRow(int col, int row) {
+		return self.indices[row * self.columns + col];
+	}
+
+	private Array<double> widthProposals;
+	private Array<double> heightProposals;
+	private Array<double> columnWidths;
+	private Array<double> rowHeights;
+	override Vector2 sizeFromProposalImpl(PBX_ZF_SizeProposal proposal, Array<PBX_ZF_ElementLayoutProxy> elems) {
+		//Console.printf("---");
+		let proposal = proposal.replacingUnspecifiedBy(0.0, 0.0);
+
+		Array<int> columnCounts; columnCounts.resize(self.columns);
+		self.columnWidths.clear(); self.columnWidths.resize(self.columns);
+
+		Array<int> rowCounts; rowCounts.resize(self.rows);
+		self.rowHeights.clear(); self.rowHeights.resize(self.rows);
+
+		self.widthProposals.clear(); self.widthProposals.resize(elems.size());
+		self.heightProposals.clear(); self.heightProposals.resize(elems.size());
+
+		let totalWidth = proposal.x - (self.columns - 1) * self.horzSpacing;
+		let totalHeight = proposal.y - (self.rows - 1) * self.vertSpacing;
+
+		for (let i = 0; i < elems.size(); i++) {
+			let index = self.flexibilityOrder[i];
+			let e = elems[index];
+			let [col, row, width, height] = self.indexData(index);
+
+			let availableWidth = totalWidth; let maxWidth = totalWidth;
+			let finishedColumns = 0;
+			for (let i = 0; i < self.columnWidths.size(); i++) {
+				if (columnCounts[i] == self.rows) { finishedColumns += 1; availableWidth -= self.columnWidths[i]; }
+				if (i < col || i >= col + width) { maxWidth -= self.columnWidths[i]; }
+			}
+			let remainingColumns = self.columns - finishedColumns;
+			let proposedWidth = max(min(width * (availableWidth / remainingColumns), maxWidth), self.columnWidths[col]);
+
+			let availableHeight = totalHeight; let maxHeight = totalHeight;
+			let finishedRows = 0;
+			for (let i = 0; i < self.rowHeights.size(); i++) {
+				if (rowCounts[i] == self.columns) { finishedRows += 1; availableHeight -= self.rowHeights[i]; }
+				if (i < row || i >= row + height) { maxHeight -= self.rowHeights[i]; }
+			}
+			let remainingRows = self.rows - finishedRows;
+			let proposedHeight = max(min(height * (availableHeight / remainingRows), maxHeight), self.rowHeights[row]);
+			
+			PBX_ZF_SizeProposal proposal; proposal.width = proposedWidth; proposal.height = proposedHeight;
+			let elemSize = e.sizeFromProposal(proposal);
+			//Console.printf("%d %d // %f %f (%f %f)", row, col, elemSize, self.columnWidths[col], self.rowHeights[row]);
+
+			self.widthProposals[index] = proposedWidth;
+			self.heightProposals[index] = proposedHeight;
+
+			for (let i = col; i < col + width; i++) {
+				self.columnWidths[i] = max(self.columnWidths[i], elemSize.x / width);
+				columnCounts[i] += height;
+			}
+			for (let i = row; i < row + height; i++) {
+				self.rowHeights[i] = max(self.rowHeights[i], elemSize.y / height);
+				rowCounts[i] += width;
+			}
+
+		}
+
+		let width = 0.0;
+		for (let i = 0; i < self.columns; i++) {
+			width += self.columnWidths[i];
+		}
+		let height = 0.0;
+		for (let i = 0; i < self.rows; i++) {
+			height += self.rowHeights[i];
+		}
+
+		return (width + (self.columns - 1) * self.horzSpacing, height + (self.rows - 1) * self.vertSpacing);
+	}
+
+	override void placeSubElementsImpl(Vector2 decidedSize, PBX_ZF_SizeProposal proposal, Array<PBX_ZF_ElementLayoutProxy> elems) {
+		let [xfac, yfac] = alignmentFactors(self.alignment);
+
+		let y = 0.0;
+		for (let r = 0; r < self.rows; r++) {
+			let height = self.rowHeights[r];
+			let x = 0.0;
+			for (let c = 0; c < self.columns; c++) {
+				let xfac = xfac;
+				let yfac = yfac;
+				let [a, has] = self.rowAligns.checkValue(r);
+				if (has) {
+					[xfac, yfac] = alignmentFactors(a);
+				}
+				[a, has] = self.colAligns.checkValue(c);
+				if (has) {
+					[xfac, yfac] = alignmentFactors(a);
+				}
+
+				let width = self.columnWidths[c];
+				let i = self.indexFromColAndRow(c, r);
+				if (i >= elems.size()) { continue; }
+
+				PBX_ZF_SizeProposal proposal; proposal.width = self.widthProposals[i]; proposal.height = self.heightProposals[i];
+				let response = elems[i].sizeFromProposal(proposal);
+				elems[i].place((x + (width - response.x) * xfac, y + (height - response.y) * yfac), proposal);
+				x += width + self.horzSpacing;
+			}
+			y += height + self.vertSpacing;
+		}
+	}
+
+	private int lastRow;
+	private int lastColumn;
+
+	override PBX_ZF_Element elementToFocus(PBX_ZF_NavEventType dir) {
+		if (dir == PBX_ZF_NavEventType_Down || dir == PBX_ZF_NavEventType_Up) {
+			let dirInt = (dir == PBX_ZF_NavEventType_Down) ? 1 : -1;
+			let start =  (dir == PBX_ZF_NavEventType_Down) ? 0 : (self.rows - 1);
+			if (self.lastColumn != -1) {
+				for (let r = start; r != -1 && r != self.rows; r += dirInt) {
+					let index = self.indexFromColAndRow(self.lastColumn, r);
+					if (index >= self.elements.size()) { continue; }
+					let elem = self.elements[index];
+					if (elem != NULL) {
+						let focus = elem.elementToFocus(dir);
+						if (focus != NULL) {
+							self.lastRow = r;
+							return focus;
+						}
+					}
+				}
+			}
+			for (let r = start; r != -1 && r != self.rows; r += dirInt) {
+				for (let c = 0; c < self.columns; c++) {
+					let index = self.indexFromColAndRow(c, r);
+					if (index >= self.elements.size()) { continue; }
+					let elem = self.elements[index];
+					if (elem != NULL) {
+						let focus = elem.elementToFocus(dir);
+						if (focus != NULL) {
+							self.lastRow = r;
+							self.lastColumn = c;
+							return focus;
+						}
+					}
+				}
+			}
+		} else if (dir == PBX_ZF_NavEventType_Left || dir == PBX_ZF_NavEventType_Right) {
+			let dirInt = (dir == PBX_ZF_NavEventType_Right) ? 1 : -1;
+			let start =  (dir == PBX_ZF_NavEventType_Right) ? 0 : (self.columns - 1);
+			if (self.lastRow != -1) {
+				for (let c = start; c != -1 && c != self.columns; c += dirInt) {
+					let index = self.indexFromColAndRow(c, self.lastRow);
+					if (index >= self.elements.size()) { continue; }
+					let elem = self.elements[index];
+					if (elem != NULL) {
+						let focus = elem.elementToFocus(dir);
+						if (focus != NULL) {
+							self.lastColumn = c;
+							return focus;
+						}
+					}
+				}
+			}
+			for (let c = start; c != -1 && c != self.columns; c += dirInt) {
+				for (let r = 0; r < self.rows; r++) {
+					let index = self.indexFromColAndRow(c, r);
+					if (index >= self.elements.size()) { continue; }
+					let elem = self.elements[index];
+					if (elem != NULL) {
+						let focus = elem.elementToFocus(dir);
+						if (focus != NULL) {
+							self.lastRow = r;
+							self.lastColumn = c;
+							return focus;
+						}
+					}
+				}
+			}
+		}
+		return NULL;
+	}
+	override PBX_ZF_Element switchFocusFrom(PBX_ZF_Element element, PBX_ZF_NavEventType dir) {
+		let horzDirInt = (dir == PBX_ZF_NavEventType_Right) ? 1 : (dir == PBX_ZF_NavEventType_Left) ? -1 : 0;
+		let vertDirInt = (dir == PBX_ZF_NavEventType_Down)  ? 1 : (dir == PBX_ZF_NavEventType_Up)   ? -1 : 0;
+		let index = self.elements.find(element);
+		int col, row; [col, row] = self.indexData(index);
+		
+		let r = row + vertDirInt;
+		let c = col + horzDirInt;
+		while (true) {
+			if (r == -1 || r == self.rows) { break; }
+			if (c == -1 || c == self.columns) { break; }
+
+			let index = self.indexFromColAndRow(c, r);
+			if (index >= self.elements.size()) { break; }
+			let elem = self.elements[index];
+			if (elem != NULL) {
+				let focus = elem.elementToFocus(dir);
+				if (focus != NULL) {
+					self.lastRow = r;
+					self.lastColumn = c;
+					return focus;
+				}
+			}
+
+			r += vertDirInt;
+			c += horzDirInt;
+		}
+		return Super.switchFocusFrom(element, dir);
+	}
+}
+/// A container element which puts elements on top of each other.
+///
+/// Each element within the layer system is considered equally, with this element's decided size
+/// being the maximum of the child elements' responses on both axes. As such, this element is not really right
+/// for adding a background to an element - see the [`ZF_Backgrounder`] for that.
+///
+/// Layer order is simply the insertion order, from back to front.
+///
+/// # Properties
+///
+/// Properties inherited from [`ZF_Element`].
+///
+/// # Events
+///
+/// Events inherited from [`ZF_Element`].
+class PBX_ZF_LayerFrame : PBX_ZF_Frame {
+	/// Returns a newly-created layer frame element.
+	///
+	/// `alignment` controls where elements will be placed if they don't use the full size.
+	///
+	/// # Example
+	///
+	/// ```zscript
+	/// // STARTAN2 will be below M_DOOM
+	/// let layers = ZF_LayerFrame.create(self);
+	/// layers.add(ZF_Image.create(self, "STARTAN2"));
+	/// layers.add(ZF_Image.create(self, "M_DOOM"));
+	/// ```
+	static PBX_ZF_LayerFrame create(
+		PBX_ZF_BaseMenu menu, PBX_ZF_AlignType alignment = PBX_ZF_AlignType_VCenter
+	) {
+		let ret = new();
+
+		ret.setupFromMenu(menu);
+		ret.setAlignment(alignment);
+		ret.alpha = 1;
+
+		return ret;
+	}
+
+	private PBX_ZF_AlignType alignment;
+	/// Returns the alignment of elements within the layers.
+	PBX_ZF_AlignType getAlignment() { return self.alignment; }
+	/// Sets the alignment of elements within the layers.
+	///
+	/// Using this method will cause a new layout request.
+	void setAlignment(PBX_ZF_AlignType alignment) {
+		self.alignment = alignment;
+		self.requestNewLayout();
+	}
+
+	override Vector2 sizeFromProposalImpl(PBX_ZF_SizeProposal proposal, Array<PBX_ZF_ElementLayoutProxy> elems) {
+		let maxX = 0.0;
+		let maxY = 0.0;
+		for (let i = 0; i < elems.size(); i++) {
+			let response = elems[i].sizeFromProposal(proposal);
+			maxX = max(maxX, response.x);
+			maxY = max(maxY, response.y);
+		}
+		return (maxX, maxY);
+	}
+
+	override void placeSubElementsImpl(Vector2 decidedSize, PBX_ZF_SizeProposal proposal, Array<PBX_ZF_ElementLayoutProxy> elems) {
+		let xfac =
+			  ((self.alignment & 15) == PBX_ZF_AlignType_Left)    ? 0.0
+			: ((self.alignment & 15) == PBX_ZF_AlignType_HCenter) ? 0.5
+			: ((self.alignment & 15) == PBX_ZF_AlignType_Right)   ? 1.0
+			: 0.0;
+		let yfac =
+			  ((self.alignment & (15 << 4)) == PBX_ZF_AlignType_Top)     ? 0.0
+			: ((self.alignment & (15 << 4)) == PBX_ZF_AlignType_VCenter) ? 0.5
+			: ((self.alignment & (15 << 4)) == PBX_ZF_AlignType_Bottom)  ? 1.0
+			: 0.0;
+
+		for (let i = 0; i < elems.size(); i++) {
+			let elem = elems[i];
+			let response = elem.sizeFromProposal(proposal);
+
+			elem.place(
+				((decidedSize.x - response.x) * xfac, (decidedSize.y - response.y) * yfac),
+				proposal
+			);
+		}
+	}
+}
+
+/// An element which uses up remaining space from the layout system.
+///
+/// For instance, say you have a fixed-size [image](ZF_Image), followed by a spacer, followed by another image,
+/// placed within a [stack frame](ZF_StackFrame). Then, the two images won't use the full size they're proposed to be,
+/// and the spacer will grow to use up the entirety of the remaining space. In this way you can create layouts which
+/// use the entire screen space but still start scrolling if the element count becomes too large.
+///
+/// You can put a spacer in a [sizer](ZF_Sizer) for greater control like setting limits on the growth.
+///
+/// # Properties
+///
+/// Properties inherited from [`ZF_Element`].
+///
+/// # Events
+///
+/// Events inherited from [`ZF_Element`].
+class PBX_ZF_Spacer : PBX_ZF_Element {
+	/// Returns a newly-created spacer element.
+	///
+	/// # Example
+	///
+	/// ```zscript
+	/// let main = ZF_StackFrame.create(self, ZF_StackAxis_Vertical);
+	/// main.add(ZF_Image.create(self, "M_DOOM"));
+	/// main.add(ZF_Spacer.create(self)); // Grows to fill the remaining vertical space
+	/// main.add(ZF_Image.create(self, "M_DOOM"));
+	/// ```
+	static PBX_ZF_Spacer create(PBX_ZF_BaseMenu menu) {
+		let ret = new();
+		ret.setupFromMenu(menu);
+		ret.setLayoutPriority(-1000);
+		ret.alpha = 1.0;
+		return ret;
+	}
+
+	override Vector2 sizeFromProposalImpl(PBX_ZF_SizeProposal proposal, Array<PBX_ZF_ElementLayoutProxy> elems) {
+		let p = proposal.replacingUnspecifiedBy(0.0, 0.0);
+		if (proposal.axis == PBX_ZF_ProposalAxis_Horizontal) {
+			return (p.x, 0.0);
+		} else if (proposal.axis == PBX_ZF_ProposalAxis_Vertical) {
+			return (0.0, p.y);
+		} else {
+			return p;
+		}
+	}
+}
+
+/// A container element which makes one element into the "background" for another.
+///
+/// See [`ZF_Element.inBackgrounder`] for details on usage, as that's the normal way to use this class.
+///
+/// # Properties
+///
+/// Properties inherited from [`ZF_Element`].
+///
+/// # Events
+///
+/// Events inherited from [`ZF_Element`].
+class PBX_ZF_Backgrounder : PBX_ZF_ElementContainer {
+	/// Returns a newly-created backgrounder element.
+	///
+	/// `foreground` will appear above `background` and control the size of the element.
+	/// `alignment` determines where the background will be placed if the background element
+	/// cannot be the same size as the foreground.
+	///
+	/// See [`ZF_Element.inBackgrounder`], as that's the normal way to use this class.
+	static PBX_ZF_Backgrounder create(
+		PBX_ZF_BaseMenu menu, PBX_ZF_Element foreground, PBX_ZF_Element background, PBX_ZF_AlignType alignment = PBX_ZF_AlignType_Center
+	) {
+		let ret = new();
+		ret.setupFromMenu(menu);
+		ret.addToSelf(background);
+		ret.addToSelf(foreground);
+		ret.alignment = alignment;
+		ret.alpha = 1.0;
+		return ret;
+	}
+
+	private PBX_ZF_AlignType alignment;
+
+	override Vector2 sizeFromProposalImpl(PBX_ZF_SizeProposal proposal, Array<PBX_ZF_ElementLayoutProxy> elems) {
+		return elems[1].sizeFromProposal(proposal);
+	}
+
+	override void placeSubElementsImpl(Vector2 decidedSize, PBX_ZF_SizeProposal proposal, Array<PBX_ZF_ElementLayoutProxy> elems) {
+		PBX_ZF_SizeProposal backgroundProposal;
+		backgroundProposal.width = decidedSize.x; backgroundProposal.height = decidedSize.y;
+
+		let backgroundElemSize = elems[0].sizeFromProposal(backgroundProposal);
+		let xfac =
+			  ((self.alignment & 15) == PBX_ZF_AlignType_Left)    ? 0.0
+			: ((self.alignment & 15) == PBX_ZF_AlignType_HCenter) ? 0.5
+			: ((self.alignment & 15) == PBX_ZF_AlignType_Right)   ? 1.0
+			: 0.0;
+		let yfac =
+			  ((self.alignment & (15 << 4)) == PBX_ZF_AlignType_Top)     ? 0.0
+			: ((self.alignment & (15 << 4)) == PBX_ZF_AlignType_VCenter) ? 0.5
+			: ((self.alignment & (15 << 4)) == PBX_ZF_AlignType_Bottom)  ? 1.0
+			: 0.0;
+
+		elems[0].place(
+			((decidedSize.x - backgroundElemSize.x) * xfac, (decidedSize.y - backgroundElemSize.y) * yfac),
+			backgroundProposal
+		);
+		elems[1].place((0, 0), proposal);
+	}
+}
+
+/// A container element which scales a single child element.
+///
+/// See [`ZF_Element.inScaler`] for details on usage, as that's the normal way to use this class.
+///
+/// # Properties
+///
+/// Properties inherited from [`ZF_Element`].
+///
+/// # Events
+///
+/// Events inherited from [`ZF_Element`].
+class PBX_ZF_Scaler : PBX_ZF_ElementContainer {
+	/// Returns a newly-created scaler element which will scale `containing` by `scale` in a
+	/// layout-aware manner.
+	///
+	/// See [`ZF_Element.inScaler`] for details on usage, as that's the normal way to use this class.
+	static PBX_ZF_Scaler create(PBX_ZF_BaseMenu menu, PBX_ZF_Element containing, Vector2 scale) {
+		let ret = new();
+		ret.setupFromMenu(menu);
+		ret.addToSelf(containing);
+		ret.setScale(scale);
+		ret.alpha = 1.0;
+		return ret;
+	}
+
+	private void modifyProposal(PBX_ZF_SizeProposal ret, PBX_ZF_SizeProposal proposal) {
+		ret.copyFrom(proposal);
+		if (!ret.widthUnspecified) {
+			ret.width /= self.scale.x;
+		}
+		if (!ret.heightUnspecified) {
+			ret.height /= self.scale.y;
+		}
+	}
+
+	override Vector2 sizeFromProposalImpl(PBX_ZF_SizeProposal proposal, Array<PBX_ZF_ElementLayoutProxy> elems) {
+		PBX_ZF_SizeProposal modifiedProposal; modifyProposal(modifiedProposal, proposal);
+		let containingSize = elems[0].sizeFromProposal(modifiedProposal);
+		return (containingSize.x * self.scale.x, containingSize.y * self.scale.y);
+	}
+	override void placeSubElementsImpl(Vector2 decidedSize, PBX_ZF_SizeProposal proposal, Array<PBX_ZF_ElementLayoutProxy> elems) {
+		PBX_ZF_SizeProposal modifiedProposal; modifyProposal(modifiedProposal, proposal);
+		elems[0].place((0, 0), modifiedProposal, self.scale);
+	}
+
+	private Vector2 scale;
+	/// Returns the scale.
+	Vector2 getScale() { return self.scale; }
+	/// Sets the scale.
+	///
+	/// Using this method will cause a new layout request.
+	void setScale(Vector2 scale) {
+		self.scale = scale;
+		self.requestNewLayout();
+	}
+}
+
+/// The mode that a [`ZF_AspectRatioScaler`] will use.
+enum PBX_ZF_AspectRatioScalerMode {
+	/// Use the size so that the contained element is fully within the aspect ratio scaler while touching
+	/// at least one pair of sides.
+	PBX_ZF_AspectRatioScalerMode_Fit,
+	/// Use the size so that the contained element is completely filling the aspect ratio scaler while touching
+	/// at least one pair of sides.
+	PBX_ZF_AspectRatioScalerMode_Fill
+}
+
+/// A container element which sizes and scales its child so that it's scaled to be the same size as it on
+/// (at least) one axis, while allowing constraints on the aspect ratio proposal given to the child.
+///
+/// See [`ZF_Element.inAspectRatioScaler`] for details on usage, as that's the normal way to use this class.
+///
+/// # Properties
+///
+/// Properties inherited from [`ZF_Element`].
+///
+/// # Events
+///
+/// Events inherited from [`ZF_Element`].
+class PBX_ZF_AspectRatioScaler : PBX_ZF_ElementContainer {
+	/// Returns a newly-created aspect ratio scaler with `containing` as a child in mode `mode`.
+	///
+	/// See [`ZF_Element.inAspectRatioScaler`] for details on usage, as that's the normal way to use this class.
+	static PBX_ZF_AspectRatioScaler create(PBX_ZF_BaseMenu menu, PBX_ZF_Element containing, PBX_ZF_AspectRatioScalerMode mode) {
+		let ret = new();
+		ret.setupFromMenu(menu);
+		ret.addToSelf(containing);
+		ret.setMode(mode);
+		ret.minAspect = double.NAN;
+		ret.maxAspect = double.NAN;
+		ret.alpha = 1.0;
+		return ret;
+	}
+
+	override Vector2 sizeFromProposalImpl(PBX_ZF_SizeProposal proposal, Array<PBX_ZF_ElementLayoutProxy> elems) {
+		return proposal.replacingUnspecifiedBy(0.0, 0.0);
+	}
+	override void placeSubElementsImpl(Vector2 decidedSize, PBX_ZF_SizeProposal proposal, Array<PBX_ZF_ElementLayoutProxy> elems) {
+		PBX_ZF_SizeProposal modifiedProposal; modifiedProposal.copyFrom(proposal);
+		if (self.minAspect == self.minAspect) {
+			let aspect = modifiedProposal.width / modifiedProposal.height;
+			if (aspect < minAspect && self.mode == PBX_ZF_AspectRatioScalerMode_Fit) {
+				modifiedProposal.height = modifiedProposal.width * (1.0 / self.minAspect);
+			}
+			if (aspect < minAspect && self.mode == PBX_ZF_AspectRatioScalerMode_Fill) {
+				modifiedProposal.width = modifiedProposal.height * self.minAspect;
+			}
+		}
+		if (self.maxAspect == self.maxAspect) {
+			let aspect = modifiedProposal.width / modifiedProposal.height;
+			if (aspect > maxAspect && self.mode == PBX_ZF_AspectRatioScalerMode_Fit) {
+				modifiedProposal.width = modifiedProposal.height * self.maxAspect;
+			}
+			if (aspect > maxAspect && self.mode == PBX_ZF_AspectRatioScalerMode_Fill) {
+				modifiedProposal.height = modifiedProposal.width * (1.0 / self.maxAspect);
+			}
+		}
+		let containingSize = elems[0].sizeFromProposal(modifiedProposal);
+
+		let scale = 0.0;
+		if (self.mode == PBX_ZF_AspectRatioScalerMode_Fit) {
+			scale = min(decidedSize.x / containingSize.x, decidedSize.y / containingSize.y);
+		} else {
+			scale = max(decidedSize.x / containingSize.x, decidedSize.y / containingSize.y);
+		}
+		let virtualSize = containingSize * scale;
+
+		elems[0].place(
+			((decidedSize.x - virtualSize.x) * 0.5, (decidedSize.y - virtualSize.y) * 0.5),
+			modifiedProposal, (scale, scale)
+		);
+	}
+
+	private PBX_ZF_AspectRatioScalerMode mode;
+	/// Returns this aspect ratio scaler's mode.
+	PBX_ZF_AspectRatioScalerMode getMode() { return self.mode; }
+	/// Sets this aspect ratio scaler's mode.
+	///
+	/// Using this method will cause a new layout request.
+	void setMode(PBX_ZF_AspectRatioScalerMode mode) {
+		self.mode = mode;
+		self.requestNewLayout();
+	}
+
+	private double minAspect;
+	/// Returns this aspect ratio scaler's minimum aspect ratio for proposals.
+	double getMinAspect() { return self.minAspect; }
+	/// Sets this aspect ratio scaler's minimum aspect ratio for proposals.
+	///
+	/// Using this method will cause a new layout request.
+	void setMinAspect(double minAspect) {
+		self.minAspect = minAspect;
+		self.requestNewLayout();
+	}
+
+	private double maxAspect;
+	/// Returns this aspect ratio scaler's maximum aspect ratio for proposals.
+	double getMaxAspect() { return self.maxAspect; }
+	/// Sets this aspect ratio scaler's maximum aspect ratio for proposals.
+	///
+	/// Using this method will cause a new layout request.
+	void setMaxAspect(double maxAspect) {
+		self.maxAspect = maxAspect;
+		self.requestNewLayout();
+	}
+}

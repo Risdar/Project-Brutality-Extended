@@ -1,0 +1,1214 @@
+class PBX_ZF_GM_Variable {
+	private uint id;
+
+	static PBX_ZF_GM_Variable internalCreate(uint curId) {
+		let ret = new();
+		ret.id = curId;
+		return ret;
+	}
+
+	uint getId() { return self.id; }
+}
+class PBX_ZF_GM_VariableHasher : PBX_ZF_GM_Hasher {
+	override uint hash(Object o) { return PBX_ZF_GM_Variable(o).getId(); }
+	override bool eq(Object o0, Object o1) {
+		return PBX_ZF_GM_Variable(o0).getId() == PBX_ZF_GM_Variable(o1).getId();
+	}
+}
+
+struct PBX_ZF_GM_VariableManager {
+	private uint curId;
+
+	PBX_ZF_GM_Variable createVariable() {
+		let ret = PBX_ZF_GM_Variable.internalCreate(self.curId);
+		self.curId += 1;
+		return ret;
+	}
+}
+
+class PBX_ZF_GM_Term {
+	PBX_ZF_GM_Variable variable;
+	double coefficient;
+
+	static PBX_ZF_GM_Term create(PBX_ZF_GM_Variable variable, double coefficient) {
+		let ret = new();
+		ret.variable = variable;
+		ret.coefficient = coefficient;
+		return ret;
+	}
+}
+
+class PBX_ZF_GM_Expr {
+	Array<PBX_ZF_GM_Term> terms;
+	double constant;
+
+	static PBX_ZF_GM_Expr fromConstant(double v) {
+		let ret = new();
+		ret.constant = v;
+		return ret;
+	}
+	static PBX_ZF_GM_Expr c(double v) { return PBX_ZF_GM_Expr.fromConstant(v); }
+
+	static PBX_ZF_GM_Expr fromTerm(PBX_ZF_GM_Term term) {
+		let ret = new();
+		ret.terms.push(term);
+		return ret;
+	}
+
+	static PBX_ZF_GM_Expr fromVariable(PBX_ZF_GM_Variable variable) {
+		let ret = new();
+		ret.terms.push(PBX_ZF_GM_Term.create(variable, 1.0));
+		return ret;
+	}
+	static PBX_ZF_GM_Expr v(PBX_ZF_GM_Variable variable) { return PBX_ZF_GM_Expr.fromVariable(variable); }
+
+	static PBX_ZF_GM_Expr create() {
+		let ret = new();
+		return ret;
+	}
+
+	void negate() {
+		self.constant = -self.constant;
+		for (let i = 0; i < self.terms.size(); i++) {
+			let t = self.terms[i];
+			t.coefficient = -t.coefficient;
+		}
+	}
+
+	PBX_ZF_GM_Expr addAssignVariable(PBX_ZF_GM_Variable variable, double coefficient = 1.0) {
+		self.terms.push(PBX_ZF_GM_Term.create(variable, coefficient));
+		return self;
+	}
+	PBX_ZF_GM_Expr addAssignConstant(double constant) {
+		self.constant += constant;
+		return self;
+	}
+	PBX_ZF_GM_Expr addAssignExpression(PBX_ZF_GM_Expr e) {
+		for (let i = 0; i < e.terms.size(); i++) {
+			self.terms.push(e.terms[i]);
+		}
+		self.constant += e.constant;
+		return self;
+	}
+	PBX_ZF_GM_Expr mulAssign(double coeff) {
+		for (let i = 0; i < self.terms.size(); i++) {
+			self.terms[i].coefficient *= coeff;
+		}
+		self.constant *= coeff;
+		return self;
+	}
+}
+
+struct PBX_ZF_GM_Strength {
+	static double create(double a, double b, double c, double w) {
+		return
+			clamp(a * w, 0.0, 1000.0) * 1000000.0 +
+			clamp(b * w, 0.0, 1000.0) * 1000.0 +
+			clamp(c * w, 0.0, 1000.0);
+	}
+
+	const REQUIRED = 1001001000.0;
+	const STRONG = 1000000.0;
+	const MEDIUM = 1000.0;
+	const WEAK = 1.0;
+
+	static double clip(double s) {
+		return clamp(s, 0.0, REQUIRED);
+	}
+}
+
+enum PBX_ZF_GM_Rel {
+	PBX_ZF_GM_Rel_LEq,
+	PBX_ZF_GM_Rel_Eq,
+	PBX_ZF_GM_Rel_GEq,
+}
+
+struct PBX_ZF_GM_ConstraintManager {
+	private uint curId;
+
+	PBX_ZF_GM_Constraint createConstraint(PBX_ZF_GM_Expr e, PBX_ZF_GM_Rel op, double strength) {
+		let ret = PBX_ZF_GM_Constraint.internalCreate(e, op, strength, self.curId);
+		self.curId += 1;
+		return ret;
+	}
+}
+
+class PBX_ZF_GM_Constraint {
+	private PBX_ZF_GM_Expr expression;
+	private double strength;
+	private PBX_ZF_GM_Rel op;
+	private uint id;
+
+	static PBX_ZF_GM_Constraint internalCreate(PBX_ZF_GM_Expr e, PBX_ZF_GM_Rel op, double strength, uint curId) {
+		let ret = new();
+		ret.expression = e;
+		ret.op = op;
+		ret.strength = strength;
+		ret.id = curId;
+		return ret;
+	}
+
+	PBX_ZF_GM_Expr getExpr() { return self.expression; }
+	PBX_ZF_GM_Rel getOp() { return self.op; }
+	double getStrength() { return self.strength; }
+	uint getId() { return self.id; }
+}
+class PBX_ZF_GM_ConstraintHasher : PBX_ZF_GM_Hasher {
+	override uint hash(Object o) { return PBX_ZF_GM_Constraint(o).getId(); }
+	override bool eq(Object o0, Object o1) {
+		return PBX_ZF_GM_Constraint(o0).getId() == PBX_ZF_GM_Constraint(o1).getId();
+	}
+}
+
+class PBX_ZF_GM_ConstraintBuilderWithRhs {
+	PBX_ZF_GM_Expr lhs;
+	PBX_ZF_GM_Expr rhs;
+	PBX_ZF_GM_Rel rel;
+	double strength;
+}
+
+enum PBX_ZF_GM_SymbolKind {
+	PBX_ZF_GM_SymbolKind_Invalid,
+	PBX_ZF_GM_SymbolKind_External,
+	PBX_ZF_GM_SymbolKind_Slack,
+	PBX_ZF_GM_SymbolKind_Error,
+	PBX_ZF_GM_SymbolKind_Dummy,
+}
+
+class PBX_ZF_GM_Symbol {
+	uint id;
+	PBX_ZF_GM_SymbolKind kind;
+
+	static PBX_ZF_GM_Symbol invalid() {
+		let ret = new();
+		ret.id = 0;
+		ret.kind = PBX_ZF_GM_SymbolKind_Invalid;
+		return ret;
+	}
+
+	static PBX_ZF_GM_Symbol create(uint id, PBX_ZF_GM_SymbolKind kind) {
+		let ret = new();
+		ret.id = id;
+		ret.kind = kind;
+		return ret;
+	}
+
+	PBX_ZF_GM_Symbol clone() {
+		let ret = new();
+		ret.id = self.id;
+		ret.kind = self.kind;
+		return ret;
+	}
+
+	String repr() {
+		let ret = "Symbol(";
+		ret.appendFormat("%d, ", self.id);
+		switch (self.kind) {
+			case PBX_ZF_GM_SymbolKind_Invalid:  ret.appendFormat("Invalid"); break;
+			case PBX_ZF_GM_SymbolKind_External: ret.appendFormat("External"); break;
+			case PBX_ZF_GM_SymbolKind_Slack:    ret.appendFormat("Slack"); break;
+			case PBX_ZF_GM_SymbolKind_Error:    ret.appendFormat("Error"); break;
+			case PBX_ZF_GM_SymbolKind_Dummy:    ret.appendFormat("Dummy"); break;
+		}
+		ret.appendFormat(")");
+		return ret;
+	}
+}
+
+class PBX_ZF_GM_SymbolHasher : PBX_ZF_GM_Hasher {
+	override uint hash(Object o) {
+		let o = PBX_ZF_GM_Symbol(o);
+		let seed = o.id;
+		hashCombine(seed, o.kind);
+		return seed;
+	}
+	override bool eq(Object o0, Object o1) {
+		let o0 = PBX_ZF_GM_Symbol(o0);
+		let o1 = PBX_ZF_GM_Symbol(o1);
+
+		return
+			o0.id == o1.id &&
+			o0.kind == o1.kind;
+	}
+}
+
+class PBX_ZF_GM_Row {
+	PBX_ZF_GM_HashMap/*<Symbol, BoxedDouble>*/ cells;
+	double constant;
+
+	static PBX_ZF_GM_Row create(double constant) {
+		let ret = new();
+		ret.cells = PBX_ZF_GM_HashMap.create(new("PBX_ZF_GM_SymbolHasher"));
+		ret.constant = constant;
+		return ret;
+	}
+
+	PBX_ZF_GM_Row clone() {
+		let ret = new();
+		ret.cells = PBX_ZF_GM_HashMap.create(new("PBX_ZF_GM_SymbolHasher"));
+		let iter = self.cells.iter();
+		while (true) {
+			Object ko, vo;
+			[ko, vo] = iter.next();
+			if (ko is "PBX_ZF_GM_HashUnoccupied") { break; }
+
+			let k = PBX_ZF_GM_Symbol(ko);
+			let v = PBX_ZF_GM_BoxedDouble(vo);
+
+			ret.cells.insert(k.clone(), v.clone());
+		}
+		ret.constant = self.constant;
+		return ret;
+	}
+
+	double add(double v) {
+		self.constant += v;
+		return self.constant;
+	}
+
+	void insertSymbol(PBX_ZF_GM_Symbol s, double coefficient) {
+		let g = self.cells.get(s);
+		if (g is "PBX_ZF_GM_HashUnoccupied") {
+			if (!PBX_ZF_GM_GlobalMaths.nearZero(coefficient)) {
+				self.cells.insert(s, PBX_ZF_GM_BoxedDouble.create(coefficient));
+			}
+		} else {
+			let g = PBX_ZF_GM_BoxedDouble(g);
+			g.val += coefficient;
+			if (PBX_ZF_GM_GlobalMaths.nearZero(g.val)) {
+				self.cells.remove(s);
+			}
+		}
+	}
+
+	bool insertRow(PBX_ZF_GM_Row other, double coefficient) {
+		let constantDiff = other.constant * coefficient;
+		self.constant += constantDiff;
+		let iter = other.cells.iter();
+		while (true) {
+			Object ko, vo;
+			[ko, vo] = iter.next();
+			if (ko is "PBX_ZF_GM_HashUnoccupied") { break; }
+
+			let s = PBX_ZF_GM_Symbol(ko);
+			let v = PBX_ZF_GM_BoxedDouble(vo).val;
+
+			self.insertSymbol(s, v * coefficient);
+		}
+		return constantDiff != 0.0;
+	}
+
+	void remove(PBX_ZF_GM_Symbol s) {
+		self.cells.remove(s);
+	}
+
+	void reverseSign() {
+		self.constant = -self.constant;
+		let iter = self.cells.iter();
+		while (true) {
+			Object ko, vo;
+			[ko, vo] = iter.next();
+			if (ko is "PBX_ZF_GM_HashUnoccupied") { break; }
+			let v = PBX_ZF_GM_BoxedDouble(vo);
+			v.val = -v.val;
+		}
+	}
+
+	void solveForSymbol(PBX_ZF_GM_Symbol s) {
+		let e = PBX_ZF_GM_BoxedDouble(self.cells.remove(s)).val;
+		let coeff = -1.0 / e;
+		self.constant *= coeff;
+		let iter = self.cells.iter();
+		while (true) {
+			Object ko, vo;
+			[ko, vo] = iter.next();
+			if (ko is "PBX_ZF_GM_HashUnoccupied") { break; }
+			let v = PBX_ZF_GM_BoxedDouble(vo);
+			v.val *= coeff;
+		}
+	}
+
+	void solveForSymbols(PBX_ZF_GM_Symbol lhs, PBX_ZF_GM_Symbol rhs) {
+		self.insertSymbol(lhs, -1.0);
+		self.solveForSymbol(rhs);
+	}
+
+	double coefficientFor(PBX_ZF_GM_Symbol s) {
+		let v = self.cells.get(s);
+		return (!(v is "PBX_ZF_GM_HashUnoccupied")) ? PBX_ZF_GM_BoxedDouble(v).val : 0.0;
+	}
+
+	bool substitute(PBX_ZF_GM_Symbol s, PBX_ZF_GM_Row row) {
+		let e = self.cells.remove(s);
+		if (!(e is "PBX_ZF_GM_HashUnoccupied")) {
+			let coeff = PBX_ZF_GM_BoxedDouble(e).val;
+			return self.insertRow(row, coeff);
+		} else {
+			return false;
+		}
+	}
+}
+
+enum PBX_ZF_GM_AddConstraintError {
+	PBX_ZF_GM_AddConstraintError_None,
+	PBX_ZF_GM_AddConstraintError_DuplicateConstraint,
+	PBX_ZF_GM_AddConstraintError_UnsatisfiableConstraint,
+}
+
+enum PBX_ZF_GM_RemoveConstraintError {
+	PBX_ZF_GM_RemoveConstraintError_None,
+	PBX_ZF_GM_RemoveConstraintError_UnknownConstraint,
+}
+
+enum PBX_ZF_GM_AddEditVariableError {
+	PBX_ZF_GM_AddEditVariableError_None,
+	PBX_ZF_GM_AddEditVariableError_DuplicateEditVariable,
+	PBX_ZF_GM_AddEditVariableError_BadRequiredStrength,
+}
+
+enum PBX_ZF_GM_RemoveEditVariableError {
+	PBX_ZF_GM_RemoveEditVariableError_None,
+	PBX_ZF_GM_RemoveEditVariableError_UnknownEditVariable,
+}
+
+enum PBX_ZF_GM_SuggestValueError {
+	PBX_ZF_GM_SuggestValueError_None,
+	PBX_ZF_GM_SuggestValueError_UnknownEditVariable,
+}
+
+class PBX_ZF_GM_Tag {
+	PBX_ZF_GM_Symbol marker;
+	PBX_ZF_GM_Symbol other;
+
+	static PBX_ZF_GM_Tag create(PBX_ZF_GM_Symbol marker = NULL, PBX_ZF_GM_Symbol other = NULL) {
+		let ret = new();
+		ret.marker = marker;
+		ret.other = other;
+		return ret;
+	}
+}
+
+class PBX_ZF_GM_EditInfo {
+	PBX_ZF_GM_Tag tag;
+	PBX_ZF_GM_Constraint constraint;
+	double constant;
+
+	static PBX_ZF_GM_EditInfo create(PBX_ZF_GM_Tag tag, PBX_ZF_GM_Constraint constraint, double constant) {
+		let ret = new();
+		ret.tag = tag;
+		ret.constraint = constraint;
+		ret.constant = constant;
+		return ret;
+	}
+}
+
+class PBX_ZF_GM_VarDataEntry {
+	double value;
+	PBX_ZF_GM_Symbol symbol;
+	uint count;
+
+	static PBX_ZF_GM_VarDataEntry create(double value, PBX_ZF_GM_Symbol symbol, uint count) {
+		let ret = new();
+		ret.value = value;
+		ret.symbol = symbol;
+		ret.count = count;
+		return ret;
+	}
+}
+
+class PBX_ZF_GM_PublicChangesEntry {
+	PBX_ZF_GM_Variable variable;
+	double value;
+
+	static PBX_ZF_GM_PublicChangesEntry create(PBX_ZF_GM_Variable variable, double value) {
+		let ret = new();
+		ret.variable = variable;
+		ret.value = value;
+		return ret;
+	}
+}
+
+class PBX_ZF_GM_Solver {
+	private PBX_ZF_GM_HashMap/*<Constraint, Tag>*/ cns;
+	private PBX_ZF_GM_HashMap/*<Variable, VarDataEntry>*/ varData;
+	private PBX_ZF_GM_HashMap/*<Symbol, Variable>*/ varForSymbol;
+	private Array<PBX_ZF_GM_PublicChangesEntry> publicChanges;
+	private PBX_ZF_GM_HashSet/*<Variable>*/ changed;
+	private bool shouldClearChanges;
+	private PBX_ZF_GM_HashMap/*<Symbol, Row>*/ rows;
+	private PBX_ZF_GM_HashMap/*<Variable, EditInfo>*/ edits;
+	private Array<PBX_ZF_GM_Symbol> infeasibleRows;
+	private PBX_ZF_GM_Row objective;
+	private /* Nullable */ PBX_ZF_GM_Row artificial;
+	private uint idTick;
+
+	private PBX_ZF_GM_VariableManager variableManager;
+	PBX_ZF_GM_ConstraintManager constraintManager;
+
+	static PBX_ZF_GM_Solver create() {
+		let constraintHasher = new("PBX_ZF_GM_ConstraintHasher");
+		let variableHasher = new("PBX_ZF_GM_VariableHasher");
+		let symbolHasher = new("PBX_ZF_GM_SymbolHasher");
+
+		let ret = new();
+		ret.cns = PBX_ZF_GM_HashMap.create(constraintHasher);
+		ret.varData = PBX_ZF_GM_HashMap.create(variableHasher);
+		ret.varForSymbol = PBX_ZF_GM_HashMap.create(symbolHasher);
+		/* ret.publicChanges = default; */
+		ret.changed = PBX_ZF_GM_HashSet.create(variableHasher);
+		ret.shouldClearChanges = false;
+		ret.rows = PBX_ZF_GM_HashMap.create(symbolHasher);
+		ret.edits = PBX_ZF_GM_HashMap.create(variableHasher);
+		/* ret.infeasibleRows = default; */
+		ret.objective = PBX_ZF_GM_Row.create(0.0);
+		ret.artificial = NULL;
+		ret.idTick = 1;
+
+		return ret;
+	}
+
+	PBX_ZF_GM_Variable createVariable() {
+		return self.variableManager.createVariable();
+	}
+
+	static void assertNoErr(int errcode) {
+		if (errcode != 0) { throwAbortException("err %d", errcode); }
+	}
+
+	PBX_ZF_GM_AddConstraintError, PBX_ZF_GM_Constraint addConstraintFromRelation(
+		PBX_ZF_GM_Expr lhs,
+		Name op,
+		PBX_ZF_GM_Expr rhs,
+		double strength = PBX_ZF_GM_Strength.REQUIRED
+	) {
+		rhs.negate();
+		lhs.addAssignExpression(rhs);
+		if (op != '==' && op != '<=' && op != '>=') {
+			throwAbortException("invalid op string '%s'", op);
+		}
+		let op = (op == '==') ? PBX_ZF_GM_Rel_Eq : (op == '<=') ? PBX_ZF_GM_Rel_Leq : PBX_ZF_GM_Rel_Geq;
+		let constraint = self.constraintManager.createConstraint(lhs, op, strength);
+		return self.addConstraint(constraint), constraint;
+	}
+
+	PBX_ZF_GM_AddConstraintError addConstraint(PBX_ZF_GM_Constraint constraint) {
+		if (self.cns.containsKey(constraint)) {
+			return PBX_ZF_GM_AddConstraintError_DuplicateConstraint;
+		}
+
+		PBX_ZF_GM_Row row; PBX_ZF_GM_Tag tag;
+		[row, tag] = self.createRow(constraint);
+		let subject = chooseSubject(row, tag);
+
+		if (subject.kind == PBX_ZF_GM_SymbolKind_Invalid && allDummies(row)) {
+			if (!PBX_ZF_GM_GlobalMaths.nearZero(row.constant)) {
+				return PBX_ZF_GM_AddConstraintError_UnsatisfiableConstraint;
+			} else {
+				subject = tag.marker;
+			}
+		}
+		if (subject.kind == PBX_ZF_GM_SymbolKind_Invalid) {
+			if (!self.addWithArtificialVariable(row)) {
+				return PBX_ZF_GM_AddConstraintError_UnsatisfiableConstraint;
+			}
+		} else {
+			row.solveForSymbol(subject);
+			self.substitute(subject, row);
+
+			if (subject.kind == PBX_ZF_GM_SymbolKind_External && row.constant != 0.0) {
+				let v = PBX_ZF_GM_Variable(self.varForSymbol.get(subject));
+				self.varChanged(v);
+			}
+			self.rows.insert(subject, row);
+		}
+
+		self.cns.insert(constraint, tag);
+
+		let objective = self.objective;
+		self.optimise(objective);
+
+		return PBX_ZF_GM_AddConstraintError_None;
+	}
+
+	PBX_ZF_GM_RemoveConstraintError removeConstraint(PBX_ZF_GM_Constraint constraint) {
+		let t = self.cns.remove(constraint);
+		if (t is "PBX_ZF_GM_HashUnoccupied") {
+			return PBX_ZF_GM_RemoveConstraintError_UnknownConstraint;
+		}
+		let tag = PBX_ZF_GM_Tag(t);
+
+		self.removeConstraintEffects(constraint, tag);
+
+		if (self.rows.remove(tag.marker) is "PBX_ZF_GM_HashUnoccupied") {
+			PBX_ZF_GM_Symbol leaving; PBX_ZF_GM_Row row;
+			[leaving, row] = self.getMarkerLeavingRow(tag.marker);
+			row.solveForSymbols(leaving, tag.marker);
+			self.substitute(tag.marker, row);
+		}
+
+		let objective = self.objective;
+		self.optimise(objective);
+
+		let cexpr = constraint.getExpr();
+		for (let i = 0; i < cexpr.terms.size(); i++) {
+			let term = cexpr.terms[i];
+			if (!PBX_ZF_GM_GlobalMaths.nearZero(term.coefficient)) {
+				let shouldRemove = false;
+				let v = self.varData.get(term.variable);
+				if (!(v is "PBX_ZF_GM_HashUnoccupied")) {
+					let v = PBX_ZF_GM_VarDataEntry(v);
+					v.count -= 1;
+					shouldRemove = v.count == 0;
+				}
+				if (shouldRemove) {
+					self.varForSymbol.remove(PBX_ZF_GM_VarDataEntry(self.varData.get(term.variable)).symbol);
+					self.varData.remove(term.variable);
+				}
+			}
+		}
+
+		return PBX_ZF_GM_RemoveConstraintError_None;
+	}
+
+	bool hasConstraint(PBX_ZF_GM_Constraint constraint) {
+		return self.cns.containsKey(constraint);
+	}
+
+	PBX_ZF_GM_AddEditVariableError addEditVariable(PBX_ZF_GM_Variable v, double strength) {
+		if (self.edits.containsKey(v)) {
+			return PBX_ZF_GM_AddEditVariableError_DuplicateEditVariable;
+		}
+		let strength = PBX_ZF_GM_Strength.clip(strength);
+		if (strength == PBX_ZF_GM_Strength.REQUIRED) {
+			return PBX_ZF_GM_AddEditVariableError_BadRequiredStrength;
+		}
+		let cn = self.constraintManager.createConstraint(
+			PBX_ZF_GM_Expr.fromTerm(PBX_ZF_GM_Term.create(v, 1.0)),
+			PBX_ZF_GM_Rel_Eq,
+			strength
+		);
+		{
+			let err = self.addConstraint(cn);
+			if (err != 0) { throwAbortException("shouldn't happen"); }
+		}
+		self.edits.insert(
+			v,
+			PBX_ZF_GM_EditInfo.create(
+				PBX_ZF_GM_Tag(self.cns.get(cn)),
+				cn,
+				0.0
+			)
+		);
+
+		return PBX_ZF_GM_AddEditVariableError_None;
+	}
+
+	PBX_ZF_GM_RemoveEditVariableError removeEditVariable(PBX_ZF_GM_Variable v) {
+		let e = self.edits.remove(v);
+		if (!(e is "PBX_ZF_GM_HashUnoccupied")) {
+			let constraint = PBX_ZF_GM_EditInfo(e).constraint;
+			let err = self.removeConstraint(constraint);
+			if (err == PBX_ZF_GM_RemoveConstraintError_UnknownConstraint) {
+				throwAbortException("Edit constraint not in system.");
+			}
+			return PBX_ZF_GM_RemoveEditVariableError_None;
+		} else {
+			return PBX_ZF_GM_RemoveEditVariableError_UnknownEditVariable;
+		}
+	}
+
+	bool hasEditVariable(PBX_ZF_GM_Variable v) {
+		return self.edits.containsKey(v);
+	}
+
+	PBX_ZF_GM_SuggestValueError suggestValue(PBX_ZF_GM_Variable variable, double value) {
+		let i = self.edits.get(variable);
+		if (i is "PBX_ZF_GM_HashUnoccupied") {
+			return PBX_ZF_GM_SuggestValueError_UnknownEditVariable;
+		}
+		let info = PBX_ZF_GM_EditInfo(i);
+		let infoTagMarker = info.tag.marker;
+		let infoTagOther = info.tag.other;
+		let delta = value - info.constant;
+		info.constant = value;
+
+		{
+			let rm = self.rows.get(infoTagMarker);
+			let ro = self.rows.get(infoTagOther);
+			if (!(rm is "PBX_ZF_GM_HashUnoccupied")) {
+				let row = PBX_ZF_GM_Row(rm);
+				if (row.add(-delta) < 0.0) {
+					infeasibleRows.push(infoTagMarker);
+				}
+			} else if (!(ro is "PBX_ZF_GM_HashUnoccupied")) {
+				let row = PBX_ZF_GM_Row(ro);
+				if (row.add(delta) < 0.0) {
+					infeasibleRows.push(infoTagOther);
+				}
+			} else {
+				let iter = self.rows.iter();
+				while (true) {
+					Object ko, vo;
+					[ko, vo] = iter.next();
+					if (ko is "PBX_ZF_GM_HashUnoccupied") { break; }
+
+					let symbol = PBX_ZF_GM_Symbol(ko);
+					let row = PBX_ZF_GM_Row(vo);
+
+					let coeff = row.coefficientFor(infoTagMarker);
+					let diff = delta * coeff;
+					if (diff != 0.0 && symbol.kind == PBX_ZF_GM_SymbolKind_External) {
+						let v = PBX_ZF_GM_Variable(self.varForSymbol.get(symbol));
+						if (self.shouldClearChanges) {
+							self.changed.clear();
+							self.shouldClearChanges = false;
+						}
+						self.changed.insert(v);
+					}
+					if (
+						coeff != 0.0 &&
+						row.add(diff) < 0.0 &&
+						symbol.kind != PBX_ZF_GM_SymbolKind_External
+					) {
+						infeasibleRows.push(symbol);
+					}
+				}
+			}
+		}
+
+		self.dualOptimise();
+
+		return PBX_ZF_GM_SuggestValueError_None;
+	}
+
+	private void varChanged(PBX_ZF_GM_Variable v) {
+		if (self.shouldClearChanges) {
+			self.changed.clear();
+			self.shouldClearChanges = false;
+		}
+		self.changed.insert(v);
+	}
+
+	void fetchChanges(out Array<PBX_ZF_GM_PublicChangesEntry> ret) {
+		if (self.shouldClearChanges) {
+			self.changed.clear();
+			self.shouldClearChanges = false;
+		} else {
+			self.shouldClearChanges = true;
+		}
+		self.publicChanges.clear();
+
+		let iter = self.changed.iter();
+		while (true) {
+			let vo = iter.next();
+			if (vo is "PBX_ZF_GM_HashUnoccupied") { break; }
+			let v = PBX_ZF_GM_Variable(vo);
+			
+			let vd = self.varData.get(v);
+			if (!(vd is "PBX_ZF_GM_HashUnoccupied")) {
+				let varData = PBX_ZF_GM_VarDataEntry(vd);
+				let r = self.rows.get(varData.symbol);
+				let newValue = 0.0;
+				if (!(r is "PBX_ZF_GM_HashUnoccupied")) {
+					newValue = PBX_ZF_GM_Row(r).constant;
+				}
+				let oldValue = varData.value;
+				if (oldValue != newValue) {
+					self.publicChanges.push(
+						PBX_ZF_GM_PublicChangesEntry.create(v, newValue)
+					);
+					varData.value = newValue;
+				}
+			}
+		}
+
+		ret.copy(self.publicChanges);
+	}
+
+	void reset() {
+		self.rows.clear();
+		self.cns.clear();
+		self.varData.clear();
+		self.varForSymbol.clear();
+		self.changed.clear();
+		self.shouldClearChanges = false;
+		self.edits.clear();
+		self.infeasibleRows.clear();
+		self.objective = PBX_ZF_GM_Row.create(0.0);
+		self.artificial = NULL;
+		self.idTick = 1;
+	}
+
+	private PBX_ZF_GM_Symbol getVarSymbol(PBX_ZF_GM_Variable v) {
+		PBX_ZF_GM_VarDataEntry value;
+		let vd = self.varData.get(v);
+		if (!(vd is "PBX_ZF_GM_HashUnoccupied")) {
+			value = PBX_ZF_GM_VarDataEntry(vd);
+		} else {
+			let s = PBX_ZF_GM_Symbol.create(self.idTick, PBX_ZF_GM_SymbolKind_External);
+			self.varForSymbol.insert(s, v);
+			self.idTick += 1;
+			value = PBX_ZF_GM_VarDataEntry.create(double.NAN, s, 0);
+			self.varData.insert(v, value);
+		}
+		value.count += 1;
+		return value.symbol;
+	}
+
+	private PBX_ZF_GM_Row, PBX_ZF_GM_Tag createRow(PBX_ZF_GM_Constraint constraint) {
+		let expr = constraint.getExpr();
+		let row = PBX_ZF_GM_Row.create(expr.constant);
+		for (let i = 0; i < expr.terms.size(); i++) {
+			let term = expr.terms[i]; 
+			if (!PBX_ZF_GM_GlobalMaths.nearZero(term.coefficient)) {
+				let symbol = self.getVarSymbol(term.variable);
+				let o = self.rows.get(symbol);
+				if (!(o is "PBX_ZF_GM_HashUnoccupied")) {
+					let otherRow = PBX_ZF_GM_Row(o);
+					row.insertRow(otherRow, term.coefficient);
+				} else {
+					row.insertSymbol(symbol, term.coefficient);
+				}
+			}
+		}
+
+		let objective = self.objective;
+
+		PBX_ZF_GM_Tag tag;
+		let constraintOp = constraint.getOp();
+		switch (constraintOp) {
+		case PBX_ZF_GM_Rel_Geq:
+		case PBX_ZF_GM_Rel_Leq: {
+			let coeff = (constraintOp == PBX_ZF_GM_Rel_Leq) ? 1.0 : -1.0;
+			let slack = PBX_ZF_GM_Symbol.create(self.idTick, PBX_ZF_GM_SymbolKind_Slack);
+			self.idTick += 1;
+			row.insertSymbol(slack, coeff);
+			let constraintStrength = constraint.getStrength();
+			if (constraintStrength < PBX_ZF_GM_Strength.REQUIRED) {
+				let error = PBX_ZF_GM_Symbol.create(self.idTick, PBX_ZF_GM_SymbolKind_Error);
+				self.idTick += 1;
+				row.insertSymbol(error, -coeff);
+				objective.insertSymbol(error, constraintStrength);
+				tag = PBX_ZF_GM_Tag.create(
+					marker: slack,
+					other: error
+				);
+			} else {
+				tag = PBX_ZF_GM_Tag.create(
+					marker: slack,
+					other: PBX_ZF_GM_Symbol.invalid()
+				);
+			}
+			break;
+		}
+		case PBX_ZF_GM_Rel_Eq: {
+			let constraintStrength = constraint.getStrength();
+			if (constraintStrength < PBX_ZF_GM_Strength.REQUIRED) {
+				let errplus = PBX_ZF_GM_Symbol.create(self.idTick, PBX_ZF_GM_SymbolKind_Error);
+				self.idTick += 1;
+				let errminus = PBX_ZF_GM_Symbol.create(self.idTick, PBX_ZF_GM_SymbolKind_Error);
+				self.idTick += 1;
+				row.insertSymbol(errplus,  -1.0);
+				row.insertSymbol(errminus,  1.0);
+				objective.insertSymbol(errplus, constraintStrength);
+				objective.insertSymbol(errminus, constraintStrength);
+				tag = PBX_ZF_GM_Tag.create(
+					marker: errplus,
+					other: errminus
+				);
+			} else {
+				let dummy = PBX_ZF_GM_Symbol.create(self.idTick, PBX_ZF_GM_SymbolKind_Dummy);
+				self.idTick += 1;
+				row.insertSymbol(dummy, 1.0);
+				tag = PBX_ZF_GM_Tag.create(
+					marker: dummy,
+					other: PBX_ZF_GM_Symbol.invalid()
+				);
+			}
+			break;
+		}
+		default:
+			throwAbortException("shouldn't happen");
+		}
+
+		if (row.constant < 0.0) {
+			row.reverseSign();
+		}
+		return row, tag;
+	}
+
+	static private PBX_ZF_GM_Symbol chooseSubject(PBX_ZF_GM_Row row, PBX_ZF_GM_Tag tag) {
+		let iter = row.cells.iter();
+		while (true) {
+			let ko = iter.next();
+			if (ko is "PBX_ZF_GM_HashUnoccupied") { break; }
+			let s = PBX_ZF_GM_Symbol(ko);
+
+			if (s.kind == PBX_ZF_GM_SymbolKind_External) {
+				return s;
+			}
+		}
+		if (tag.marker.kind == PBX_ZF_GM_SymbolKind_Slack || tag.marker.kind == PBX_ZF_GM_SymbolKind_Error) {
+			if (row.coefficientFor(tag.marker) < 0.0) {
+				return tag.marker;
+			}
+		}
+		if (tag.other.kind == PBX_ZF_GM_SymbolKind_Slack || tag.other.kind == PBX_ZF_GM_SymbolKind_Error) {
+			if (row.coefficientFor(tag.other) < 0.0) {
+				return tag.other;
+			}
+		}
+		return PBX_ZF_GM_Symbol.invalid();
+	}
+
+	private bool addWithArtificialVariable(PBX_ZF_GM_Row row) {
+		let art = PBX_ZF_GM_Symbol.create(self.idTick, PBX_ZF_GM_SymbolKind_Slack);
+		self.idTick += 1;
+		self.rows.insert(art, row.clone());
+		self.artificial = row.clone();
+
+		let artificial = self.artificial;
+		self.optimise(artificial);
+		let success = PBX_ZF_GM_GlobalMaths.nearZero(artificial.constant);
+		self.artificial = NULL;
+
+		let r = self.rows.remove(art);
+		if (!(r is "PBX_ZF_GM_HashUnoccupied")) {
+			let row = PBX_ZF_GM_Row(r);
+			if (row.cells.isEmpty()) {
+				return success;
+			}
+			let entering = anyPivotableSymbol(row);
+			if (entering.kind == PBX_ZF_GM_SymbolKind_Invalid) {
+				return false;
+			}
+			row.solveForSymbols(art, entering);
+			self.substitute(entering, row);
+			self.rows.insert(entering, row);
+		}
+
+		let iter = self.rows.iter();
+		while (true) {
+			Object ko, vo;
+			[ko, vo] = iter.next();
+			if (ko is "PBX_ZF_GM_HashUnoccupied") { break; }
+
+			let row = PBX_ZF_GM_Row(vo);
+
+			row.remove(art);
+		}
+		self.objective.remove(art);
+		return success;
+	}
+
+	private void substitute(PBX_ZF_GM_Symbol symbol, PBX_ZF_GM_Row row) {
+		let iter = self.rows.iter();
+		while (true) {
+			Object ko, vo;
+			[ko, vo] = iter.next();
+			if (ko is "PBX_ZF_GM_HashUnoccupied") { break; }
+
+			let otherSymbol = PBX_ZF_GM_Symbol(ko);
+			let otherRow = PBX_ZF_GM_Row(vo);
+
+			let constantChanged = otherRow.substitute(symbol, row);
+			if (otherSymbol.kind == PBX_ZF_GM_SymbolKind_External && constantChanged) {
+				let v = PBX_ZF_GM_Variable(self.varForSymbol.get(otherSymbol));
+				if (self.shouldClearChanges) {
+					self.changed.clear();
+					self.shouldClearChanges = false;
+				}
+				self.changed.insert(v);
+			}
+			if (otherSymbol.kind != PBX_ZF_GM_SymbolKind_External && otherRow.constant < 0.0) {
+				self.infeasibleRows.push(otherSymbol);
+			}
+		}
+		self.objective.substitute(symbol, row);
+		if (self.artificial != NULL) {
+			let artificial = self.artificial;
+			artificial.substitute(symbol, row);
+		}
+	}
+
+	private void optimise(PBX_ZF_GM_Row objective) {
+		while (true) {
+			let entering = getEnteringSymbol(objective);
+			if (entering.kind == PBX_ZF_GM_SymbolKind_Invalid) {
+				return;
+			}
+			PBX_ZF_GM_Symbol leaving;
+			PBX_ZF_GM_Row row;
+			[leaving, row] = self.getLeavingRow(entering);
+			if (leaving == NULL) {
+				throwAbortException("internal solver error: the objective is unbounded");
+			}
+			row.solveForSymbols(leaving, entering);
+			self.substitute(entering, row);
+			if (entering.kind == PBX_ZF_GM_SymbolKind_External && row.constant != 0.0) {
+				let v = PBX_ZF_GM_Variable(self.varForSymbol.get(entering));
+				self.varChanged(v);
+			}
+			self.rows.insert(entering, row);
+		}
+	}
+
+	private void dualOptimise() {
+		while (self.infeasibleRows.size() != 0u) {
+			let leaving = self.infeasibleRows[self.infeasibleRows.size() - 1];
+			self.infeasibleRows.pop();
+
+			PBX_ZF_GM_Row row;
+			let e = self.rows.get(leaving);
+			if (!(e is "PBX_ZF_GM_HashUnoccupied")) {
+				let entry = PBX_ZF_GM_Row(e);
+				if (entry.constant < 0.0) {
+					row = entry;
+					self.rows.remove(leaving);
+				} else {
+					row = NULL;
+				}
+			} else {
+				row = NULL;
+			}
+			if (row != NULL) {
+				let entering = self.getDualEnteringSymbol(row);
+				if (entering.kind == PBX_ZF_GM_SymbolKind_Invalid) {
+					throwAbortException("internal solver error: dual optimise failed");
+				}
+				row.solveForSymbols(leaving, entering);
+				self.substitute(entering, row);
+				if (entering.kind == PBX_ZF_GM_SymbolKind_External && row.constant != 0.0) {
+					let v = PBX_ZF_GM_Variable(self.varForSymbol.get(entering));
+					self.varChanged(v);
+				}
+				self.rows.insert(entering, row);
+			}
+		}
+	}
+
+	private PBX_ZF_GM_Symbol getEnteringSymbol(PBX_ZF_GM_Row objective) {
+		let iter = objective.cells.iter();
+		while (true) {
+			Object ko, vo;
+			[ko, vo] = iter.next();
+			if (ko is "PBX_ZF_GM_HashUnoccupied") { break; }
+
+			let symbol = PBX_ZF_GM_Symbol(ko);
+			let value = PBX_ZF_GM_BoxedDouble(vo).val;
+
+			if (symbol.kind != PBX_ZF_GM_SymbolKind_Dummy && value < 0.0) {
+				return symbol;
+			}
+		}
+		return PBX_ZF_GM_Symbol.invalid();
+	}
+
+	private PBX_ZF_GM_Symbol getDualEnteringSymbol(PBX_ZF_GM_Row row) {
+		let entering = PBX_ZF_GM_Symbol.invalid();
+		let ratio = double.INFINITY;
+		let objective = self.objective;
+		let iter = row.cells.iter();
+		while (true) {
+			Object ko, vo;
+			[ko, vo] = iter.next();
+			if (ko is "PBX_ZF_GM_HashUnoccupied") { break; }
+
+			let symbol = PBX_ZF_GM_Symbol(ko);
+			let value = PBX_ZF_GM_BoxedDouble(vo).val;
+
+			if (value > 0.0 && symbol.kind != PBX_ZF_GM_SymbolKind_Dummy) {
+				let coeff = objective.coefficientFor(symbol);
+				let r = coeff / value;
+				if (r < ratio) {
+					ratio = r;
+					entering = symbol;
+				}
+			}
+		}
+		return entering;
+	}
+
+	private static PBX_ZF_GM_Symbol anyPivotableSymbol(PBX_ZF_GM_Row row) {
+		let iter = row.cells.iter();
+		while (true) {
+			Object ko, vo;
+			[ko, vo] = iter.next();
+			if (ko is "PBX_ZF_GM_HashUnoccupied") { break; }
+
+			let symbol = PBX_ZF_GM_Symbol(ko);
+
+			if (symbol.kind == PBX_ZF_GM_SymbolKind_Slack || symbol.kind == PBX_ZF_GM_SymbolKind_Error) {
+				return symbol;
+			}
+		}
+		return PBX_ZF_GM_Symbol.invalid();
+	}
+
+	private PBX_ZF_GM_Symbol, PBX_ZF_GM_Row getLeavingRow(PBX_ZF_GM_Symbol entering) {
+		let ratio = double.INFINITY;
+		PBX_ZF_GM_Symbol found = NULL;
+		let iter = self.rows.iter();
+		while (true) {
+			Object ko, vo;
+			[ko, vo] = iter.next();
+			if (ko is "PBX_ZF_GM_HashUnoccupied") { break; }
+
+			let symbol = PBX_ZF_GM_Symbol(ko);
+			let row = PBX_ZF_GM_Row(vo);
+
+			if (symbol.kind != PBX_ZF_GM_SymbolKind_External) {
+				let temp = row.coefficientFor(entering);
+				if (temp < 0.0) {
+					let tempRatio = -row.constant / temp;
+					if (tempRatio < ratio) {
+						ratio = tempRatio;
+						found = symbol;
+					}
+				}
+			}
+		}
+		if (found != NULL) {
+			return found, PBX_ZF_GM_Row(self.rows.remove(found));
+		} else {
+			return NULL, NULL;
+		}
+	}
+
+	private PBX_ZF_GM_Symbol, PBX_ZF_GM_Row getMarkerLeavingRow(PBX_ZF_GM_Symbol marker) {
+		let r1 = double.INFINITY;
+		let r2 = r1;
+		PBX_ZF_GM_Symbol first = NULL;
+		PBX_ZF_GM_Symbol second = NULL;
+		PBX_ZF_GM_Symbol third = NULL;
+		let iter = self.rows.iter();
+		while (true) {
+			Object ko, vo;
+			[ko, vo] = iter.next();
+			if (ko is "PBX_ZF_GM_HashUnoccupied") { break; }
+
+			let symbol = PBX_ZF_GM_Symbol(ko);
+			let row = PBX_ZF_GM_Row(vo);
+
+			let c = row.coefficientFor(marker);
+			if (c == 0.0) {
+				continue;
+			}
+			if (symbol.kind == PBX_ZF_GM_SymbolKind_External) {
+				third = symbol;
+			} else if (c < 0.0) {
+				let r = -row.constant / c;
+				if (r < r1) {
+					r1 = r;
+					first = symbol;
+				}
+			} else {
+				let r = row.constant / c;
+				if (r < r2) {
+					r2 = r;
+					second = symbol;
+				}
+			}
+		}
+		let s =
+			(first != NULL)
+			? first
+			: (second != NULL)
+			  ? second
+			  : third;
+		if (s != NULL) {
+			if (s.kind == PBX_ZF_GM_SymbolKind_External && PBX_ZF_GM_Row(self.rows.get(s)).constant != 0.0) {
+				let v = PBX_ZF_GM_Variable(self.varForSymbol.get(s));
+				self.varChanged(v);
+			}
+			let r = self.rows.remove(s);
+			if (!(r is "PBX_ZF_GM_HashUnoccupied")) {
+				return s, PBX_ZF_GM_Row(r);
+			} else {
+				return NULL, NULL;
+			}
+		} else {
+			return NULL, NULL;
+		}
+	}
+
+	private void removeConstraintEffects(PBX_ZF_GM_Constraint cn, PBX_ZF_GM_Tag tag) {
+		if (tag.marker.kind == PBX_ZF_GM_SymbolKind_Error) {
+			self.removeMarkerEffects(tag.marker, cn.getStrength());
+		} else if (tag.other.kind == PBX_ZF_GM_SymbolKind_Error) {
+			self.removeMarkerEffects(tag.other, cn.getStrength());
+		}
+	}
+
+	private void removeMarkerEffects(PBX_ZF_GM_Symbol marker, double strength) {
+		let r = self.rows.get(marker);
+		if (!(r is "PBX_ZF_GM_HashUnoccupied")) {
+			let row = PBX_ZF_GM_Row(r);
+			self.objective.insertRow(row, -strength);
+		} else {
+			self.objective.insertSymbol(marker, -strength);
+		}
+	}
+
+	private static bool allDummies(PBX_ZF_GM_Row row) {
+		let iter = row.cells.iter();
+		while (true) {
+			let ko = iter.next();
+			if (ko is "PBX_ZF_GM_HashUnoccupied") { break; }
+			let s = PBX_ZF_GM_Symbol(ko);
+
+			if (s.kind != PBX_ZF_GM_SymbolKind_Dummy) {
+				return false;
+			}
+		}
+		return true;
+	}
+
+	static void printRow(PBX_ZF_GM_Row row) {
+		let ret = "row = Row {\n    cells: {\n";
+
+		let iter = row.cells.iter();
+		while (true) {
+			Object ko, vo;
+			[ko, vo] = iter.next();
+			if (ko is "PBX_ZF_GM_HashUnoccupied") { break; }
+
+			let symbol = PBX_ZF_GM_Symbol(ko);
+			let val = PBX_ZF_GM_BoxedDouble(vo).val;
+
+			ret.appendFormat("        %s: %f,\n", symbol.repr(), val);
+		}
+		ret.appendFormat("    },\n    constant: %f,\n}", row.constant);
+		Console.printf(ret);
+	}
+
+	private void printRows() {
+		let ret = "self.rows = {\n";
+		let iter = self.rows.iter();
+		while (true) {
+			Object ko, vo;
+			[ko, vo] = iter.next();
+			if (ko is "PBX_ZF_GM_HashUnoccupied") { break; }
+
+			let symbol = PBX_ZF_GM_Symbol(ko);
+			let row = PBX_ZF_GM_Row(vo);
+
+			ret.appendFormat("    %s: Row {\n        cells: {\n", symbol.repr());
+
+			let iter = row.cells.iter();
+			while (true) {
+				Object ko, vo;
+				[ko, vo] = iter.next();
+				if (ko is "PBX_ZF_GM_HashUnoccupied") { break; }
+
+				let symbol = PBX_ZF_GM_Symbol(ko);
+				let val = PBX_ZF_GM_BoxedDouble(vo).val;
+
+				ret.appendFormat("            %s: %f,\n", symbol.repr(), val);
+			}
+			ret.appendFormat("        },\n        constant: %f,\n    },\n", row.constant);
+		}
+		ret.appendFormat("}");
+		Console.printf(ret);
+	}
+}

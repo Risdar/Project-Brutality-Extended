@@ -1,0 +1,1431 @@
+/// The styler used for text input elements.
+///
+/// Please also see [`ZF_Styler`] for additional methods and very important usage details.
+class PBX_ZF_TextInputStyler : PBX_ZF_Styler abstract {
+	/// Called when a text input's text changes.
+	///
+	/// The old and new values are accessible via `old` and `new`, and the styler state set up in
+	/// [`setupOnElement`] is given as `storage`.
+	abstract void textChange(PBX_ZF_TextInput elem, String old, String new, Object storage);
+
+	/// Called when a text input's text scale changes.
+	///
+	/// The old and new values are accessible via `old` and `new`, and the styler state set up in
+	/// [`setupOnElement`] is given as `storage`.
+	abstract void textScaleChange(PBX_ZF_TextInput elem, double old, double new, Object storage);
+
+	/// Called when a text input's font changes.
+	///
+	/// The old and new values are accessible via `old` and `new`, and the styler state set up in
+	/// [`setupOnElement`] is given as `storage`.
+	abstract void fontChange(PBX_ZF_TextInput elem, Font old, Font new, Object storage);
+
+	/// Called when a text input has finished being set up.
+	///
+	/// This should be used to set up the initial visual state of the text input. The various arguments
+	/// besides `elem` and `storage`, correspond to element properties, details of which can be
+	/// found on the method called `get<PropName>`.
+	abstract void initialSetupDone(
+		PBX_ZF_TextInput elem,
+		PBX_ZF_AABB box,
+		String text,
+		double textScale,
+		Font font,
+		Object storage
+	);
+}
+
+/// The per-element storage class used by [`ZF_BasicTextInputStyler`]s.
+class PBX_ZF_BasicTextInputStylerStorage {
+	/// The box image being used as the background of the text input.
+	PBX_ZF_BoxImage background;
+}
+
+/// A simple slider styler which displays the text in front of a [`ZF_BoxImage`] with a given text color.
+class PBX_ZF_BasicTextInputStyler : PBX_ZF_TextInputStyler {
+	private PBX_ZF_BoxTextures backgroundTexture;
+	private .Font.EColorRange textColor;
+	private Color selectionColor;
+	private Color cursorColor;
+
+	/// Returns a newly created basic slider styler.
+	///
+	/// The `backgroundTexture` box textures is drawn as the text inputs's background. The text is drawn
+	/// with the color `textColor`. Selected text uses `selectionColor` as the background,
+	/// and the cursor is drawn in the `cursorColor` color.
+	static PBX_ZF_BasicTextInputStyler create(
+		PBX_ZF_BoxTextures backgroundTexture,
+		.Font.EColorRange textColor,
+		Color selectionColor = 0x5294E2,
+		Color cursorColor = 0xFFFFFF
+	) {
+		let ret = new();
+		ret.backgroundTexture = backgroundTexture;
+		ret.textColor = textColor;
+		ret.selectionColor = selectionColor;
+		ret.cursorColor = cursorColor;
+		return ret;
+	}
+
+	override PBX_ZF_StylerSetupResult setupOnElement(PBX_ZF_ElementContainer elem) {
+		let storage = new("PBX_ZF_BasicTextInputStylerStorage");
+		let result = PBX_ZF_StylerSetupResult.Create(storage);
+		let elem = PBX_ZF_TextInput(elem);
+		let pos = elem.getPos();
+		let size = elem.getSize();
+		let img = backgroundTexture != NULL ? PBX_ZF_BoxImage.create(elem.getMenu(), backgroundTexture) : NULL;
+		img.setUseParentName(true);
+		img.setRawSize((elem.getXSize(), size.y));
+		if (img != NULL) {
+			result.elements.push(img);
+		}
+		storage.background = img;
+		return result;
+	}
+
+	override void boxChange(PBX_ZF_ElementContainer elem, PBX_ZF_AABB old, PBX_ZF_AABB new, Object storage) {
+		let elem = PBX_ZF_TextInput(elem);
+		let storage = PBX_ZF_BasicTextInputStylerStorage(storage);
+		if (storage.background != NULL && new.size != old.size) {
+			storage.background.setRawSize((elem.getXSize(), new.size.y));
+		}
+	}
+
+	override void textChange(PBX_ZF_TextInput elem, String old, String new, Object storage) {}
+	override void textScaleChange(PBX_ZF_TextInput elem, double old, double new, Object storage) {}
+	override void fontChange(PBX_ZF_TextInput elem, Font old, Font new, Object storage) {}
+	override void initialSetupDone(
+		PBX_ZF_TextInput elem,
+		PBX_ZF_AABB box,
+		String text,
+		double textScale,
+		Font font,
+		Object storage
+	) {}
+
+	override void postDrawer(PBX_ZF_Element ti, double dt) {
+		let ti = PBX_ZF_TextInput(ti);
+		ti.doTransformChangeIfNeeded();
+		let multiline = ti.getMultiline();
+		let fnt = ti.getFont();
+		let textScale = ti.getTextScale();
+		let curOffset = ti.getCurOffset();
+		PBX_ZF_AABB box; ti.getBox(box);
+		int cursor, cursorLine, cursorRelative, selCursor, selCursorLine, selCursorRelative;
+		ti.getCursorData(cursor, cursorLine, cursorRelative, selCursor, selCursorLine, selCursorRelative);
+		let leftPad = ti.getLeftPad();
+		let topPad = ti.getTopPad();
+		if (multiline) {
+			let pos = ti.getAlignedDrawPos(
+				(ti.getXSize(), box.size.y),
+				(fnt.stringWidth(ti.getText(), false), fnt.getHeight()) * textScale, PBX_ZF_AlignType_TopLeft
+			) + (leftPad, topPad);
+
+			if (selCursor != -1) {
+				let cursorLine0 = 0;
+				let cursorLine1 = 0;
+				let cursorRel0 = 0;
+				let cursorRel1 = 0;
+				if (cursorLine < selCursorLine) {
+					cursorLine0 = cursorLine;
+					cursorLine1 = selCursorLine;
+					cursorRel0 = cursorRelative;
+					cursorRel1 = selCursorRelative;
+				} else if (cursorLine > selCursorLine) {
+					cursorLine0 = selCursorLine;
+					cursorLine1 = cursorLine;
+					cursorRel0 = selCursorRelative;
+					cursorRel1 = cursorRelative;
+				} else {
+					cursorLine0 = cursorLine;
+					cursorLine1 = cursorLine;
+					cursorRel0 = min(cursorRelative, selCursorRelative);
+					cursorRel1 = max(cursorRelative, selCursorRelative);
+				}
+				for (int i = cursorLine0; i <= cursorLine1; i++) {
+					let str = ti.getLine(i);
+					let min = 0;
+					let max = str.length();
+					if (i == cursorLine0) {
+						min = cursorRel0;
+					}
+					if (i == cursorLine1) {
+						max = cursorRel1;
+					}
+					let unit = fnt.stringWidth(" ", false);
+					let cursorX0 = fnt.stringWidth(str.left(min), false) * textScale + leftPad;
+					let cursorX1 = fnt.stringWidth(str.left(max), false) * textScale + leftPad;
+					let extra = (i != cursorLine1 || (min != 0 && str.length() == 0)) ? unit * textScale : 0.0;
+					ti.fill(
+						(cursorX0, pos.y - 1.0 + i * textScale * fnt.getHeight() + curOffset),
+						(cursorX1 - cursorX0 + extra, fnt.getHeight() * textScale + 2.0),
+						self.selectionColor, 1.0
+					);
+				}
+			}
+
+			for (int i = 0; i < ti.getLineCount(); i++) {
+				ti.textDrawer.drawPrePositioned(
+					ti,
+					pos + (0.0, curOffset),
+					(0, fnt.getHeight() * i),
+					fnt, ti.getLine(i), textColor, textScale
+				);
+			}
+
+			if (ti.getBlink() && ti.getTyping() && selCursor == -1) {
+				let cursorX = fnt.stringWidth(ti.getLine(cursorLine).left(cursorRelative), false) * textScale + leftPad;
+				ti.fill(
+					(
+						clamp(cursorX - textScale / 2.0, 0.0, ti.getXSize() - textScale * 2.0),
+						pos.y - 1.0 + cursorLine * textScale * fnt.getHeight() + curOffset
+					),
+					(textScale, fnt.getHeight() * textScale + 2.0),
+					self.cursorColor, 1.0
+				);
+			}
+		} else {
+			let text = ti.getText();
+			let pos = ti.getAlignedDrawPos(
+				box.size, (fnt.stringWidth(text, false), fnt.getHeight()) * textScale, PBX_ZF_AlignType_CenterLeft
+			);
+
+			if (selCursor != -1) {
+				let cursor0 = min(cursor, selCursor);
+				let cursor1 = max(cursor, selCursor);
+				let cursorX0 = fnt.stringWidth(text.left(cursor0), false) * textScale + leftPad + curOffset;
+				let cursorX1 = fnt.stringWidth(text.left(cursor1), false) * textScale + leftPad + curOffset;
+				ti.fill((cursorX0, pos.y - 1.0), (cursorX1 - cursorX0, fnt.getHeight() * textScale + 2.0), self.selectionColor, 1.0);
+			}
+
+			ti.textDrawer.draw(
+				ti,
+				pos + (curOffset, 0) + (leftPad, 0),
+				fnt, text, textColor, textScale
+			);
+
+			if (ti.getBlink() && ti.getTyping() && selCursor == -1) {
+				let cursorX = fnt.stringWidth(text.left(cursor), false) * textScale + leftPad + curOffset;
+				ti.fill((cursorX - textScale / 2.0, pos.y - 1.0), (textScale, fnt.getHeight() * textScale + 2.0), self.cursorColor, 1.0);
+			}
+		}
+	}
+}
+
+/// An element which allows the user to input their own text.
+///
+/// # Properties
+///
+/// | Property | Getter | Setter |
+/// |---|---|---|
+/// | `textScale` | [`getTextScale()`](getTextScale) | [`setTextScale()`](setTextScale) |
+/// | `topPad` | [`getTopPad()`](getTopPad) | [`setTopPad()`](setTopPad) |
+/// | `bottomPad` | [`getBottomPad()`](getBottomPad) | [`setBottomPad()`](setBottomPad) |
+/// | `leftPad` | [`getLeftPad()`](getLeftPad) | [`setLeftPad()`](setLeftPad) |
+/// | `rightPad` | [`getRightPad()`](getRightPad) | [`setRightPad()`](setRightPad) |
+///
+/// Properties also inherited from [`ZF_Element`].
+///
+/// # Events
+///
+/// This element uses the events [`onChange`], [`onSubmit`] and [`onExit`].
+///
+/// Events also inherited from [`ZF_Element`].
+class PBX_ZF_TextInput : PBX_ZF_ElementContainer {
+	/// Returns a newly created text input element.
+	///
+	/// Text boxes can either be in single line (the default), or multi line
+	/// mode, based on the `multiline` parameter. In multi line mode, a scroll
+	/// bar can optionally be added by using the `scrollbarWidth` parameter, where `0.0` means no
+	/// scrollbar. If a scrollbar is used, `scrollbarStyler` controls its visuals.
+	///
+	/// `textColor` takes on values from [`Font.EColorRange`], which cannot be
+	/// named as a type due to current ZScript limitations.
+	///
+	/// If `fnt` is `NULL`, then the menu's default font will be used instead.
+	/// 
+	/// The input box will use a box textures set from `background`.
+	///
+	/// # Example
+	///
+	/// ```zscript
+	/// static void myTextInputChanged(ZF_TextInput caller) {
+	///     Console.printf("Text: %s", caller.getText());
+	/// }
+	/// 
+	/// // ...
+	/// 
+	/// let textInputStyler = ZF_BasicTextInputStyler.create(/* ... */);
+	/// let input = ZF_TextInput.create(self, textInputStyler)
+	///     .onChange(myTextInputChanged);
+	/// ```
+	static PBX_ZF_TextInput create(
+		PBX_ZF_BaseMenu menu, PBX_ZF_TextInputStyler styler,
+		Font fnt = NULL, double textScale = -1.0,
+		double topPad = -1.0, double bottomPad = -1.0, double leftPad = -1.0, double rightPad = -1.0,
+		bool multiline = false,
+		double scrollbarWidth = 0.0, PBX_ZF_SliderStyler scrollbarStyler = NULL,
+		bool autoSize = true, int minLines = 1, int maxLines = int.max
+	) {
+		let ret = new();
+		ret.setupFromMenu(menu);
+		
+		if (textScale < 0.0) {
+			textScale = menu.defaults.textScale;
+		}
+		ret.setMaskSelf(true);
+		ret.setAutoSize(autoSize);
+		ret.setMinLines(minLines);
+		ret.setMaxLines(maxLines);
+		ret.setTopPad(topPad < 0 ? 4.0 * textScale : topPad);
+		ret.setBottomPad(bottomPad < 0 ? 4.0 * textScale : bottomPad);
+		ret.setLeftPad(leftPad < 0 ? 4.0 * textScale : leftPad);
+		ret.setRightPad(rightPad < 0 ? 4.0 * textScale : rightPad);
+		ret.bar = PBX_ZF_Scrollbar.create(ret.menu, scrollbarStyler);
+		ret.bar.setUseParentName(true);
+		ret.bar.master = ret;
+
+		ret.multiline = multiline;
+		ret.scrollbarWidth = scrollbarWidth;
+
+		ret.setStyler(styler);
+		ret.setFont(fnt);
+		ret.setTextScale(textScale);
+
+		ret.text = "";
+		if (ret.multiline && scrollbarWidth > 0.0) {
+			ret.bar.setRawBox((ret.getXSize(), 0.0), (scrollbarWidth, ret.box.size.y));
+			ret.bar.setContent(ret.box.size.y, ret.box.size.y);
+		}
+		ret.alpha = 1.0;
+		ret.selCursor = -1;
+		ret.updateLines();
+
+		ret.doneInitialSetup = true;
+		if (ret.styler != NULL) {
+			let a = PBX_ZF_TextInputStyler(ret.styler);
+			a.initialSetupDone(
+				ret,
+				ret.box,
+				ret.text,
+				ret.textScale,
+				ret.fnt,
+				ret.stylerStorage
+			);
+		}
+
+		return ret;
+	}
+
+	private Function<ui void(PBX_ZF_TextInput)> changeFunc;
+	/// Sets this text inputs's `onChange` handler function to be `func`, returning `self`.
+	///
+	/// This is called whenever the text inside the input changes.
+	///
+	/// The only argument to the handler is the text input itself.
+	PBX_ZF_TextInput onChange(Function<ui void(PBX_ZF_TextInput)> func) { self.changeFunc = func; return self; }
+	/// Removes this text inputs's [`onChange`] handler function.
+	void clearOnChange() { self.changeFunc = NULL; }
+
+	private Function<ui void(PBX_ZF_TextInput)> submitFunc;
+	/// Sets this text inputs's `onSubmit` handler function to be `func`, returning `self`.
+	///
+	/// This is called whenever the user explicitly leaves a single-line text box by pressing enter.
+	/// [`onExit`] will be fired at the same time in these cases.
+	///
+	/// The only argument to the handler is the text input itself.
+	PBX_ZF_TextInput onSubmit(Function<ui void(PBX_ZF_TextInput)> func) { self.submitFunc = func; return self; }
+	/// Removes this text inputs's [`onSubmit`] handler function.
+	void clearOnSubmit() { self.submitFunc = NULL; }
+
+	private Function<ui void(PBX_ZF_TextInput)> exitFunc;
+	/// Sets this text inputs's `onExit` handler function to be `func`, returning `self`.
+	///
+	/// This is called whenever the user explicitly leaves the text input, by clicking out of it,
+	/// pressing Escape, or otherwise.
+	///
+	/// The only argument to the handler is the text input itself.
+	PBX_ZF_TextInput onExit(Function<ui void(PBX_ZF_TextInput)> func) { self.exitFunc = func; return self; }
+	/// Removes this text inputs's [`onExit`] handler function.
+	void clearOnExit() { self.exitFunc = NULL; }
+
+	override void onBoxChanged(PBX_ZF_AABB old) {
+		updateLines();
+		self.clampCurOffset();
+		Super.onBoxChanged(old);
+	}
+
+	private Font fnt;
+	/// Returns the font this text input will use for drawing its text.
+	Font getFont() { return self.fnt; }
+	/// Sets the font this text input will use for drawing its text.
+	///
+	/// If this is `NULL`, then the menu's default font will be used instead.
+	void setFont(Font fnt) {
+		let old = self.fnt;
+		if (fnt == NULL) {
+			self.fnt = self.menu.defaults.font;
+		} else {
+			self.fnt = fnt;
+		}
+		let styler = PBX_ZF_TextInputStyler(styler);
+		if (shouldUpdateStyler()) {
+			styler.fontChange(self, old, self.fnt, self.stylerStorage);
+		}
+		self.requestNewLayout();
+	}
+
+	private double textScale;
+	/// Returns the scaling factor for the drawn text.
+	double getTextScale() { return self.textScale; }
+	/// Sets the scaling factor for the drawn text.
+	void setTextScale(double textScale) {
+		if (textScale < 0.0) {
+			textScale = self.menu.defaults.textScale;
+		}
+		let old = self.textScale;
+		self.textScale = textScale;
+		let styler = PBX_ZF_TextInputStyler(styler);
+		if (shouldUpdateStyler()) {
+			styler.textScaleChange(self, old, self.textScale, self.stylerStorage);
+		}
+		self.requestNewLayout();
+	}
+
+	private int minLines;
+	/// Returns the minimum lines of text that the text input will use.
+	int getMinLines() { return self.minLines; }
+	/// Sets the minimum lines of text that the text input will use.
+	///
+	/// This purely affects the layout system. Using this function will cause a new layout request.
+	void setMinLines(int minLines) {
+		self.minLines = max(1, minLines);
+		self.requestNewLayout();
+	}
+	private int maxLines;
+	/// Returns the maximum lines of text that the text input will use.
+	int getMaxLines() { return self.maxLines; }
+	/// Sets the maximum lines of text that the text input will use.
+	///
+	/// This purely affects the layout system. Using this function will cause a new layout request.
+	void setMaxLines(int maxLines) {
+		self.maxLines = max(1, maxLines);
+		self.requestNewLayout();
+	}
+	/// Sets both the minimum and maximum lines of text that the text input will use to be the same number.
+	///
+	/// This purely affects the layout system. Using this function will cause a new layout request.
+	void setLines(int lines) {
+		self.minLines = max(1, lines);
+		self.maxLines = max(1, lines);
+	}
+	/// Sets both the minimum lines of text that the text input will use to be `l0`,
+	/// and the maximum to be `l1`.
+	///
+	/// This purely affects the layout system. Using this function will cause a new layout request.
+	void setLineRange(int l0, int l1) {
+		let minLines = min(l0, l1);
+		let maxLines = max(l0, l1);
+		self.minLines = max(1, minLines);
+		self.maxLines = max(1, maxLines);
+		self.requestNewLayout();
+	}
+
+	private bool autoSize;
+	/// Returns whether the text input auto-sizes itself.
+	///
+	/// See [`setAutoSize`] for more details.
+	bool getAutoSize() { return self.autoSize; }
+	/// Sets whether the text input auto-sizes itself.
+	///
+	/// This purely affects the layout system. Using this function will cause a new layout request.
+	///
+	/// If `false`, the input will use the proposal it was given.
+	/// If `true`, the element will base its width/height (depending on multi-line mode)
+	/// on what's currently in the text, creating a text box that grows.
+	///
+	/// In multi-line mode, this will be clamped by `minLines` and `maxLines`.
+	void setAutoSize(bool autoSize) {
+		self.autoSize = autoSize;
+		self.requestNewLayout();
+	}
+
+	override void requestTransformChange() {
+		Super.requestTransformChange();
+		self.bar.requestTransformChange();
+	}
+	override void transformChange() {
+		Super.transformChange();
+		PBX_ZF_GM_Matrix3S t; self.getVisualScreenTransform(t);
+		self.textDrawer.transformChange(t);
+	}
+
+	private string text;
+
+	private bool clicking;
+	private bool typing;
+	/// Returns `true` if the text input is currently being typed into.
+	bool getTyping() {
+		return self.typing;
+	}
+
+	/// Returns (via `out` parameters) 6 pieces of data related to where the cursor is in the text box.
+	///
+	/// `cursor` is the raw location of the cursor, i.e. where it actually is in the text.
+	/// `cursorLine` and `cursorRelative` contain which line the cursor is on and how far into that line it is,
+	/// and therefore only applies to multi-line text boxes.
+	///
+	/// Similar for the `sel` parameters which represent where the "selection cursor" is.
+	void getCursorData(
+		out int cursor, out int cursorLine, out int cursorRelative,
+		out int selCursor, out int selCursorLine, out int selCursorRelative
+	) {
+		cursor = self.cursor;
+		cursorLine = self.cursorLine;
+		cursorRelative = self.cursorRelative;
+		selCursor = self.selCursor;
+		selCursorLine = self.selCursorLine;
+		selCursorRelative = self.selCursorRelative;
+	}
+
+	private int cursor;
+	private int selCursor;
+	private double curOffset;
+	/// Returns the current offset the text input draws at.
+	///
+	/// If single-line, this is a horizontal offset, if multi-line, it's vertical.
+	double getCurOffset() {
+		return self.curOffset;
+	}
+
+	private double blinkTimer;
+	private bool blink;
+	/// Returns whether the text box's cursor is currently visible due to the blink effect.
+	bool getBlink() {
+		return self.blink;
+	}
+
+	private Vector2 initialMousePos;
+
+	private Array<string> lines;
+	/// Returns the amount of lines in the text input.
+	int getLineCount() {
+		return self.lines.size();
+	}
+	/// Returns the the line at `index`.
+	String getLine(int index) {
+		return self.lines[index];
+	}
+	private Array<int> realLineLength;
+
+	private int cursorLine;
+	private int cursorRelative;
+	private bool cursorLineBeginning;
+
+	private int selCursorLine;
+	private int selCursorRelative;
+	private bool selCursorLineBeginning;
+
+	private double upDownX;
+
+	private bool multiline;
+	/// Returns `true` if the text input is multi-line.
+	bool getMultiline() {
+		return self.multiline;
+	}
+	private PBX_ZF_Scrollbar bar;
+	private double scrollbarWidth;
+
+	private double topPad;
+	/// Returns the padding at the top of the text input.
+	double getTopPad() { return self.topPad; }
+	/// Sets the padding at the top of the text input.
+	///
+	/// Using this function will cause a new layout request.
+	void setTopPad(double topPad) {
+		self.topPad = topPad < 0 ? 4.0 * self.textScale : topPad; self.requestNewLayout();
+	}
+	private double bottomPad;
+	/// Returns the padding at the bottom of the text input.
+	double getBottomPad() { return self.bottomPad; }
+	/// Sets the padding at the bottom of the text input.
+	///
+	/// Using this function will cause a new layout request.
+	void setBottomPad(double bottomPad) {
+		self.bottomPad = bottomPad < 0 ? 4.0 * self.textScale : bottomPad; self.requestNewLayout();
+	}
+	private double leftPad;
+	/// Returns the padding at the left of the text input.
+	double getLeftPad() { return self.leftPad; }
+	/// Sets the padding at the left of the text input.
+	///
+	/// Using this function will cause a new layout request.
+	void setLeftPad(double leftPad) {
+		self.leftPad = leftPad < 0 ? 4.0 * self.textScale : leftPad; self.requestNewLayout();
+	}
+	private double rightPad;
+	/// Returns the padding at the right of the text input.
+	double getRightPad() { return self.rightPad; }
+	/// Sets the padding at the right of the text input.
+	///
+	/// Using this function will cause a new layout request.
+	void setRightPad(double rightPad) {
+		self.rightPad = rightPad < 0 ? 4.0 * self.textScale : rightPad; self.requestNewLayout();
+	}
+
+	/// Returns the text currently inside the text box.
+	string getText() {
+		return text;
+	}
+
+	/// Sets the text currently inside the text box.
+	void setText(string text) {
+		let old = self.text;
+		self.text = text;
+		cursor = 0;
+		selCursor = -1;
+		updateLines();
+		let styler = PBX_ZF_TextInputStyler(styler);
+		if (shouldUpdateStyler()) {
+			styler.textChange(self, old, self.text, self.stylerStorage);
+		}
+		self.requestNewLayout();
+	}
+
+	/// Returns the horizontal size of the text box area.
+	///
+	/// This allows the styler to make sure that the stuff it draws clears the scrollbar.
+	double getXSize() {
+		if (multiline) {
+			return box.size.x - scrollbarWidth;
+		}
+		return box.size.x;
+	}
+
+	private bool breakingSpaceChar(int c) {
+		if (c < 0x2000) {
+			return c == 0x0020 || c == 0x1680;
+		} else {
+			return
+				c == 0x2000 ||
+				c == 0x2001 ||
+				c == 0x2002 ||
+				c == 0x2003 ||
+				c == 0x2004 ||
+				c == 0x2005 ||
+				c == 0x2006 ||
+				c == 0x2008 ||
+				c == 0x2009 ||
+				c == 0x200A ||
+				c == 0x3000;
+		}
+	}
+
+	private void clampCurOffset() {
+		if (multiline) {
+			curOffset = clamp(
+				curOffset,
+				-(lines.size() * fnt.getHeight() * textScale - box.size.y + (self.topPad + self.bottomPad)),
+				0.0
+			);
+		} else {
+			curOffset = clamp(
+				curOffset,
+				-(fnt.stringWidth(text, false) * textScale - getXSize() + (self.leftPad + self.rightPad) + textScale),
+				0.0
+			);
+		}
+	}
+
+	private int getLineCountForLayoutGivenWidth(double width) {
+		if (width == double.INFINITY) {
+			Array<String> tokens;
+			self.text.split(tokens, "\n");
+			return tokens.size();
+		}
+
+		let count = 0;
+		if (text.length() == 0) {
+			return self.minLines;
+		}
+		let width = width - self.scrollbarWidth - (self.leftPad + self.rightPad);
+		let pos = 0;
+		bool firstCharWord = true;
+		String curLine;
+		String curWord;
+		let curLineLength = 0;
+		while (true) {
+			int codepoint;
+			[codepoint, pos] = self.text.getNextCodePoint(pos);
+			if (codepoint == "\n") {
+				count += 1;
+				curLine = "";
+				curLineLength = 0;
+				curWord = "";
+				firstCharWord = true;
+			} else if (codepoint == " ") {
+				firstCharWord = false;
+				curLine.appendFormat("%s", curWord);
+				curLine.appendCharacter(codepoint);
+				curLineLength = self.fnt.stringWidth(curLine, false);
+				curWord = "";
+			} else {
+				let newWord = curWord;
+				newWord.appendCharacter(codepoint);
+				if ((curLineLength + self.fnt.stringWidth(newWord, false)) * self.textScale > width) {
+					if (firstCharWord) {
+						count += 1;
+						curLine = "";
+						curLineLength = 0;
+						curWord = "";
+						curWord.appendCharacter(codepoint);
+						firstCharWord = true;
+					} else {
+						count += 1;
+						curWord = newWord;
+						curLine = "";
+						curLineLength = 0;
+						firstCharWord = true;
+					}
+				} else {
+					curWord = newWord;
+				}
+			}
+			if (pos == text.length()) {
+				count += 1;
+				break;
+			}
+			if (count == self.maxLines) {
+				break;
+			}
+		}
+		return clamp(count, self.minLines, self.maxLines);
+	}
+
+	private void updateLines() {
+		if (!multiline) return;
+		lines.clear();
+		realLineLength.clear();
+		if (text.length() == 0) {
+			lines.push("");
+			cursorLine = 0;
+			cursorRelative = 0;
+			return;
+		}
+		let width = getXSize() - (self.leftPad + self.rightPad);
+		let pos = 0;
+		bool firstCharWord = true;
+		String curLine;
+		String curWord;
+		while (true) {
+			int codepoint;
+			[codepoint, pos] = text.getNextCodePoint(pos);
+			if (codepoint == "\n") {
+				lines.push(curLine .. curWord);
+				realLineLength.push(curLine.length() + curWord.length() + 1);
+				curLine = "";
+				curWord = "";
+				firstCharWord = true;
+			} else if (codepoint == " ") {
+				firstCharWord = false;
+				curLine.appendFormat("%s", curWord);
+				curLine.appendCharacter(codepoint);
+				curWord = "";
+			} else {
+				let newWord = curWord;
+				newWord.appendCharacter(codepoint);
+				let newLine = curLine .. newWord;
+				if (fnt.stringWidth(newLine, false) * textScale > width) {
+					if (firstCharWord) {
+						lines.push(curWord);
+						realLineLength.push(curWord.length());
+						curLine = "";
+						curWord = "";
+						curWord.appendCharacter(codepoint);
+						firstCharWord = true;
+					} else {
+						lines.push(curLine);
+						realLineLength.push(curLine.length());
+						curWord = newWord;
+						curLine = "";
+						firstCharWord = true;
+					}
+				} else {
+					curWord = newWord;
+				}
+			}
+			if (pos == text.length()) {
+				lines.push(curLine .. curWord);
+				realLineLength.push(curLine.length() + curWord.length());
+				break;
+			}
+		}
+		let cur = 0;
+		let line = 0;
+		while (true) {
+			let lineLength = lines[line].length();
+			if (int(cur + lineLength) >= cursor) {
+				cursorLine = line;
+				cursorRelative = cursor - cur;
+				break;
+			}
+			cur += realLineLength[line];
+			line += 1;
+		}
+		if (
+			cursorLineBeginning && cursorLine < lines.size() - 1 &&
+			lines[line].length() > 0 && cursorRelative == lines[line].length()
+		) {
+			cursorLine += 1;
+			cursorRelative = 0;
+		}
+		cur = 0;
+		line = 0;
+		while (true) {
+			let lineLength = lines[line].length();
+			if (int(cur + lineLength) >= selCursor) {
+				selCursorLine = line;
+				selCursorRelative = selCursor - cur;
+				break;
+			}
+			cur += realLineLength[line];
+			line += 1;
+		}
+		if (
+			selCursorLineBeginning && selCursorLine < lines.size() - 1 &&
+			lines[line].length() > 0 && selCursorRelative == lines[line].length()
+		) {
+			selCursorLine += 1;
+			selCursorRelative = 0;
+		}
+	}
+
+	private int getLowCursor() {
+		if (selCursor == -1) return cursor;
+		return min(cursor, selCursor);
+	}
+
+	private int getHighCursor() {
+		if (selCursor == -1) return cursor;
+		return max(cursor, selCursor);
+	}
+
+	override bool handleBack() {
+		if (typing) {
+			if (!clicking) {
+				self.queueCommand(PBX_ZF_TextInputExitCommand.create(self.exitFunc, self));
+				getGlobalStore().blockMenuEvent = false;
+				typing = false;
+				selCursor = -1;
+				cursor = 0;
+				updateLines();
+			}
+			return true;
+		}
+		return false;
+	}
+	
+	/// A text drawer that can be used by the [`styler`](ZF_TextInputStyler) to draw text.
+	PBX_ZF_TextDrawer textDrawer;
+
+	override void drawer(double dt) {
+		if (hidden) { return; }
+
+		blinkTimer += dt;
+		while (blinkTimer >= 1.0) {
+			blinkTimer -= 1.0;
+			blink = !blink;
+		}
+
+		if (clicking) {
+			let [dir, new, beginning] = getCursorPositionFromMouse();
+			if (dir != 0) {
+				curOffset -= 10.0 * dir * dt;
+			}
+			self.clampCurOffset();
+			
+			let mousePos = getGlobalStore().mousePos;
+			if (initialMousePos.x != initialMousePos.x || (mousePos - initialMousePos).lengthSquared() > 4 * 4) {
+				if (new != cursor) {
+					selCursor = new;
+					selCursorLineBeginning = beginning;
+				} else {
+					selCursor = -1;
+				}
+				initialMousePos = (double.NAN, double.NAN);
+			}
+			updateLines();
+			updateUpDownX();
+
+			if (multiline && bar != NULL) {
+				let areaHeight = lines.size() * fnt.getHeight() * textScale + (self.topPad + self.bottomPad);
+				bar.setContent(areaHeight, box.size.y);
+				bar.setValue(-curOffset);
+			}
+		}
+
+		if (scrollbarWidth > 0.0) bar.setRawBox((getXSize(), 0.0), (scrollbarWidth, box.size.y));
+		if (multiline && bar != NULL) {
+			let areaHeight = lines.size() * fnt.getHeight() * textScale + (self.topPad + self.bottomPad);
+			bar.setContent(areaHeight, box.size.y);
+			if (!typing) curOffset = -bar.getValue();
+			if (scrollbarWidth > 0.0) bar.drawer(dt);
+		}
+
+		Super.drawer(dt);
+	}
+
+	private double, int, bool getCursorPositionFromMouse() {
+		let mousePos = getGlobalStore().mousePos;
+		let diff = screenToRel(mousePos);
+		diff.x -= self.leftPad;
+		let ret0 = 0.0;
+		if (multiline) {
+			if (diff.y < 0.0) {
+				ret0 = diff.y;
+				diff.y = 0.0;
+			} else if (diff.y > box.size.y) {
+				ret0 = diff.y - box.size.y;
+				diff.y = box.size.y;
+			}
+		} else {
+			if (diff.x < -self.leftPad) {
+				ret0 = diff.x + self.leftPad;
+				diff.x = -self.leftPad;
+			} else if (diff.x + self.leftPad > getXSize()) {
+				ret0 = diff.x + self.leftPad - getXSize();
+				diff.x = getXSize() - self.leftPad;
+			}
+		}
+
+		let str = text;
+		let cursorOff = 0;
+		if (multiline) {
+			let index = clamp(int((diff.y - curOffset - self.topPad) / textScale) / fnt.getHeight(), 0, lines.size() - 1);
+			str = lines[index];
+			for (int i = 0; i < index; i++) {
+				cursorOff += realLineLength[i];
+			}
+		}
+
+		let pos = 0;
+		let lastSubstr = "";
+		let substr = "";
+		let last = multiline ? 0.0 : curOffset;
+		while (pos != str.length()) {
+			int codepoint;
+			[codepoint, pos] = str.getNextCodePoint(pos);
+			substr = str.left(pos);
+
+			let new = fnt.stringWidth(substr, false) * textScale + (multiline ? 0.0 : curOffset);
+			if (abs(new - diff.x) > abs(last - diff.x)) { break; }
+			last = new;
+			lastSubstr = substr;
+		}
+
+		return ret0, lastSubstr.length() + cursorOff, lastSubstr.length() == 0;
+	}
+
+	private int ctrlStop(int codepoint) {
+		if (codepoint == " ") { return 1; }
+		if (
+			(codepoint >= "!" && codepoint <= "/")
+			|| (codepoint >= ":" && codepoint <= "@")
+			|| (codepoint >= "[" && codepoint <= "`")
+			|| (codepoint >= "{" && codepoint <= "~")
+			|| codepoint == "\n"
+		) {
+			return 2;
+		}
+		return 0;
+	}
+
+	private int getCursorCp(int cursor, int dir) {
+		if (dir == 1) {
+			int ret = text.getNextCodePoint(cursor);
+			return ret;
+		}
+		cursor -= 1;
+		while ((text.byteAt(cursor) & 0xC0) == 0x80) { cursor -= 1; }
+		int ret = text.getNextCodePoint(cursor);
+		return ret;
+	}
+
+	private void moveCursor(int dir, bool shift, bool ctrl) {
+		if (shift && selCursor == -1) {
+			selCursor = cursor;
+		}
+		let cursorSel = (selCursor != -1) ? selCursor : cursor;
+
+		if (multiline) {
+			if (selCursor == -1) {
+				if (
+					!ctrl && cursorRelative == 0 && dir == -1 && cursorLine > 0 &&
+					(cursorLineBeginning || lines[cursorLine].length() == 0)
+				) {
+					cursorLineBeginning = false;
+					if (lines[cursorLine - 1].length() == realLineLength[cursorLine - 1]) return;
+				} else if (
+					!ctrl && cursorRelative == lines[cursorLine].length() && dir == 1 && cursorLine < lines.size() - 1 &&
+					(!cursorLineBeginning || lines[cursorLine].length() == 0)
+				) {
+					cursorLineBeginning = true;
+					if (lines[cursorLine].length() == realLineLength[cursorLine]) return;
+				} else {
+					cursorLineBeginning = dir == -1;
+				}
+			} else {
+				if (
+					!ctrl && selCursorRelative == 0 && dir == -1 && selCursorLine > 0 &&
+					(selCursorLineBeginning || lines[selCursorLine].length() == 0)
+				) {
+					selCursorLineBeginning = false;
+					if (lines[selCursorLine - 1].length() == realLineLength[selCursorLine - 1]) return;
+				} else if (
+					!ctrl && selCursorRelative == lines[selCursorLine].length() && dir == 1 && selCursorLine < lines.size() - 1 &&
+					(!selCursorLineBeginning || lines[selCursorLine].length() == 0)
+				) {
+					selCursorLineBeginning = true;
+					if (lines[selCursorLine].length() == realLineLength[selCursorLine]) return;
+				} else {
+					selCursorLineBeginning = dir == -1;
+				}
+			}
+		}
+
+		if ((dir == -1 && cursorSel > 0) || (dir == 1 && uint(cursorSel) < text.length())) {
+			let cursorJumpSize = 0;
+			let origCtrlStop = ctrlStop(getCursorCp(cursorSel, dir));
+			let skippedSpaces = origCtrlStop != 1;
+			while (true) {
+				let cur = cursorSel + dir * cursorJumpSize;
+				if ((text.byteAt(cur) & 0xC0) == 0x80) {
+					cursorJumpSize += 1;
+					continue;
+				}
+				if (ctrl) {
+					if (cursorJumpSize > 0 && (cur == 0 || cur == text.length())) {
+						break;
+					}
+					let cp = getCursorCp(cur, dir);
+					let cstop = ctrlStop(cp);
+					if (cstop != 1 && !skippedSpaces) {
+						skippedSpaces = true;
+						origCtrlStop = cstop;
+					}
+					if (
+						cursorJumpSize > 0
+						&& skippedSpaces
+						&& origCtrlStop != cstop
+					) {
+						break;
+					}
+				} else if (cursorJumpSize > 0) {
+					break;
+				}
+				cursorJumpSize += 1;
+			}
+			if (selCursor != -1) {
+				selCursor += dir * cursorJumpSize;
+				selCursorLineBeginning = !text.getNextCodePoint(selCursor) == "\n";
+			} else {
+				cursor += dir * cursorJumpSize;
+				cursorLineBeginning = !text.getNextCodePoint(cursor) == "\n";
+			}
+			if (cursor == selCursor) {
+				selCursor = -1;
+			}
+		}
+	}
+
+	override void activate() {
+		getGlobalStore().blockMenuEvent = true;
+		typing = true;
+		blink = true;
+		blinkTimer = 0.0;
+		cursor = 0;
+		selCursor = (text.length() == 0) ? -1 : text.length();
+	}
+
+	private void updateUpDownX() {
+		if (!multiline) { return; }
+		if (selCursor == -1) {
+			upDownX = fnt.stringWidth(lines[cursorLine].left(cursorRelative), false) * textScale;
+		} else {
+			upDownX = fnt.stringWidth(lines[selCursorLine].left(selCursorRelative), false) * textScale;
+		}
+	}
+
+	override bool onNavEvent(PBX_ZF_NavEventType type, bool fromController) {
+		if (isEnabled() && isFocused() && type == PBX_ZF_NavEventType_Confirm) {
+			becomeHoverBlock();
+			getGlobalStore().blockMenuEvent = true;
+			typing = true;
+			blink = true;
+			blinkTimer = 0.0;
+			cursorLineBeginning = true;
+			cursor = text.length();
+			selCursor = -1;
+
+			updateLines();
+			updateUpDownX();
+
+			return true;
+		}
+		return false;
+	}
+
+	override bool handleMousePosition(bool mouseBlock, Vector2 mousePos) {
+		return bar.handleMousePosition(mouseBlock, mousePos);
+	}
+
+	override bool onUIEvent(PBX_ZF_UiEvent ev) {
+		if (bar != NULL) bar.onUIEvent(ev);
+		let mousePos = getGlobalStore().mousePos;
+		mouseBlock |= bar.blocksMouse(mousePos);
+
+		let dontFixOffset = false;
+		let ret = false;
+		
+		// if the player's clicked, and their mouse is in the right place, set the state accordingly
+		if (ev.type == UIEvent.Type_LButtonDown) {
+			if (!mouseBlock && isEnabled() && self.containsScreenPos(mousePos)) {
+				clicking = true;
+				self.initialMousePos = mousePos;
+				becomeHoverBlock();
+				getGlobalStore().blockMenuEvent = true;
+				typing = true;
+				blink = true;
+				blinkTimer = 0.0;
+
+				double dir;
+				bool beginning;
+				[dir, self.cursor, beginning] = getCursorPositionFromMouse();
+				selCursor = -1;
+				cursorLineBeginning = beginning;
+				updateLines();
+				updateUpDownX();
+			} else {
+				if (typing) {
+					self.queueCommand(PBX_ZF_TextInputExitCommand.create(self.exitFunc, self));
+					if(!self.getHoverBlock()) {
+						getGlobalStore().blockMenuEvent = false;
+					}
+				}
+				clicking = false;
+				typing = false;
+				self.cursor = 0;
+				self.selCursor = -1;
+			}
+		} else if (ev.type == UIEvent.Type_LButtonUp) {
+			clicking = false;
+			unbecomeHoverBlock();
+		} else if (typing && ev.type == UIEvent.Type_Char) {
+			if (selCursor != -1) {
+				let sub = text.mid(getLowCursor(), getHighCursor() - getLowCursor());
+				if (!multiline) curOffset += fnt.stringWidth(sub, false);
+				text.remove(getLowCursor(), getHighCursor() - getLowCursor());
+				cursor = getLowCursor();
+				selCursor = -1;
+				if (multiline) {
+					self.clampCurOffset();
+				}
+			}
+			if (!multiline) curOffset = min(curOffset, 0.0);
+			text = text.left(cursor) .. ev.keyString .. text.mid(cursor);
+			cursor += ev.keyString.length();
+			blink = true;
+			blinkTimer = 0.0;
+			cursorLineBeginning = false;
+			updateLines();
+			updateUpDownX();
+			self.queueCommand(PBX_ZF_TextInputChangedCommand.create(self.changeFunc, self));
+			self.requestNewLayout();
+			ret = true;
+		} else if (typing && (ev.type == UiEvent.Type_KeyDown || ev.type == UiEvent.Type_KeyRepeat)) {
+			if (ev.KeyChar == 65 && ev.isCtrl) {
+				cursor = 0;
+				if (text.length() != 0) {
+					selCursor = text.length();
+				}
+				updateLines();
+				updateUpDownX();
+			}
+			if (ev.KeyChar == UiEvent.Key_Return) {
+				if (multiline) {
+					if (selCursor != -1) {
+						let sub = text.mid(getLowCursor(), getHighCursor() - getLowCursor());
+						text.remove(getLowCursor(), getHighCursor() - getLowCursor());
+						cursor = getLowCursor();
+						selCursor = -1;
+					}
+					text = text.left(cursor) .. "\n" .. text.mid(cursor);
+					cursor += 1;
+					blink = true;
+					blinkTimer = 0.0;
+					cursorLineBeginning = true;
+					updateLines();
+					updateUpDownX();
+					self.queueCommand(PBX_ZF_TextInputChangedCommand.create(self.changeFunc, self));
+					self.requestNewLayout();
+				} else {
+					getGlobalStore().blockMenuEvent = false;
+					typing = false;
+					cursor = 0;
+					selCursor = -1;
+					self.queueCommand(PBX_ZF_TextInputExitCommand.create(self.exitFunc, self));
+					self.queueCommand(PBX_ZF_TextInputSubmitCommand.create(self.submitFunc, self));
+				}
+			}
+			if (ev.KeyChar == UiEvent.Key_Left && !clicking) {
+				if (!ev.isShift && selCursor != -1) {
+					let new = getLowCursor();
+					if (new != cursor) cursorLineBeginning = selCursorLineBeginning;
+					cursor = new;
+					selCursor = -1;
+				} else {
+					moveCursor(-1, ev.isShift, ev.isCtrl);
+				}
+				blink = true;
+				blinkTimer = 0.0;
+				updateLines();
+				updateUpDownX();
+			}
+			if (ev.KeyChar == UiEvent.Key_Right && !clicking) {
+				if (!ev.isShift && selCursor != -1) {
+					let new = getHighCursor();
+					if (new != cursor) cursorLineBeginning = selCursorLineBeginning;
+					cursor = new;
+					selCursor = -1;
+				} else {
+					moveCursor(1, ev.isShift, ev.isCtrl);
+				}
+				blink = true;
+				blinkTimer = 0.0;
+				updateLines();
+				updateUpDownX();
+			}
+			if ((ev.KeyChar == UiEvent.Key_Up || ev.KeyChar == UiEvent.Key_Down) && !clicking && multiline) {
+				if (ev.KeyChar == UiEvent.Key_Up && !ev.isShift && selCursor != -1) {
+					let new = getLowCursor();
+					if (new != cursor) cursorLineBeginning = selCursorLineBeginning;
+					cursor = new;
+					selCursor = -1;
+					updateLines();
+					updateUpDownX();
+				} else if (ev.KeyChar == UiEvent.Key_Down && !ev.isShift && selCursor != -1) {
+					let new = getHighCursor();
+					if (new != cursor) cursorLineBeginning = selCursorLineBeginning;
+					cursor = new;
+					selCursor = -1;
+					updateLines();
+					updateUpDownX();
+				} else {
+					if (selCursor == -1 && ev.isShift) {
+						selCursor = cursor;
+						selCursorLine = cursorLine;
+						selCursorRelative = cursorRelative;
+					}
+					let c = 0;
+					let cLine = (selCursor == -1) ? cursorLine : selCursorLine;
+					if (ev.KeyChar == UiEvent.Key_Up && cLine == 0) {
+						c = 0;
+						if (selCursor == -1) {
+							cursor = c;
+						} else {
+							selCursor = c;
+						}
+						if (cursor == selCursor) selCursor = -1;
+						updateLines();
+						updateUpDownX();
+					} else if (ev.KeyChar == UiEvent.Key_Down && cLine == lines.size() - 1) {
+						c = text.length();
+						if (selCursor == -1) {
+							cursor = c;
+						} else {
+							selCursor = c;
+						}
+						if (cursor == selCursor) selCursor = -1;
+						updateLines();
+						updateUpDownX();
+					} else {
+						let newLine = cLine + ((ev.KeyChar == UiEvent.Key_Down) ? 1 : -1);
+						let str = lines[newLine];
+						let pos = 0;
+						let lastSubstr = "";
+						let substr = "";
+						let last = 0.0;
+						while (pos != str.length()) {
+							int codepoint;
+							[codepoint, pos] = str.getNextCodePoint(pos);
+							substr = str.left(pos);
+
+							let new = fnt.stringWidth(substr, false) * textScale;
+							if (abs(new - upDownX) > abs(last - upDownX)) { break; }
+							last = new;
+							lastSubstr = substr;
+						}
+						let newCursor = lastSubstr.length();
+						for (int i = 0; i < newLine; i++) {
+							newCursor += realLineLength[i];
+						}
+						c = newCursor;
+						if (selCursor == -1) {
+							cursor = c;
+						} else {
+							selCursor = c;
+						}
+						if (cursor == selCursor) selCursor = -1;
+						if (selCursor == -1) {
+							cursorLineBeginning = lastSubstr.length() == 0;
+						} else {
+							selCursorLineBeginning = lastSubstr.length() == 0;
+						}
+						updateLines();
+					}
+				}
+				blink = true;
+				blinkTimer = 0.0;
+			}
+			if (ev.KeyChar == UiEvent.Key_Backspace && !clicking) {
+				if (selCursor != -1) {
+					let sub = text.mid(getLowCursor(), getHighCursor() - getLowCursor());
+					if (!multiline) curOffset += fnt.stringWidth(sub, false);
+					text.remove(getLowCursor(), getHighCursor() - getLowCursor());
+					cursor = getLowCursor();
+					selCursor = -1;
+				} else if (cursor > 0) {
+					let cursorBefore = cursor;
+					moveCursor(-1, false, ev.isCtrl);
+					text.remove(cursor, cursorBefore - cursor);
+				}
+				if (!multiline) curOffset = min(curOffset, 0.0);
+				blink = true;
+				blinkTimer = 0.0;
+				cursorLineBeginning = false;
+				updateLines();
+				updateUpDownX();
+				if (multiline) {
+					self.clampCurOffset();
+				}
+				self.queueCommand(PBX_ZF_TextInputChangedCommand.create(self.changeFunc, self));
+				self.requestNewLayout();
+			}
+			ret = true;
+		} else if (ev.type == UiEvent.Type_WheelDown && multiline) {
+			dontFixOffset = true;
+			if (self.containsScreenPos(mousePos)) {
+				let c = floor(-curOffset / (fnt.getHeight() * textScale));
+				c += 1;
+				let oldOffset = curOffset;
+				curOffset = -c * fnt.getHeight() * textScale;
+				self.clampCurOffset();
+				ret = oldOffset != curOffset;
+				if (!typing) {
+					let areaHeight = lines.size() * fnt.getHeight() * textScale + (self.topPad + self.bottomPad);
+					bar.setContent(areaHeight, box.size.y);
+					bar.setValue(-curOffset);
+				}
+			}
+		} else if (ev.type == UiEvent.Type_WheelUp && multiline) {
+			dontFixOffset = true;
+			if (self.containsScreenPos(mousePos)) {
+				let c = ceil(-curOffset / (fnt.getHeight() * textScale));
+				c -= 1;
+				let oldOffset = curOffset;
+				curOffset = -c * fnt.getHeight() * textScale;
+				self.clampCurOffset();
+				ret = oldOffset != curOffset;
+				if (!typing) {
+					let areaHeight = lines.size() * fnt.getHeight() * textScale + (self.topPad + self.bottomPad);
+					bar.setContent(areaHeight, box.size.y);
+					bar.setValue(-curOffset);
+				}
+			}
+		}
+
+		if (!dontFixOffset) {
+			if (multiline) {
+				let cLine = (selCursor != -1) ? selCursorLine : cursorLine;
+				let topCursorPos = cLine * fnt.getHeight() * textScale;
+				let bottomCursorPos = topCursorPos + fnt.getHeight() * textScale;
+				if (bottomCursorPos + curOffset > box.size.y - (self.topPad + self.bottomPad)) {
+					curOffset = -(bottomCursorPos - box.size.y + (self.topPad + self.bottomPad));
+				} else if (topCursorPos + curOffset < 0.0) {
+					curOffset = -topCursorPos;
+				}
+				self.clampCurOffset();
+			} else {
+				let c = (selCursor != -1) ? selCursor : cursor;
+				let cursorPos = fnt.stringWidth(text.left(c), false) * textScale;
+				let cursorWidth = textScale + self.leftPad;
+				if (cursorPos + cursorWidth + curOffset > getXSize() - self.leftPad) {
+					curOffset = -(cursorPos + cursorWidth - getXSize() + self.leftPad);
+				} else if (cursorPos + curOffset < 0.0) {
+					curOffset = -cursorPos;
+				}
+				self.clampCurOffset();
+			}
+		}
+
+		if (typing && multiline && bar != NULL) {
+			let areaHeight = lines.size() * fnt.getHeight() * textScale + (self.topPad + self.bottomPad);
+			bar.setContent(areaHeight, box.size.y);
+			bar.setValue(-curOffset);
+		}
+
+		return ret;
+	}
+
+	override double getF(Name propName) {
+		switch (propName) {
+		case 'textScale': return self.getTextScale();
+		case 'topPad':    return self.getTopPad();
+		case 'bottomPad': return self.getBottomPad();
+		case 'leftPad':   return self.getLeftPad();
+		case 'rightPad':  return self.getRightPad();
+		default:          return Super.getF(propName);
+		}
+	}
+
+	override void setF(Name propName, double value) {
+		switch (propName) {
+		case 'textScale': self.setTextScale(value); break;
+		case 'topPad':    self.setTopPad(value); break;
+		case 'bottomPad': self.setBottomPad(value); break;
+		case 'leftPad':   self.setLeftPad(value); break;
+		case 'rightPad':  self.setRightPad(value); break;
+		default:          Super.setF(propName, value); break;
+		}
+	}
+
+	override Vector2 sizeFromProposalImpl(PBX_ZF_SizeProposal proposal, Array<PBX_ZF_ElementLayoutProxy> elems) {
+		if (multiline) {
+			let p = proposal.replacingUnspecifiedBy(100.0, 0.0);
+			let width = p.x;
+			if (!self.autoSize && !proposal.heightUnspecified) {
+				return (width, proposal.height);
+			}
+			let count = self.getLineCountForLayoutGivenWidth(width);
+			let height = count * self.fnt.getHeight() * self.textScale + (self.topPad + self.bottomPad);
+			if (!proposal.heightUnspecified) {
+				height = min(height, proposal.height);
+			}
+			height = max(height, self.fnt.getHeight() * self.textScale + (self.topPad + self.bottomPad));
+			return (width, height);
+		} else {
+			let textWidth = self.fnt.stringWidth(self.text, false) * self.textScale;
+			let textHeight = self.fnt.getHeight() * self.textScale;
+			let width = textWidth + (self.leftPad + self.rightPad);
+			if (!self.autoSize && !proposal.widthUnspecified) {
+				width = proposal.width;
+			} else if (!proposal.widthUnspecified) {
+				width = min(width, proposal.width);
+			}
+			width = max(width, 100.0 * self.textScale);
+			return (width, textHeight + (self.topPad + self.bottomPad));
+		}
+	}
+
+	override PBX_ZF_Element elementToFocus(PBX_ZF_NavEventType dir) { return self; }
+}

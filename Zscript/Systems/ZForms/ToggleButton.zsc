@@ -1,0 +1,143 @@
+/// A button which toggles on and off when it is clicked.
+///
+/// Also see the documentation for [`ZF_ButtonBase`] as a lot of button things are documented
+/// there.
+///
+/// # Properties
+///
+/// Properties inherited from [`ZF_Element`].
+///
+/// # Events
+///
+/// This element uses the event [`onChange`].
+///
+/// Events also inherited from [`ZF_Element`].
+class PBX_ZF_ToggleButton : PBX_ZF_ButtonBase {
+	/// Returns a newly created toggle button element.
+	/// 
+	/// `styler` determines how the toggle button will look visually. A simple styler where
+	/// hovering on the button, clicking it, etc. changes the button's background [box
+	/// textures](ZF_BoxTextures) is [`ZF_BasicButtonStyler`].
+	///
+	/// # Example
+	///
+	/// ```zscript
+	/// static void myToggleChanged(ZF_ToggleButton caller, bool on) {
+	///     Console.printf("Toggled: %d", on);
+	/// }
+	/// 
+	/// // ...
+	/// 
+	/// let buttonStyler = ZF_BasicButtonStyler.create(/* ... */);
+	/// let label = ZF_Label.create(self, "Enable feature", alignment: ZF_AlignType_Center);
+	/// let toggle = ZF_ToggleButton.create(self, label, /* padding: */ 16.0, styler: buttonStyler)
+	///     .onChange(myToggleChanged);
+	/// ```
+	static PBX_ZF_ToggleButton create(
+		PBX_ZF_BaseMenu menu,
+		PBX_ZF_Element label, double padding,
+		PBX_ZF_ButtonStyler styler = NULL
+	) {
+		let ret = new();
+		ret.setupFromMenu(menu);
+
+		ret.setStyler(styler);
+
+		PBX_ZF_ButtonState initial;
+		ret.setCurButtonState(initial);
+		ret.setAlpha(1.0);
+
+		ret.doneInitialSetup = true;
+		if (ret.styler != NULL) {
+			let a = PBX_ZF_ButtonStyler(ret.styler);
+			PBX_ZF_ButtonState s;
+			ret.getCurButtonState(s);
+			a.initialSetupDone(
+				ret,
+				ret.box,
+				s,
+				ret.stylerStorage
+			);
+		}
+		ret.setLabel(label);
+		ret.setPadding(padding);
+
+		return ret;
+	}
+
+	private Function<ui void(PBX_ZF_ToggleButton, bool)> changeFunc;
+	/// Sets this toggle button's `onChange` handler function to be `func`, returning `self`.
+	///
+	/// This is called whenever the toggle button is toggled.
+	PBX_ZF_ToggleButton onChange(Function<ui void(PBX_ZF_ToggleButton, bool)> func) { self.changeFunc = func; return self; }
+	/// Removes this toggle button's [`onChange`] handler function.
+	void clearOnChange() { self.changeFunc = NULL; }
+
+	private bool on;
+	/// Returns `true` if the toggle button is on, `false` if off.
+	bool isOn() { return self.on; }
+	/// Sets the on/off state of the toggle button.
+	void setOn(bool on) { self.on = on; }
+
+	private bool hover;
+	private bool click;
+
+	override bool handleMousePosition(bool mouseBlock, Vector2 mousePos) {
+		if (isEnabled()) {
+			if (!mouseBlock && self.containsScreenPos(mousePos)) {
+				hover = true;
+			}
+			else {
+				hover = false;
+			}
+		}
+		return false;
+	}
+
+	override void drawer(double dt) {
+		PBX_ZF_ButtonState s;
+		makeButtonState(s, on, !getHoverBlock() && hover, click, !isEnabled());
+		PBX_ZF_ButtonState cur;
+		self.getCurButtonState(cur);
+		if (!cur.eq(s)) { setCurButtonState(s); }
+		Super.drawer(dt);
+	}
+
+	override bool onNavEvent(PBX_ZF_NavEventType type, bool fromController) {
+		if (isEnabled() && isFocused() && type == PBX_ZF_NavEventType_Confirm) {
+			on = !on;
+			self.queueCommand(PBX_ZF_ToggleButtonChangedCommand.create(self.changeFunc, self, self.on));
+			return true;
+		}
+		return false;
+	}
+
+	override void activate() {
+		on = !on;
+		self.queueCommand(PBX_ZF_ToggleButtonChangedCommand.create(self.changeFunc, self, self.on));
+	}
+
+	override bool onUIEvent(PBX_ZF_UiEvent ev) {
+		// if the player's clicked, and their mouse is in the right place, set the state accordingly
+		if (ev.type == UIEvent.Type_LButtonDown) {
+			let mousePos = getGlobalStore().mousePos;
+			if (!mouseBlock && isEnabled() && self.containsScreenPos(mousePos)) {
+				click = true;
+				becomeHoverBlock();
+			}
+		}
+		// if the player's releasing, check if their mouse is still in the correct range and trigger method if it was
+		else if (ev.type == UIEvent.Type_LButtonUp) {
+			if (isEnabled()) {
+				let mousePos = getGlobalStore().mousePos;
+				if (self.containsScreenPos(mousePos) && click) {
+					on = !on;
+					self.queueCommand(PBX_ZF_ToggleButtonChangedCommand.create(self.ChangeFunc, self, self.on));
+				}
+				click = false;
+				unbecomeHoverBlock();
+			}
+		}
+		return false;
+	}
+}
