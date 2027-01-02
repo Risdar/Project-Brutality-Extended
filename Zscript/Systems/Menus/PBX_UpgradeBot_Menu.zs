@@ -6,8 +6,6 @@ class PBX_UpgradeBotZFMenu : PBX_ZF_BaseMenu
     const NAME_H = 44;
     const NAME_SCALE = 0.8;
 
-    const UI_FOLDER = "Graphics/PBXUI/";
-
     // Parallel arrays, buttons picks choices
     private Array<PBX_ZF_Button> buttons;
     private Array<Class<Inventory> > choices;

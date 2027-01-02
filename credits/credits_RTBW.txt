@@ -1,2 +1,2 @@
-// The lightning code is from Return to Brutal Wolfenstein 
+// The lightning code and Main Menu is from Return to Brutal Wolfenstein 
 (https://github.com/jaih1r0/Return_to_Brutal_Wolfenstein)

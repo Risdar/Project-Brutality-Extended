@@ -8,7 +8,7 @@ extend class PBX_NeoHMG
 			mShieldDrain = clamp(int(damage * SHIELD_PROTECTION_MULTIPLIER), 1, SHIELD_MAXCHARGE);
 			if(owner.player && owner.player.readyweapon is self.getClass() && mShieldWasActive)
 			{
-				owner.TakeInventory("HMGShield", mShieldDrain);
+				owner.TakeInventory(SHIELD_NAME, mShieldDrain);
 				owner.A_StartSound("StickyGrenade/Hit", 125);
 				newDamage = 0;
 			}
@@ -35,7 +35,7 @@ extend class PBX_NeoHMG
 		// Things to check
 		bool isWeapon = owner.player.readyweapon is self.getClass();
 		bool isPressingAlt = owner.player.cmd.buttons & BT_ALTATTACK;
-		bool hasShieldCharge = countinv("HMGShield") != 0;
+		bool hasShieldCharge = HMG_CountShield() != 0;
 		bool shouldEnable = isWeapon && isPressingAlt && mShieldIsReady && hasShieldCharge && !PB_executingEnemy();
 
 		// If the shield should be enabled
@@ -77,7 +77,7 @@ extend class PBX_NeoHMG
 				mShieldIsReady = false;
 
 				// If the shield doesnt have any charges
-				If(countinv("HMGShield") < 1)
+				If(HMG_CountShield() < 1)
 				{
 					// Play the shield broken effects, "HMGShieldBroken" is where the stun bomb is spawned
 					mShieldIsBroken = true;
@@ -120,11 +120,11 @@ extend class PBX_NeoHMG
 					mShieldRechargeTimer++;
 				}
 				// If the shield charge is less than the maximum amount and the weapon is overheating
-				Else if(countinv("HMGShield") < SHIELD_MAXCHARGE && overheat > 0)
+				Else if(HMG_CountShield() < SHIELD_MAXCHARGE && overheat > 0)
 				{
 					// Reset the recharge timer and give the charge
 					mShieldRechargeTimer = 0;
-					giveinventory("HMGShield",SHIELD_RECHARGE_AMOUNT);
+					giveinventory(SHIELD_NAME,SHIELD_RECHARGE_AMOUNT);
 				}
 				// If the shield was broken
 				Else if(mShieldIsBroken)
@@ -145,10 +145,44 @@ extend class PBX_NeoHMG
 	}
 
 //////////////////////////// FUNCTIONS ////////////////////////////////////////////////////////////////////////////////////
-	action void HMGSpawnStunBomb()
+	action int HMG_CountShield()
+	{
+		return countinv(SHIELD_NAME);
+	}
+
+	action void HMG_DisableShield()
+	{
+		// Reset some variables
+		invoker.mShieldActive = false;
+		bnoblood = false;
+
+		// Play the shield break effects
+		A_Overlay(HMG_SHIELDLAYER,"HMGShieldBreak");
+		A_startsound("HMGSHLD4",HMG_SHIELDSOUNDLAYER);
+		a_startsound("StickyGrenade/Hit",125,0,0.5);
+
+		// Set the cooldown
+		invoker.mShieldCooldown = SHIELD_COOLDOWN;
+		invoker.mShieldIsReady = false;
+
+		// If the shield doesnt have any charges
+		If(HMG_CountShield() < 1)
+		{
+			// Play the shield broken effects, "HMGShieldBroken" is where the stun bomb is spawned
+			invoker.mShieldIsBroken = true;
+			EventHandler.SendInterfaceEvent(PlayerNumber(), "PB_HUDInterference", 20);
+			A_startsound("HMGSHLD1",HMG_SHIELDSOUNDLAYER);
+			A_Overlay(HMG_SHIELDLAYER,"HMGShieldBroken");
+		}
+
+		// Disable this variable
+		invoker.mShieldWasActive = false;
+	}
+
+	action void HMG_SpawnStunBomb()
 	{
 		let mActor = PB_StunGrenadeExplosion(Spawn("PB_StunGrenadeExplosion",self.pos));
-		int mShieldLeft = max(10,CountInv("HMGShield")); // So it'll atleast deal 10 damage with 10 radius
+		int mShieldLeft = max(10,HMG_CountShield()); // So it'll atleast deal 10 damage with 10 radius
 		if(mActor)
 		{
 			pbxcore_debug.PrintInt("spawned stun explosion with shield left: %d",mShieldLeft);
@@ -168,9 +202,9 @@ extend class PBX_NeoHMG
 		a_startsound("StickyGrenade/Hit",125,0,0.5);
 		A_startsound("HMGSHLD1",HMG_SHIELDSOUNDLAYER);
 		
-		HMGSpawnStunBomb();
+		HMG_SpawnStunBomb();
 		
-		A_SetInventory("HMGShield",0);
+		A_SetInventory(SHIELD_NAME,0);
 		EventHandler.SendInterfaceEvent(PlayerNumber(), "PB_HUDInterference", 20);
 	}
 

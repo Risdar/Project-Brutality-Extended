@@ -1,4 +1,5 @@
 [enu default]
+
 //////////////////////////// GENERAL ///////////////////////////////////////////////////////////////////////////////
 PBX_VERSION                             = "\cvProject Brutality Extended - Version: 1.5.5\c-";
 PBX_COMPAT_GLORYKILL                    = "Glorykills Loaded";

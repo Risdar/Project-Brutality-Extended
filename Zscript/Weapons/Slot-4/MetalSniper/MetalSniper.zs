@@ -163,7 +163,8 @@ Class PBX_MetalSniper : PBX_WeaponBase
             }
         ReadyToFire2:
             MSNS A 1 {
-                if(PBX_GetSmartScopeMode() != SMARTSCOPE_DISABLED)
+                // Only show the smoke when the smartscope is disabled
+                if(PBX_GetSmartScopeMode() == SMARTSCOPE_DISABLED)
                 {
                     PB_CoolDownBarrel(-5, 0, 7, 0,  1);
                     PB_CoolDownBarrel( 5, 0, 7, 0, -1);

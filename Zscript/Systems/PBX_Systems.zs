@@ -1,12 +1,15 @@
 // Core
 #include "./PBX_Player.zs"
-#include "./PBX_Menu.zs"
 #include "./PBX_Tips.zs"
-#include "./PBX_ZForms.zs"
+
+// Menu
+#include "./ZForms/Include.zsc"
+#include "./Menus/PBX_Main_Menu.zs"
+#include "./Menus/PBX_CVAR_Menu.zs"
+#include "./Menus/PBX_UpgradeBot_Menu.zs"
 
 // Libraries
 #include "./MathNMixins/Includes.zs" // Mostly from BDP
-#include "./ZForms/Include.zsc"
 #include "./Libraries/PBX_Projector.zs"
 #include "./Libraries/PBX_Lightning.zs" //Lightning Library by jekyllgrim
 #include "./Libraries/PBX_BeamZ.zs" // BEAMZ by Lewis3k

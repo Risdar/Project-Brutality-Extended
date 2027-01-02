@@ -1,12 +1,10 @@
 //////////////// START MENU /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 ListMenu "MainMenu"
 {
-	Font		"PBBIG",	"red",	"white"
-	StaticPatch	160, -2,	"M_DOOMPB",	1
-	Position	85, 66
-	TextItem	"New Game",	"n",	"PlayerclassMenu"
-	Selector	"M_SKULL1",	-30, -8
+    Class "PBX_MainMenu"
+    PBXTitle 0, 0, "M_DOOMPB"
     
+    TextItem	"New Game",	"n",	"PlayerclassMenu"
 	ifOption(SwapMenu)
 	{
 		TextItem "Load Game",			"l",	"LoadGameMenu"
