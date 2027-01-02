@@ -5,8 +5,6 @@ enum PBX_Weapons_eUpgradeTipFlags
     PBX_TIP_LEVERACTION_UPGRADE = 1 << 1,
     PBX_TIP_CSSG_UPGRADE        = 1 << 2,
     PBX_TIP_EXCAVATOR_UPGRADE   = 1 << 3,
-    // OTHERS
-    PBX_TIP_DISABLE_UPGRADE     = 1 << 31
 }
 
 class PBX_UpgradeBase : PB_UpgradeItem abstract
@@ -17,8 +15,8 @@ class PBX_UpgradeBase : PB_UpgradeItem abstract
 
 	Default
 	{
-        PBX_UpgradeBase.upgradetoken '';
-        PBX_UpgradeBase.Sprite '';
+        self.upgradetoken '';
+        self.Sprite '';
 		+inventory.alwayspickup;
 	}
 
@@ -41,7 +39,7 @@ class PBX_UpgradeBase : PB_UpgradeItem abstract
 	override void PostBeginPlay()
 	{
 		Super.PostBeginPlay();
-		PBX_SetUpgradeSprite();
+		if(upgradetype != '') PBX_SetUpgradeSprite();
 	}
 
 	virtual void PBX_SetUpgradeSprite()
@@ -53,6 +51,12 @@ class PBX_UpgradeBase : PB_UpgradeItem abstract
 
         if(upgradetype != "TNT1")
 		    sprite = GetSpriteIndex(s);
+	}
+
+	action void PBX_GiveUpgradeToken()
+	{
+		if(!FindInventory(invoker.upgradetoken))
+			A_SetInventory(invoker.upgradetoken,1);
 	}
 
 	States
@@ -68,7 +72,7 @@ class PBX_UpgradeBase : PB_UpgradeItem abstract
 
 //////////////////////////// SLOT 2 ////////////////////////////////////////////////////////////////////////////////////
 // Lever Action
-class LeverAction_Upgrade : PB_UpgradeItem
+class LeverAction_Upgrade : PBX_UpgradeBase
 {
 	Default
 	{
@@ -82,6 +86,7 @@ class LeverAction_Upgrade : PB_UpgradeItem
 		Inventory.Pickupsound "CLIPIN";
 		Inventory.PickupMessage "$PBX_LeverAction_UpgradePickup";
 		Inventory.althudicon "LVR5A0";
+		PBX_UpgradeBase.upgradetoken 'LA_Upgraded';
 		Tag "$PBX_LeverAction_UpgradeTag";
 		Scale 0.4;
 		FloatBobStrength 0.5;
@@ -90,7 +95,7 @@ class LeverAction_Upgrade : PB_UpgradeItem
 	override bool TryPickup(in out Actor toucher) 
 	{
 		if(toucher.FindInventory("PBX_Prosurv_LeverAction") 
-			&& toucher.FindInventory("LA_Upgraded") 
+			&& toucher.FindInventory(upgradetoken) 
 			&& toucher.CountInv("PB_LowCalMag") == toucher.GetAmmoCapacity("PB_LowCalMag")) {
 			return false;
 		}
@@ -112,9 +117,9 @@ class LeverAction_Upgrade : PB_UpgradeItem
 
 		Pickup:
 			TNT1 A 0 {
-				A_SetInventory("LA_Upgraded", 1);
 				A_GiveInventory("PBX_Prosurv_LeverAction", 1);
 				A_GiveInventory("PB_LowCalMag", 30);
+				PBX_GiveUpgradeToken();
 			}
 			Stop;
 	}
@@ -132,7 +137,10 @@ class CSSGUpgradeBase : PBX_UpgradeBase abstract
 
 	override bool TryPickup(in out Actor toucher) 
 	{
-		if(toucher.FindInventory("PBX_CSSG") && toucher.FindInventory(upgradetoken) && toucher.CountInv("PB_Shell") == toucher.GetAmmoCapacity("PB_Shell"))
+		if(toucher.FindInventory("PBX_CSSG") 
+			&& toucher.FindInventory(upgradetoken) 
+			&& toucher.CountInv("PB_Shell") == toucher.GetAmmoCapacity("PB_Shell")
+		)
 			return false;
 		
 		return super.TryPickup(toucher);
@@ -171,8 +179,7 @@ class CSSGUpgradeBase : PBX_UpgradeBase abstract
 					PBX_Handler.SendTipArrayIfNeeded(tips, "PBX_TIP_FLAGS_UPGRADES", PBX_TIP_CSSG_UPGRADE);
 				}
 				
-				if(!FindInventory(invoker.upgradetoken))
-					A_SetInventory(invoker.upgradetoken,1);
+				PBX_GiveUpgradeToken();
 				
 			}
 			Stop;
@@ -192,6 +199,7 @@ Class ExplosiveShellsUpgrade : CSSGUpgradeBase
 		PBX_UpgradeBase.upgradetoken 'ExplosiveUpgrade';
 		PBX_UpgradeBase.Sprite 'ExplosiveUpgrade';
 		Inventory.althudicon "XHELA0";
+		Tag "$PBX_EXPL_TAG";
 	}
 }
 
@@ -203,6 +211,7 @@ Class WPShellsUpgrade : CSSGUpgradeBase
 		PBX_UpgradeBase.upgradetoken 'WhitePhosphorusUpgrade';
 		PBX_UpgradeBase.Sprite 'WhitePhosphorusUpgrade';
 		Inventory.althudicon "PHELA0";
+		Tag "$PBX_WPSP_TAG";
 	}
 }
 
@@ -214,6 +223,7 @@ Class DoomShellsUpgrade : CSSGUpgradeBase
 		PBX_UpgradeBase.upgradetoken 'TripleDoomUpgrade';
 		PBX_UpgradeBase.Sprite 'TripleDoomUpgrade';
 		Inventory.althudicon "DHELA0";
+		Tag "$PBX_DOOM_TAG";
 	}
 }
 
@@ -225,6 +235,7 @@ Class DanmakuShellsUpgrade : CSSGUpgradeBase
 		PBX_UpgradeBase.upgradetoken 'DanmakuUpgrade';
 		PBX_UpgradeBase.Sprite 'DanmakuUpgrade';
 		Inventory.althudicon "THELA0";
+		Tag "$PBX_DNMK_TAG";
 	}
 }
 
@@ -236,6 +247,7 @@ Class SubZeroShellsUpgrade : CSSGUpgradeBase
 		PBX_UpgradeBase.upgradetoken 'SubZeroUpgrade';
 		PBX_UpgradeBase.Sprite 'SubZeroUpgrade';
 		Inventory.althudicon "FHELA0";
+		Tag "$PBX_SUBZ_TAG";
 	}
 }
 
@@ -247,6 +259,7 @@ Class HellFireShellsUpgrade : CSSGUpgradeBase
 		PBX_UpgradeBase.upgradetoken 'HellFireUpgrade';
 		PBX_UpgradeBase.Sprite 'HellFireUpgrade';
 		Inventory.althudicon "HHELA0";
+		Tag "$PBX_HELF_TAG";
 	}
 }
 
@@ -258,12 +271,13 @@ Class AcidShellsUpgradePickup : CSSGUpgradeBase
 		PBX_UpgradeBase.upgradetoken 'AcidShellsUpgrade';
 		PBX_UpgradeBase.Sprite 'AcidShellsUpgrade';
 		Inventory.althudicon "AHELA0";
+		Tag "$PBX_ACDS_TAG";
 	}
 }
 
 //////////////////////////// SLOT 4 ////////////////////////////////////////////////////////////////////////////////////
 // Crossbow Ballista
-class PBX_DemonicBallistaUpgrade : PB_UpgradeItem
+class PBX_DemonicBallistaUpgrade : PBX_UpgradeBase
 {
     Default
     {
@@ -273,13 +287,14 @@ class PBX_DemonicBallistaUpgrade : PB_UpgradeItem
         Inventory.PickupMessage "$PBX_DemonicBallistaUpgrade_Pickup";
         Inventory.PickupSound "weapons/ballista/drawstring";
 		Inventory.althudicon "CB_ZC0";
+		PBX_UpgradeBase.upgradetoken 'Crossbow_Upgraded';
 		Tag "$PBX_Prosurv_Ballista_UpgradeTag";
     }
 
 	override bool TryPickup(in out Actor toucher) 
 	{
 		if(toucher.FindInventory("PBX_Prosurv_Ballista") 
-			&& toucher.FindInventory("Crossbow_Upgraded") 
+			&& toucher.FindInventory(upgradetoken) 
 			&& toucher.CountInv("PB_DTech") == toucher.GetAmmoCapacity("PB_DTech")) {
 			return false;
 		}
@@ -295,11 +310,10 @@ class PBX_DemonicBallistaUpgrade : PB_UpgradeItem
         Pickup:
             TNT1 A 0 {
                 // A_GiveInventory("CB_Select_DemonicMode", 1);
-                A_SetInventory("Crossbow_Upgraded", 1);
                 A_GiveInventory("PBX_Prosurv_Ballista", 1);
-                A_SetWeaponTag("PBX_Prosurv_Ballista","$PBX_CrossbowBallista_Tag");
                 A_GiveInventory("PB_DTech", 30);
                 A_GiveInventory("PB_Cell", 30);
+				PBX_GiveUpgradeToken();
             }
             Stop;
 	}
@@ -307,7 +321,7 @@ class PBX_DemonicBallistaUpgrade : PB_UpgradeItem
 
 //////////////////////////// SLOT 6 ////////////////////////////////////////////////////////////////////////////////////
 // Excavator
-class PBX_ExcavatorUpgrade : PB_UpgradeItem
+class PBX_ExcavatorUpgrade : PBX_UpgradeBase
 {
 	Default
 	{
@@ -321,6 +335,7 @@ class PBX_ExcavatorUpgrade : PB_UpgradeItem
 		Inventory.Pickupsound "misc/ROCKBOXA";
 		Inventory.PickupMessage "$PBX_ExcavatorUpgrade_Pickup";
 		Inventory.althudicon "EX_ZA0";
+		PBX_UpgradeBase.upgradetoken 'Excavator_Upgraded';
 		Tag "$PBX_Excavator_UpgradeTag";
 		Scale 0.55;
 		FloatBobStrength 0.5;
@@ -329,7 +344,7 @@ class PBX_ExcavatorUpgrade : PB_UpgradeItem
 	override bool TryPickup(in out Actor toucher) 
 	{
 		if(toucher.FindInventory("PBX_Excavator") 
-		&& toucher.FindInventory("Excavator_Upgraded") 
+		&& toucher.FindInventory(upgradetoken) 
 		&& toucher.CountInv("PB_RocketAmmo") == toucher.GetAmmoCapacity("PB_RocketAmmo")
 		&& toucher.CountInv("PB_Fuel") == toucher.GetAmmoCapacity("PB_Fuel")) {
 			return false;
@@ -354,7 +369,7 @@ class PBX_ExcavatorUpgrade : PB_UpgradeItem
             TNT1 A 0 {
 				A_GiveInventory("PB_RocketAmmo", 30);
                 A_GiveInventory("PB_Fuel", 35);
-                A_SetInventory("Excavator_Upgraded", 1);
+				PBX_GiveUpgradeToken();
                 A_GiveInventory("PBX_Excavator", 1);
 				let weap = PBX_Excavator(FindInventory("PBX_Excavator"));
 				if(weap) {
@@ -368,7 +383,7 @@ class PBX_ExcavatorUpgrade : PB_UpgradeItem
 }
 
 //////////////////////////// WEAPON EDITS / OTHERS ////////////////////////////////////////////////////////////////////////////////////
-class SGL_Upgrade : PB_UpgradeItem
+class SGL_Upgrade : PBX_UpgradeBase
 {
 	Default
 	{
@@ -382,6 +397,7 @@ class SGL_Upgrade : PB_UpgradeItem
 		-COUNTITEM;
 		Inventory.Pickupsound "misc/rockboxa";
 		Inventory.PickupMessage "$PBX_Weapons_SGLUpgrade_Pickup";
+		PBX_UpgradeBase.upgradetoken 'SGLUpgraded';
 		Tag "$PBX_Weapons_SGLUpgrade_Tag";
 		Scale 0.52;
 		FloatBobStrength 0.5;
@@ -390,7 +406,7 @@ class SGL_Upgrade : PB_UpgradeItem
 	override bool TryPickup(in out Actor toucher) 
 	{
 		if(toucher.FindInventory("PBX_SGLEdited") 
-			&& toucher.FindInventory("SGLUpgraded") 
+			&& toucher.FindInventory(upgradetoken) 
 			&& toucher.CountInv("PB_RocketAmmo") == toucher.GetAmmoCapacity("PB_RocketAmmo")) {
 			return false;
 		}
@@ -406,14 +422,14 @@ class SGL_Upgrade : PB_UpgradeItem
 		Pickup:
 			TNT1 A 0 {
 				A_GiveInventory("PBX_SGLEdited", 1);
-				A_SetInventory("SGLUpgraded", 1);
 				A_SetWeaponTag("PBX_SGLEdited","$PBX_Weapons_SGLUpgrade_Tag2");
+				PBX_GiveUpgradeToken();
 			}
 			Stop;
 	}
 }
 
-class LMG_Upgrade : PB_UpgradeItem
+class LMG_Upgrade : PBX_UpgradeBase
 {
 	Default
 	{
@@ -427,6 +443,7 @@ class LMG_Upgrade : PB_UpgradeItem
 		-COUNTITEM;
 		Inventory.Pickupsound "LLIDOP";
 		Inventory.PickupMessage "$PBX_Weapons_LMGUpgrade_Pickup";
+		PBX_UpgradeBase.upgradetoken 'LMGUpgraded';
 		Tag "$PBX_Weapons_LMGUpgrade_Tag";
 		Scale 0.52;
 		FloatBobStrength 0.5;
@@ -435,7 +452,7 @@ class LMG_Upgrade : PB_UpgradeItem
 	override bool TryPickup(in out Actor toucher) 
 	{
 		if(toucher.FindInventory("PBX_LMGEdited") 
-			&& toucher.FindInventory("LMGUpgraded") 
+			&& toucher.FindInventory(upgradetoken) 
 			&& toucher.CountInv("PB_HighCalMag") == toucher.GetAmmoCapacity("PB_HighCalMag")) {
 			return false;
 		}
@@ -451,8 +468,8 @@ class LMG_Upgrade : PB_UpgradeItem
 		Pickup:
 			TNT1 A 0 {
 				A_GiveInventory("PBX_LMGEdited", 1);
-				A_SetInventory("LMGUpgraded", 1);
 				A_SetWeaponTag("PBX_LMGEdited","$PBX_Weapons_LMGUpgrade_Tag2");
+				PBX_GiveUpgradeToken();
 			}
 			Stop;
 	}

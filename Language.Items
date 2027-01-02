@@ -21,6 +21,7 @@ SHOULDCANNON_NOROCKET   = "You Dont have Enough Rockets";
 SHOULDCANNON_TAG        = "Shoulder Cannon";
 PBX_ShouldCan_Tip1      = "Press %s for \cgflame belch\c- and %s for \cyice bomb\c-.";
 
+UPGRADEBOT_CHOOSE       = "Choose an Upgrade";
 UPGRADEBOT_TAG          = "Upgrade Bot";
 UPGRADEBOT_GIVE         = "You Got the \cf%s";
 UPGRADEBOT_GIVEBACKPACK = "You Got a \cfBackpack";

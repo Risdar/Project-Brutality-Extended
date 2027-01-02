@@ -11,247 +11,324 @@
 // Xaser - Amazing Mod-Swaping Animations from Argent 0.5.3
 // Hexereticdoom - Original version of HXRTC HUD
 
+// Upgrade Bot (keep your original credits block above this line)
+
 class PBX_UpgradeBot : SwitchableDecoration
 {
+    bool isUsed;
+    Class<Inventory> chosenUpgrade; // null = give a backpack
 
-	Default
-    {	
+    Default
+    {
         Radius 24;
-		Height 60;
-		+SOLID;
-		+Friendly;
-		+USESPECIAL;
-		MONSTER;
-		-COUNTKILL;
-		+SHOOTABLE;
-		+LOOKALLAROUND;
-		-THRUACTORS;
-		+NOINFIGHTING;
-		MaxTargetRange 120;
-		+NOBLOOD;
-		Activation THINGSPEC_Activate | THINGSPEC_ThingTargets | THINGSPEC_NoDeathSpecial;
-		Mass 999999;
-		Speed 0;
-		health 1000;
-		+FLOATBOB;
-		+NOGRAVITY;
-		Tag "$UPGRADEBOT_TAG";
-		Scale 1.0;
+        Height 60;
+        +SOLID;
+        +Friendly;
+        MONSTER;
+        -COUNTKILL;
+        +SHOOTABLE;
+        +LOOKALLAROUND;
+        -THRUACTORS;
+        +NOINFIGHTING;
+        MaxTargetRange 120;
+        +NOBLOOD;
+        Mass 999999;
+        Speed 0;
+        Health 1000;
+        +FLOATBOB;
+        +NOGRAVITY;
+        Tag "$UPGRADEBOT_TAG";
+        Scale 1.0;
     }
 
-	States
-	{
-		Spawn:
-			UABB AB 2 BRIGHT;
-			Loop;
+    // Replaces the old THINGSPEC activation: using the bot only opens the menu
+    override bool Used(Actor user)
+    {
+        if(isUsed || health <= 0 || !user || !user.player)
+            return false;
+
+        let handler = PBX_UpgradeBotHandler.Get();
+        if(!handler) return false;
+
+        // Nothing left to pick: skip the menu and hand out the backpack
+        if(!handler.HasAvailable(PlayerPawn(user)))
+        {
+            Dispense(user, null);
+            return true;
+        }
+
+        int pnum = user.PlayerNumber();
+        handler.pendingBot[pnum] = self;
+        EventHandler.SendInterfaceEvent(pnum, "pbxbot_open");
+        return true;
+    }
+
+    void Dispense(Actor user, Class<Inventory> upgradeCls)
+    {
+        isUsed = true;
+        target = user;
+        chosenUpgrade = upgradeCls;
+        SetStateLabel("Active");
+    }
+
+    private void StartAnimation()
+    {
+        if(!target) return;
+
+        target.GiveInventory("UpgradeBotAnimation", 1);
+        let anim = UpgradeBotAnimation(target.FindInventory("UpgradeBotAnimation"));
+        if(anim) anim.chosenUpgrade = chosenUpgrade;
+    }
+
+    States
+    {
+        Spawn:
+            UABB AB 2 BRIGHT;
+            Loop;
 
         Active:
-           	"####" A 0 A_ChangeFlag("Solid",0);
-			"####" A 0 A_Stop;
-			"####" A 0 A_Warp(AAPTR_TARGET,-50,0,0,180,WARPF_NOCHECKPOSITION|WARPF_INTERPOLATE );
-			"####" A 0 A_GiveToTarget("UpgradeBotAnimation", 1);
-			"####" ABABABAB 2 BRIGHT;
-			"####" CDCDCD 2 BRIGHT;
-		Death:	
-			PUFF A 0 A_PlaySound("player/cyborg/fist", 3);
-			TNT1 A 0 A_SpawnItemEx ("PLOFT2",0,0,0,0,0,0,0,SXF_NOCHECKPOSITION,0);
-			EXPL AAAAAA 0 A_CustomMissile ("MeleeSmoke", 0, 0, random (0, 360), 2, random (0, 360));
-			TNT1 A 0 Radius_Quake (2, 6, 0, 5, 0);
-			UABB E 1;
-			TNT1 A 0 A_PlaySound("weapons/explode");
-			TNT1 A 0 A_Scream;
-			TNT1 A 0 A_NoBlocking;
-			TNT1 A 0 {
-				for(int i = 0; i < 5; i++)
-				{
-					A_CustomMissile ("MetalShard1", 5, 0, random[sfx](-10, -20), 2, random[sfx](0, 30));
-					A_CustomMissile ("MetalShard2", 5, 0, random[sfx](-10, -20), 2, random[sfx](0, 30));
-					A_CustomMissile ("MetalShard3", 5, 0, random[sfx](-10, -20), 2, random[sfx](0, 30));
-				}
+            "####" A 0 A_ChangeFlag("Solid", 0);
+            "####" A 0 A_Stop;
+            "####" A 0 A_Warp(AAPTR_TARGET, -50, 0, 0, 180, WARPF_NOCHECKPOSITION | WARPF_INTERPOLATE);
+            "####" A 0 { StartAnimation(); }
+            "####" ABABABAB 2 BRIGHT;
+            "####" CDCDCD 2 BRIGHT;
+            // falls through to Death
+        Death:
+            PUFF A 0 A_PlaySound("player/cyborg/fist", 3);
+            TNT1 A 0 A_SpawnItemEx("PLOFT2", 0, 0, 0, 0, 0, 0, 0, SXF_NOCHECKPOSITION, 0);
+            EXPL AAAAAA 0 A_CustomMissile("MeleeSmoke", 0, 0, random(0, 360), 2, random(0, 360));
+            TNT1 A 0 Radius_Quake(2, 6, 0, 5, 0);
+            UABB E 1;
+            TNT1 A 0 A_PlaySound("weapons/explode");
+            TNT1 A 0 A_Scream;
+            TNT1 A 0 A_NoBlocking;
+            TNT1 A 0 {
+                for (int i = 0; i < 5; i++)
+                {
+                    A_CustomMissile("MetalShard1", 5, 0, random[sfx](-10, -20), 2, random[sfx](0, 30));
+                    A_CustomMissile("MetalShard2", 5, 0, random[sfx](-10, -20), 2, random[sfx](0, 30));
+                    A_CustomMissile("MetalShard3", 5, 0, random[sfx](-10, -20), 2, random[sfx](0, 30));
+                }
                 bCorpse = true;
             }
-			TNT1 AAAAAAAAA 0 A_CustomMissile ("ExplosionParticleHeavy", 50, 0, random (0, 360), 2, random (0, 180));
-			TNT1 AAAAAAAAAAAAAAAAAA 0 A_CustomMissile ("ExplosionParticleHeavy", 50, 0, random (0, 360), 2, random (0, 360));
-			TNT1 AAAAAAAAA 0 A_CustomMissile ("ExplosionParticleVeryFast", 50, 0, random (0, 360), 2, random (0, 360));
-			TNT1 AAAAA 0 A_CustomMissile ("MediumExplosionFlames", 50, 0, random (0, 360), 2, random (0, 360));
-			EXPL AAAAA 0 A_CustomMissile ("ExplosionSmokeFast22", 50, 0, random (0, 360), 2, random (0, 360));
-			UABB E 1 A_FaceTarget();
-			TNT1 A 0 A_ChangeFlag("USESPECIAL", 0);
-			TNT1 A 0 A_ChangeFlag("THRUACTORS", 1);
-			TNT1 A 0 A_ChangeFlag("NOGRAVITY", 0);
-			TNT1 A 0 A_ChangeFlag("FLOATBOB", 0);
-			TNT1 A 0 ThrustThingZ(0,25,0,1);
-			UABB E 8 A_Recoil(3);
-			UABB F 500;
+            TNT1 AAAAAAAAA 0 A_CustomMissile("ExplosionParticleHeavy", 50, 0, random(0, 360), 2, random(0, 180));
+            TNT1 AAAAAAAAAAAAAAAAAA 0 A_CustomMissile("ExplosionParticleHeavy", 50, 0, random(0, 360), 2, random(0, 360));
+            TNT1 AAAAAAAAA 0 A_CustomMissile("ExplosionParticleVeryFast", 50, 0, random(0, 360), 2, random(0, 360));
+            TNT1 AAAAA 0 A_CustomMissile("MediumExplosionFlames", 50, 0, random(0, 360), 2, random(0, 360));
+            EXPL AAAAA 0 A_CustomMissile("ExplosionSmokeFast22", 50, 0, random(0, 360), 2, random(0, 360));
+            UABB E 1 A_FaceTarget();
+            TNT1 A 0 A_ChangeFlag("THRUACTORS", 1);
+            TNT1 A 0 A_ChangeFlag("NOGRAVITY", 0);
+            TNT1 A 0 A_ChangeFlag("FLOATBOB", 0);
+            TNT1 A 0 ThrustThingZ(0, 25, 0, 1);
+            UABB E 8 A_Recoil(3);
+            UABB F 500;
             Stop;
-	}
+    }
 }
 
-// Gets all the upgrade and puts them into an array
-// This way its only called once
+// Caches every upgrade class once, opens the menu, and validates the pick
 class PBX_UpgradeBotHandler : StaticEventHandler
 {
-    private Array<Class<PB_UpgradeItem> > cachedUpgrades;
+    private Array<Class<Inventory> > cachedUpgrades;
+    PBX_UpgradeBot pendingBot[MAXPLAYERS];
 
-    // Fill the array with upgrade items
     override void OnEngineInitialize()
     {
         FillArray();
     }
 
-    private 
-	void FillArray()
+    private void FillArray()
     {
         cachedUpgrades.Clear();
 
-        // Look for every class in the game
         for (int i = 0; i < AllActorClasses.Size(); i++)
         {
-            // Try casting the class into PB_UpgradeItem
-            Class<PB_UpgradeItem> cls = (Class<PB_UpgradeItem>)(AllActorClasses[i]);
+            Class<Inventory> cls = (Class<Inventory>)(AllActorClasses[i]);
 
-            // Make sure its not the base PB_UpgradeItem or an Abstract class
-            if(!cls || cls == 'PB_UpgradeItem' || cls.IsAbstract())
+            if(!cls || cls.IsAbstract() || cls == 'PB_UpgradeItem' || cls == 'PBX_UpgradeBase')
                 continue;
 
-            // Push to array
+            if(!(cls is 'PB_UpgradeItem') && !(cls is 'PBX_UpgradeBase'))
+                continue;
+
+            // ThrownAxe inherits PB_UpgradeItem but is a projectile, not an upgrade
+            if(GetDefaultByType(cls).bMISSILE)
+                continue;
+
             cachedUpgrades.Push(cls);
-			PBXCore_Debug.print("Found Upgrade Item");
         }
 
         PBXCore_Debug.printInt("PBX_UpgradeBotHandler: found %d upgrade item(s).", cachedUpgrades.Size());
     }
 
-    // Returns a pointer to a random member of the array
-    Class<PB_UpgradeItem> GetRandomUpgrade()
+    clearscope bool IsOwned(PlayerPawn mo, Class<Inventory> upgradeCls)
     {
-        // If array is empty return null
-        if(cachedUpgrades.Size() == 0)
-            return null;
+        // Items that uses PBX_UpgradeBase doesnt need parallel arrays
+        let pbx = (Class<PBX_UpgradeBase>)(upgradeCls);
+        if(pbx)
+        {
+            let def = GetDefaultByType(pbx);
+            if(def.upgradetoken)
+                return mo.CountInv(def.upgradetoken) > 0;
+        }
 
-        int idx = Random(0, cachedUpgrades.Size() - 1);
-        Class<PB_UpgradeItem> picked = cachedUpgrades[idx];
-        cachedUpgrades.Delete(idx); // Delete it from the array so it always return a new upgrade
-        return picked;
+        // Parallel Arrays, PB Upgrades only
+        static const name ITEMS[] = {
+            'PB_AutoshotgunUpgrade'
+            ,'PB_SGMagazine'
+            ,'PB_HDMRUpgrade'
+            ,'PB_MinigunUpgrade'
+            ,'PB_M2Upgrade'
+        };
+        static const name TOKENS[] = {
+            'AutoshotgunDrumMag'
+            ,'DragonBreathUpgrade'
+            ,'DMRUpgraded'
+            ,'MinigunUpgraded'
+            ,'HasLightningGunUpgrade'
+        };
+
+        for (int i = 0; i < ITEMS.Size(); i++)
+        {
+            if(upgradeCls.GetClassName() == ITEMS[i])
+                return mo.CountInv(TOKENS[i]) > 0;
+        }
+        return false; // unlisted upgrades are always offered
     }
 
-    // Returns true if there's no more ugprade to be given
-    bool IsUpgradeArrayEmpty()
+    clearscope void GetAvailable(PlayerPawn mo, out Array<Class<Inventory> > result)
     {
-        return cachedUpgrades.Size() == 0;
+        result.Clear();
+        if(!mo)
+            return;
+
+        for (int i = 0; i < cachedUpgrades.Size(); i++)
+        {
+            if(!IsOwned(mo, cachedUpgrades[i]))
+                result.Push(cachedUpgrades[i]);
+        }
     }
 
-    // Easy way to get the handler
-    static PBX_UpgradeBotHandler Get()
+    clearscope bool HasAvailable(PlayerPawn mo)
+    {
+        Array<Class<Inventory> > available;
+        GetAvailable(mo, available);
+        return available.Size() > 0;
+    }
+
+    // Sent only to the player who used the bot
+    override void InterfaceProcess(ConsoleEvent e)
+    {
+        if(e.Name ~== "pbxbot_open")
+            Menu.SetMenu('PBX_UpgradeMenu');
+    }
+
+    override void NetworkProcess(ConsoleEvent e)
+    {
+        Array<String> parts;
+        e.Name.Split(parts, ":");
+        if(parts.Size() != 2 || !(parts[0] ~== "pbxbot_pick"))
+            return;
+
+        let bot = pendingBot[e.Player];
+        let mo = players[e.Player].mo;
+        pendingBot[e.Player] = null;
+
+        if(!bot || !mo || bot.isUsed || bot.health <= 0 || mo.health <= 0)
+            return;
+
+        Class<Inventory> upgradeCls = (Class<Inventory>)(parts[1]);
+        if(!upgradeCls || cachedUpgrades.Find(upgradeCls) == cachedUpgrades.Size() || IsOwned(mo, upgradeCls))
+            return;
+
+        bot.Dispense(mo, upgradeCls);
+    }
+
+    static clearscope PBX_UpgradeBotHandler Get()
     {
         return PBX_UpgradeBotHandler(StaticEventHandler.Find('PBX_UpgradeBotHandler'));
     }
 }
 
-// Plays an animation and actually gives the upgrade
+// Plays the animation, then gives the chosen upgrade
 class UpgradeBotAnimation : PBX_AnimationBase
 {
-    PBX_UpgradeBotHandler handler;
-
-    override void PostBeginPlay()
-    {
-        // Get the Handler
-        handler = PBX_UpgradeBotHandler.Get();
-        if(!handler)
-        {
-            Console.Printf("PB_UpgradeAnimWeapon: PBX_UpgradeBotHandler not found!");
-            
-        }
-        Super.PostBeginPlay();
-    }
+    Class<Inventory> chosenUpgrade;
 
     States
     {
-		Select:
+        Select:
             P2ND A 0; P3ND A 0; P4NO A 0;
             P4ND A 0; P1NO A 0;
             P2NO A 0; P3NO A 0;
-			TNT1 A 0 {
-				A_WeaponOffset(0,32);
-				PB_SetRoll(0);
-				A_ZoomFactor(1.0);
-			}
-			TNT1 A 0 SetPlayerProperty(0,1,4);
-			TNT1 A 0 A_UnsetShootable();
-			TNT1 A 0 A_Stop();
-			TNT1 A 0 A_SetPitch(0);
-			PK4P ABCDEFGH 2;
-			// TNT1 A 6;
+            TNT1 A 0 {
+                A_WeaponOffset(0, 32);
+                PB_SetRoll(0);
+                A_ZoomFactor(1.0);
+            }
+            TNT1 A 0 SetPlayerProperty(0, 1, 4);
+            TNT1 A 0 A_UnsetShootable();
+            TNT1 A 0 A_Stop();
+            TNT1 A 0 A_SetPitch(0);
+            PK4P ABCDEFGH 2;
             TNT1 A 6;
             TNT1 A 0 A_PlaySound("weapons/ultrwhoosh", 5);
             P1ND EF 1 {
                 PBX_SetFistSprite('P2ND','P3ND','P4ND','P1NO','P2NO','P3NO','P4NO');
-                PB_SetRoll(roll-2);
+                PB_SetRoll(roll - 2);
             }
             "####" G 1;
-            "####" HIJKLMNO 1 PB_SetRoll(roll-1);
+            "####" HIJKLMNO 1 PB_SetRoll(roll - 1);
             "####" O 1;
-            "####" PQ 1 PB_SetRoll(roll+2);
+            "####" PQ 1 PB_SetRoll(roll + 2);
             TNT1 A 0 PB_SetRoll(0);
-            
-			TNT1 A 5;
-			TNT1 A 0 A_SetShootable();
-			TNT1 A 0 SetPlayerProperty(0,0,4);
-			TNT1 A 0 PBX_GiveUpgrade();
-			Stop;
+            TNT1 A 5;
+            TNT1 A 0 A_SetShootable();
+            TNT1 A 0 SetPlayerProperty(0, 0, 4);
+            TNT1 A 0 PBX_GiveUpgrade();
+            TNT1 A 0 PBX_FinishAnimation();
+            Stop;
     }
 
     action void PBX_SetFistSprite(
-        name red, 
-        name blue, 
-        name green, 
-        name berserk, 
-        name berserkRed, 
-        name berserkBlue,
-        name berserkGreen
+        name red, name blue, name green,
+        name berserk, name berserkRed, name berserkBlue, name berserkGreen
     )
     {
         name spriteToUse;
         bool hasBerserk = invoker.OwnerHasBerserk();
 
-        if(hasBerserk) 
+        if(hasBerserk)
             spriteToUse = berserk;
 
         if(PB_IsVisorBlood())
         {
-            switch(PB_GetVisorBlood())
+            switch (PB_GetVisorBlood())
             {
-                case REDBLOODVISOR:     spriteToUse = hasBerserk ? berserkRed   : red;      break;
-                case BLUEBLOODVISOR:    spriteToUse = hasBerserk ? berserkBlue  : blue;     break;
-                case GREENBLOODVISOR:   spriteToUse = hasBerserk ? berserkGreen : green;    break;
+                case REDBLOODVISOR:   spriteToUse = hasBerserk ? berserkRed   : red;   break;
+                case BLUEBLOODVISOR:  spriteToUse = hasBerserk ? berserkBlue  : blue;  break;
+                case GREENBLOODVISOR: spriteToUse = hasBerserk ? berserkGreen : green; break;
             }
         }
         if(spriteToUse != "")
             A_SetWeaponSpriteEX(spriteToUse);
     }
 
-    // Called on the last animation frame: grants the upgrade, restores the
-    // player's previous weapon, then cleans itself out of the inventory.
     action void PBX_GiveUpgrade()
     {
-		PBXCore_Debug.print("Start Giving Upgrade");
-        if(invoker.handler && !invoker.handler.IsUpgradeArrayEmpty())
+        Class<Inventory> upgradeCls = invoker.chosenUpgrade;
+        if(upgradeCls)
         {
-            Class<PB_UpgradeItem> upgradeCls = invoker.handler.GetRandomUpgrade();
-            if(upgradeCls)
-            {
-        		// Console.Printf("Given %s", upgradeCls.getClassName());
-                A_Print(String.Format(StringTable.Localize("$UPGRADEBOT_GIVE"),upgradeCls.getClassName()));
-                GiveInventoryType(upgradeCls);
-            }
+            String upgradeName = GetDefaultByType(upgradeCls).GetTag(upgradeCls.GetClassName());
+            A_Print(String.Format(StringTable.Localize("$UPGRADEBOT_GIVE"), upgradeName));
+            GiveInventoryType(upgradeCls);
         }
-        else if(invoker.handler.IsUpgradeArrayEmpty())
+        else
         {
             A_Print("$UPGRADEBOT_GIVEBACKPACK");
             GiveInventoryType("PB_Backpack");
         }
-		player.pendingweapon = invoker.savedWeapon ? invoker.savedWeapon : player.mo.BestWeapon(null);
-		self.RemoveInventory(invoker);
     }
 }
-

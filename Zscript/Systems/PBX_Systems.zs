@@ -334,4 +334,10 @@ class PBX_AnimationBase : PBX_WeaponBase abstract
         if(owner.player.readyweapon != self)
             owner.player.PendingWeapon = self;
     }
+
+    action void PBX_FinishAnimation()
+    {
+        player.PendingWeapon = invoker.savedWeapon ? invoker.savedWeapon : player.mo.BestWeapon(null);
+        self.RemoveInventory(invoker);
+    }
 }

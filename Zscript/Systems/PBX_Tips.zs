@@ -89,7 +89,6 @@ extend class PBX_WeaponBase
                 Array<String> tips;
                 tips.Push(string.format(StringTable.Localize("$PBX_CSSG_Tip1"),PB_HelpNotificationsHandler.PB_FormatKeybinds("+pb_specialwheel")));
                 PBX_Handler.SendTipArrayIfNeeded(tips, WEAPON_HELPTEXT, PBX_TIP_CSSG);
-                TryGiveSpecialTip(DISABLE_UPGRADE);
             }
             break;
 
@@ -110,7 +109,6 @@ extend class PBX_WeaponBase
                 tips.Push("$PBX_MetalSniper_Tip3");
                 tips.Push("$PBX_MetalSniper_Tip4");
                 PBX_Handler.SendTipArrayIfNeeded(tips, WEAPON_HELPTEXT, PBX_TIP_METALSNIPER);
-                TryGiveSpecialTip(DISABLE_UPGRADE);
             }
             break;
 
@@ -192,7 +190,6 @@ extend class PBX_WeaponBase
     enum PBX_Weapons_SpecialTip
     {
         MONSTER_WEAPON
-        ,DISABLE_UPGRADE
     }
 
     action void TryGiveSpecialTip(PBX_Weapons_SpecialTip whatToSend)
@@ -207,13 +204,6 @@ extend class PBX_WeaponBase
             }
             break;
 
-            case DISABLE_UPGRADE:
-            {
-                Array<String> tips;
-                tips.Push("$PBX_DisableUpgrade");
-                PBX_Handler.SendTipArrayIfNeeded(tips, WEAPON_UPGRADE_HELPTEXT, PBX_TIP_DISABLE_UPGRADE);
-            }
-            break;
         }
     }
 }
