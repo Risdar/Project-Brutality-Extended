@@ -59,7 +59,7 @@ mixin class PBX_Duration_Powerups
 			case 'PBX_PowerBuddha': 		    tmp = 'pbx_buddha_duration'; 		break;
 			case 'PBX_PowerDrain': 		 	    tmp = 'pbx_drain_duration'; 		break;
 			case 'PBX_PowerFlight': 		    tmp = 'pbx_flight_duration'; 		break;
-			case 'PBX_PowerFrightener': 	    tmp = 'pbx_frightener_duration'; 	break;
+			case 'PBX_PowerFrightener': 	    tmp = 'pbx_terror_duration'; 		break;
 			case 'PBX_PowerHighJump': 		    tmp = 'pbx_highjump_duration'; 		break;
 			case 'PBX_PowerInfiniteAmmo': 	    tmp = 'pbx_infammo_duration'; 		break;
 			case 'PBX_PowerProtection': 	    tmp = 'pbx_protect_duration'; 		break;

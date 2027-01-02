@@ -41,7 +41,7 @@ class PBX_MedPackToken : PBX_HealingBase
 
     action state syringeLoop()
     {
-        if(EQ_GetAmount() >= 1 && PressingUser1() && player.health <= 100)
+        if(EQ_GetAmount() >= 1 && PressingUser1() && player.health < 100)
         {
             HealPlayer();
             return resolvestate("HoldSyringe");
