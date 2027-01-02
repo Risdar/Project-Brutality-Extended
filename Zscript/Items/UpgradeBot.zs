@@ -16,7 +16,7 @@
 class PBX_UpgradeBot : SwitchableDecoration
 {
     bool isUsed;
-    Class<Inventory> chosenUpgrade; // null = give a backpack
+    Class<Inventory> chosenUpgrade;
 
     Default
     {
@@ -41,7 +41,6 @@ class PBX_UpgradeBot : SwitchableDecoration
         Scale 1.0;
     }
 
-    // Replaces the old THINGSPEC activation: using the bot only opens the menu
     override bool Used(Actor user)
     {
         if(isUsed || health <= 0 || !user || !user.player)
@@ -50,7 +49,7 @@ class PBX_UpgradeBot : SwitchableDecoration
         let handler = PBX_UpgradeBotHandler.Get();
         if(!handler) return false;
 
-        // Nothing left to pick: skip the menu and hand out the backpack
+        // Give backpack if there are no ugprades left
         if(!handler.HasAvailable(PlayerPawn(user)))
         {
             Dispense(user, null);
@@ -71,12 +70,11 @@ class PBX_UpgradeBot : SwitchableDecoration
         SetStateLabel("Active");
     }
 
-    private void StartAnimation()
+    private 
+    void StartAnimation()
     {
         if(!target) return;
-
-        target.GiveInventory("UpgradeBotAnimation", 1);
-        let anim = UpgradeBotAnimation(target.FindInventory("UpgradeBotAnimation"));
+        let anim = UpgradeBotAnimation(target.GiveInventoryType("UpgradeBotAnimation"));
         if(anim) anim.chosenUpgrade = chosenUpgrade;
     }
 
@@ -90,10 +88,10 @@ class PBX_UpgradeBot : SwitchableDecoration
             "####" A 0 A_ChangeFlag("Solid", 0);
             "####" A 0 A_Stop;
             "####" A 0 A_Warp(AAPTR_TARGET, -50, 0, 0, 180, WARPF_NOCHECKPOSITION | WARPF_INTERPOLATE);
-            "####" A 0 { StartAnimation(); }
+            "####" A 0 StartAnimation(); // Opens the menu
             "####" ABABABAB 2 BRIGHT;
             "####" CDCDCD 2 BRIGHT;
-            // falls through to Death
+            // fallthrough to Death
         Death:
             PUFF A 0 A_PlaySound("player/cyborg/fist", 3);
             TNT1 A 0 A_SpawnItemEx("PLOFT2", 0, 0, 0, 0, 0, 0, 0, SXF_NOCHECKPOSITION, 0);
@@ -128,7 +126,7 @@ class PBX_UpgradeBot : SwitchableDecoration
     }
 }
 
-// Caches every upgrade class once, opens the menu, and validates the pick
+// Gather all the avaiable upgrades, and handles all the logic
 class PBX_UpgradeBotHandler : StaticEventHandler
 {
     private Array<Class<Inventory> > cachedUpgrades;
@@ -147,15 +145,30 @@ class PBX_UpgradeBotHandler : StaticEventHandler
         {
             Class<Inventory> cls = (Class<Inventory>)(AllActorClasses[i]);
 
-            if(!cls || cls.IsAbstract() || cls == 'PB_UpgradeItem' || cls == 'PBX_UpgradeBase')
+            // All of pbx base classes is already an abstract class
+            if(!cls || cls.IsAbstract() || cls == 'PB_UpgradeItem' || cls == 'PB_WeaponBase')
                 continue;
 
-            if(!(cls is 'PB_UpgradeItem') && !(cls is 'PBX_UpgradeBase'))
+            // PBX_WeaponBase inherits PB_WeaponBase
+            if(!(cls is 'PB_UpgradeItem') && !(cls is 'PBX_UpgradeBase') && !(cls is 'PB_WeaponBase'))
                 continue;
 
-            // ThrownAxe inherits PB_UpgradeItem but is a projectile, not an upgrade
-            if(GetDefaultByType(cls).bMISSILE)
+            // Somehow the chainsaw pickup is an upgrade item???
+            if(cls is 'PB_ChainsawPickup')
                 continue;
+
+            if(cls is 'PBX_WeaponBase')
+            {
+                let def = PBX_WeaponBase(GetDefaultByType((Class<PBX_WeaponBase>)(cls)));
+                if(!def.PBX_IsAnUpgradeWeapon())
+                    continue;
+            }
+            else if(cls is 'PB_WeaponBase')
+            {
+                let def = PB_WeaponBase(GetDefaultByType((Class<PB_WeaponBase>)(cls)));
+                if(def.DowngradeWeapon == null)
+                    continue;
+            }
 
             cachedUpgrades.Push(cls);
         }
@@ -174,6 +187,12 @@ class PBX_UpgradeBotHandler : StaticEventHandler
                 return mo.CountInv(def.upgradetoken) > 0;
         }
 
+        // Also checks if the weapon is straight up an upgrade
+        if(upgradeCls is 'PB_WeaponBase')
+        {
+            return mo.CountInv(upgradeCls) > 0;
+        }
+
         // Parallel Arrays, PB Upgrades only
         static const name ITEMS[] = {
             'PB_AutoshotgunUpgrade'
@@ -181,6 +200,7 @@ class PBX_UpgradeBotHandler : StaticEventHandler
             ,'PB_HDMRUpgrade'
             ,'PB_MinigunUpgrade'
             ,'PB_M2Upgrade'
+            ,'PB_FlamethrowerUpgrade'
         };
         static const name TOKENS[] = {
             'AutoshotgunDrumMag'
@@ -188,6 +208,7 @@ class PBX_UpgradeBotHandler : StaticEventHandler
             ,'DMRUpgraded'
             ,'MinigunUpgraded'
             ,'HasLightningGunUpgrade'
+            ,'FlamerUpgraded'
         };
 
         for (int i = 0; i < ITEMS.Size(); i++)
@@ -195,14 +216,13 @@ class PBX_UpgradeBotHandler : StaticEventHandler
             if(upgradeCls.GetClassName() == ITEMS[i])
                 return mo.CountInv(TOKENS[i]) > 0;
         }
-        return false; // unlisted upgrades are always offered
+        return false;
     }
 
     clearscope void GetAvailable(PlayerPawn mo, out Array<Class<Inventory> > result)
     {
         result.Clear();
-        if(!mo)
-            return;
+        if(!mo) return;
 
         for (int i = 0; i < cachedUpgrades.Size(); i++)
         {
@@ -227,6 +247,7 @@ class PBX_UpgradeBotHandler : StaticEventHandler
 
     override void NetworkProcess(ConsoleEvent e)
     {
+        // String manipulation
         Array<String> parts;
         e.Name.Split(parts, ":");
         if(parts.Size() != 2 || !(parts[0] ~== "pbxbot_pick"))

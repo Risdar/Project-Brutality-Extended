@@ -118,6 +118,12 @@ class PBX_WeaponBase : PB_WeaponBase abstract
 		return owner.FindInventory("Zoomed");
 	}
 
+	// Called by upgradebot handler to check if its a weapon replacement
+	clearscope bool PBX_IsAnUpgradeWeapon() const
+	{
+		return mUpgradeWeapon == '' && mDowngradeWeapon != '';
+	}
+
 //////////////////////////// FIREMODES ////////////////////////////////////////////////////////////////////////////////////
 	protected int mBurstCount, mBurstCountLeft, mSemiClear;
 
