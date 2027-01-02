@@ -1,6 +1,6 @@
 [enu default]
 //////////////////////////// GENERAL ///////////////////////////////////////////////////////////////////////////////
-PBX_VERSION                             = "\cvProject Brutality Extended - Version: 1.5.2\c-";
+PBX_VERSION                             = "\cvProject Brutality Extended - Version: 1.5.5\c-";
 PBX_COMPAT_GLORYKILL                    = "Glorykills Loaded";
 PBX_COMPAT_MONSTERPACK                  = "Monster Pack Loaded";
 PBX_COMPAT_ULTIMATEVISOR                = "Ultimate Visor Mk. III Loaded";
@@ -10,8 +10,7 @@ PBXCORE_PRINT_VERSION = "Print PBX Versions";
 PBXCORE_ENABLE_TOOLTIP = "Enable Tooltips";
 TIP_PBX_SEND_TIP = "Enable tooltips, this the Master Override for all tooltips in PBX. If this is disabled, no tooltips will be shown.";
 
-PBX_MENU_RESET_PBTOOLTIPS = "Reset PB Tool Tips";
-PBX_MENU_RESET_PBXTOOLTIPS = "Reset PBX Tool Tips";
+PBX_MENU_RESET_TOOLTIPS = "Reset All Tool Tips";
 
 PBX_MODULE_WEAPONS = "Weapon Spawner Override";
 PBX_MODULE_EQUIPMENTS = "Equipment Spawner Override";

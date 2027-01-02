@@ -1,6 +1,10 @@
 Version 5.0
 
 #include "Zscript/Systems/PBX_Systems.zs"
+#include "Zscript/Spawners/PBX_Spawners.zs"
+
+#include "Zscript/HUD/PBX_HUD.zs"
+#include "Zscript/Gameplay/Includes.zs"
 #include "Zscript/Weapons/PBX_Weapons.zs"
 #include "Zscript/Equipments/PBX_EquipmentBase.zs"
 #include "Zscript/Armors/PBX_ArmorBase.zs"

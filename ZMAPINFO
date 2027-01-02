@@ -8,7 +8,6 @@ Gameinfo
 	addeventhandlers = "PBX_HUD_Handler"
 	addeventhandlers = "PBX_Cheats_Handler"
 	addeventhandlers = "PBX_Projector_Handler"
-	addeventhandlers = "PBX_CVAR_Handler"
 
 	// Gameplay
 	addeventhandlers = "PBX_HitFeedback_Handler"
