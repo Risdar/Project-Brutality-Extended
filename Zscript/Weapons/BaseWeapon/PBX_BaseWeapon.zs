@@ -4,9 +4,6 @@ class PBX_Toggle_Scope : inventory {default{inventory.maxamount 1;}}
 class PBX_Toggle_NVG   : inventory {default{inventory.maxamount 1;}}
 class PBX_CloseWheel   : inventory {default{inventory.maxamount 1;}}
 
-// What gives the player Nightvision, its basically a powerup
-class PBX_Infrared : PB_PowerLightAmp  {default{Powerup.Duration 0x7FFFFFFD;}}
-
 // Constants
 const PBX_COOLDOWN_CHAN = 193; // Sound channel for the cooldowns
 
@@ -15,9 +12,9 @@ class PBX_WeaponBase : PB_WeaponBase abstract
 //////////////////////////// WEAPON SETUP ////////////////////////////////////////////////////////////////////////////////////
     Default
     {
-        PBX_WeaponBase.ScopeConfiguration false, 1.0, 1.0; 
-        PBX_WeaponBase.SelectWeaponUpgrade "";
-        PBX_WeaponBase.TakeWeaponDowngrade "";
+        self.ScopeConfiguration false, 1.0, 1.0; 
+        self.SelectWeaponUpgrade "";
+        self.TakeWeaponDowngrade "";
     }
 
     override void PostBeginPlay()
@@ -61,7 +58,7 @@ class PBX_WeaponBase : PB_WeaponBase abstract
     action void PBX_WeaponLower()
     {
         PB_SetZoom(false);
-        A_SetInventory("PBX_Infrared", 0);
+		PBX_SetNVG(false);
         A_WeaponOffset(0,32);
         PB_SetRoll(0);
         A_StopSound(CHAN_WEAPON);
@@ -169,13 +166,18 @@ class PBX_WeaponBase : PB_WeaponBase abstract
 		}
         invoker.mNightVisionActivated = !invoker.mNightVisionActivated;
         A_Print(invoker.mNightVisionActivated ? "$PBX_nvgOn" : "$PBX_nvgOff");
-        A_SetInventory("PBX_Infrared", invoker.mNightVisionActivated);
+		PBX_SetNVG(invoker.mNightVisionActivated);
 
         if(invoker.mNightVisionActivated) 
             A_StartSound("RA1IF1", CHAN_WEAPON, CHANF_OVERLAP, 1.0);
 
         A_SetBlend("Black",0.75,16);
     }
+	
+	action void PBX_SetNVG(bool set)
+	{
+        A_SetInventory("PBX_Infrared", set);
+	}
 
     clearscope bool IsNVGActive() const
     {

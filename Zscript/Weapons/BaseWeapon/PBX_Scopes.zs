@@ -118,14 +118,15 @@ extend class PBX_WeaponBase
     private bool mScopedWeapon;
     property ScopeConfiguration: mScopedWeapon,mMinZoom,mMaxZoom;
 
+    const ZOOM_CHAN = 855; // The sound channel
+
     // This only changes the internal values
     // You'll need to actually set the zoomfactor by using A_ZoomFactor(PBX_GetZoomLevel());
     action void PBX_AdjustZoom(int dir, double step = 0.5)
     {
         invoker.mZoomLevel = clamp(invoker.mZoomLevel + dir * step, invoker.mMinZoom, invoker.mMaxZoom);
         PBXCore_Debug.PrintInt("Zoom Adjusted with %d",invoker.mZoomLevel);
-        A_StartSound("IronSights", CHAN_WEAPON, CHANF_OVERLAP);
-        A_StartSound("MS/Button", CHAN_AUTO);
+        A_StartSound("MS/Button", ZOOM_CHAN, CHANF_OVERLAP);
         A_SetBlend("Black", 1, 35);
     }
 

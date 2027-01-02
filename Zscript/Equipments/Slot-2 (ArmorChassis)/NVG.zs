@@ -65,7 +65,7 @@ class PBX_NVGToken : PBX_Equipment
     {
         invoker.mActive = !invoker.mActive;
         A_Print(invoker.mActive ? "$PBX_NVG_ON" : "$PBX_NVG_OFF");
-        A_SetInventory("PBX_Infrared_White", invoker.mActive);
+        A_SetInventory("PBX_Infrared", invoker.mActive);
 
         if(invoker.mActive)
 		{
@@ -84,11 +84,15 @@ class PBX_NVGToken : PBX_Equipment
 	}
 }
 
+// What gives the player Nightvision, its basically a powerup
+class PBX_Infrared : PBX_PowerLightAmp  {default{Powerup.Duration 0x7FFFFFFD;}}
+
 // I just copied the code from PB and modified the color
-class PBX_Infrared_White : PowerTorch
+class PBX_PowerLightAmp : PowerTorch
 {
 	mixin PBX_PowerupTimer;
 	float exposureadjust;
+	
 	Default { +INVENTORY.NOSCREENBLINK }
 	
 	override void InitEffect()

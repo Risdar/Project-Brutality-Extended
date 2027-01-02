@@ -14,16 +14,18 @@ class PBX_HealingBase : PBX_Equipment abstract
         PBX_HealingBase.HealAmount 0;
     }
 
+	const MAX_HEALTH = 100;
+
     override bool UseEquipment() 
 	{
-		if(owner.CountInv(AmmoType) >= ammoUse && owner.player.health < 100) 
+		if(owner.CountInv(AmmoType) >= ammoUse && owner.player.health < MAX_HEALTH) 
 		{
 			Use(false);
 			return true;
 		}
 		else 
 		{
-			owner.A_Print(owner.player.health >= 100 ? "$PBX_MEDPACK_FULL" : failString);
+			owner.A_Print(owner.player.health >= MAX_HEALTH ? "$PBX_MEDPACK_FULL" : failString);
 			return false;
 		}
 	}
@@ -38,7 +40,7 @@ class PBX_HealingBase : PBX_Equipment abstract
 
 	action void HealPlayer()
 	{
-		GiveBody(invoker.mHealAmount,100);
+		GiveBody(invoker.mHealAmount, MAX_HEALTH);
 		EQ_TakeAmmo();
 	}
 

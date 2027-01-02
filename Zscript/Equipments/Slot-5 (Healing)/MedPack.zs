@@ -41,7 +41,7 @@ class PBX_MedPackToken : PBX_HealingBase
 
     action state syringeLoop()
     {
-        if(EQ_GetAmount() >= 1 && PressingUser1() && player.health <= 100)
+        if(EQ_GetAmount() >= 1 && PressingUser1() && player.health < PBX_HealingBase.MAX_HEALTH)
         {
             HealPlayer();
             return resolvestate("HoldSyringe");
@@ -73,12 +73,12 @@ class PBX_MedPackAmmo : PB_Ammo
 	{
 		Scale 1.0;
 		Tag "$PBX_MEDPACK_TAG";
-		Inventory.Amount 100;
-		Inventory.MaxAmount 100;
+		Inventory.Amount PBX_HealingBase.MAX_HEALTH;
+		Inventory.MaxAmount PBX_HealingBase.MAX_HEALTH;
 		Inventory.PickupSound "BACKPCK";
 		Inventory.Icon "SYRIN0";
 		Ammo.BackpackAmount 0;
-		Ammo.BackpackMaxAmount 100;
+		Ammo.BackpackMaxAmount PBX_HealingBase.MAX_HEALTH;
 	}
 	
 	override void PB_SetAmmoSprite()
