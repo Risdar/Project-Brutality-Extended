@@ -247,7 +247,10 @@ class PBX_UpgradeBotHandler : StaticEventHandler
     override void InterfaceProcess(ConsoleEvent e)
     {
         if(e.Name ~== "pbxbot_open")
+        {
+            S_StartSound("inter_perfect", CHAN_AUTO, CHANF_UI);
             Menu.SetMenu('PBX_UpgradeMenu');
+        }
     }
 
     override void NetworkProcess(ConsoleEvent e)
