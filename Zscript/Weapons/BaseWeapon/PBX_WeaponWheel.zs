@@ -100,7 +100,7 @@ mixin class PBX_GenericSpecialWheel
         if(!mWeap) return;
 
         PB_SpecialWheel_Mode PBX_ToggleNVG = new ("PB_SpecialWheel_Mode");
-		PBX_ToggleNVG.img = "GRAPHICS/HiResPickups/Powerups/VISR1.png";
+		PBX_ToggleNVG.img = "graphics/Equipments/NVG/NVGIcon.png";
 		if(mWeap.IsNVGActive()) 
 			PBX_ToggleNVG.Alias = "$PBX_nvgOffWW";
 		else 

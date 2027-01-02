@@ -99,6 +99,7 @@ class PBX_KeyBase : PBX_AnimationBase abstract
         self.KeySound "";
     }
 
+    const KEY_CHAN = 866; // The sound channel
     const ANIMATION_DURATION = 15; // In tics
 
     States
@@ -116,7 +117,7 @@ class PBX_KeyBase : PBX_AnimationBase abstract
             }
             NRKE A 0 A_SetWeaponSpriteEx(invoker.keySprite);
             "####" A 5;
-            "####" B 0 A_StartSound(invoker.keySound, CHAN_AUTO, CHANF_OVERLAP);
+            "####" B 0 A_StartSound(invoker.keySound, KEY_CHAN, CHANF_OVERLAP);
             "####" B 10;
             TNT1 A 0 {
                 bGHOST = false;
