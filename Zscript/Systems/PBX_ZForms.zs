@@ -18,8 +18,9 @@ class PBX_UpgradeBotZFMenu : PBX_ZF_BaseMenu
         list.add(PBX_ZF_Label.create(self, StringTable.Localize("$UPGRADEBOT_CHOOSE"), alignment: PBX_ZF_AlignType_Center));
 
         let handler = PBX_UpgradeBotHandler.Get();
-        if (handler) handler.GetAvailable(players[consoleplayer].mo, choices);
+        if(handler) handler.GetAvailable(players[consoleplayer].mo, choices); // Fill the choices array
 
+        // Draw a button and label for everything in the array
         for (int i = 0; i < choices.Size(); i++)
         {
             String text = GetDefaultByType(choices[i]).GetTag(choices[i].GetClassName());
@@ -40,12 +41,14 @@ class PBX_UpgradeBotZFMenu : PBX_ZF_BaseMenu
         setMainElem(scroller.inPadder(vert: 32.0), PBX_ZF_AlignType_Center);
     }
 
-    private PBX_ZF_BoxTextures MakeBox(String path)
+    private 
+    PBX_ZF_BoxTextures MakeBox(String path)
     {
         return PBX_ZF_BoxTextures.createTexturePixels(path, (7, 7), (14, 14), true, true);
     }
 
-    private void MakeStylers()
+    private 
+    void MakeStylers()
     {
         let dark  = MakeBox("Graphics/PBXUI/BoxDark.png");
         let mid   = MakeBox("Graphics/PBXUI/BoxNormal.png");
@@ -64,10 +67,10 @@ class PBX_UpgradeBotZFMenu : PBX_ZF_BaseMenu
     static void OnUpgradeClicked(PBX_ZF_Button caller)
     {
         let self = PBX_UpgradeBotZFMenu(caller.getMenu());
-        if (!self) return;
+        if(!self) return;
 
         int i = self.buttons.Find(caller);
-        if (i >= self.choices.Size()) return;
+        if(i >= self.choices.Size()) return;
 
         // Sends a signal to the handler to give the ugprade
         EventHandler.SendNetworkEvent("pbxbot_pick:" .. self.choices[i].GetClassName());
@@ -76,9 +79,7 @@ class PBX_UpgradeBotZFMenu : PBX_ZF_BaseMenu
 
     override bool setupFocusIndicator()
     {
-        let box = PBX_ZF_BoxTextures.createTexturePixels(
-            "Graphics/PBXUI/Focus.png", (16, 16), (16, 16), true, true
-        );
+        let box = PBX_ZF_BoxTextures.createTexturePixels("Graphics/PBXUI/Focus.png", (16, 16), (16, 16), true, true);
         setFocusIndicator(PBX_ZF_BoxImage.create(self, box));
         setFocusPriority(PBX_ZF_FocusPriority_JustAboveFocused);
         return true;

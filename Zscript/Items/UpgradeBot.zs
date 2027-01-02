@@ -11,8 +11,6 @@
 // Xaser - Amazing Mod-Swaping Animations from Argent 0.5.3
 // Hexereticdoom - Original version of HXRTC HUD
 
-// Upgrade Bot (keep your original credits block above this line)
-
 class PBX_UpgradeBot : SwitchableDecoration
 {
     bool isUsed;
@@ -62,6 +60,7 @@ class PBX_UpgradeBot : SwitchableDecoration
         return true;
     }
 
+    // Starts the give upgrade process
     void Dispense(Actor user, Class<Inventory> upgradeCls)
     {
         isUsed = true;
@@ -75,7 +74,7 @@ class PBX_UpgradeBot : SwitchableDecoration
     {
         if(!target) return;
         let anim = UpgradeBotAnimation(target.GiveInventoryType("UpgradeBotAnimation"));
-        if(anim) anim.chosenUpgrade = chosenUpgrade;
+        if(anim) anim.chosenUpgrade = chosenUpgrade; // Transfers the chosen upgrade to the animation
     }
 
     States
@@ -91,7 +90,7 @@ class PBX_UpgradeBot : SwitchableDecoration
             "####" A 0 StartAnimation(); // Opens the menu
             "####" ABABABAB 2 BRIGHT;
             "####" CDCDCD 2 BRIGHT;
-            // fallthrough to Death
+            // Fallthrough to Death
         Death:
             PUFF A 0 A_PlaySound("player/cyborg/fist", 3);
             TNT1 A 0 A_SpawnItemEx("PLOFT2", 0, 0, 0, 0, 0, 0, 0, SXF_NOCHECKPOSITION, 0);
@@ -126,21 +125,24 @@ class PBX_UpgradeBot : SwitchableDecoration
     }
 }
 
-// Gather all the avaiable upgrades, and handles all the logic
+// Gather all the avaiable upgrades and handles all the logic
 class PBX_UpgradeBotHandler : StaticEventHandler
 {
-    private Array<Class<Inventory> > cachedUpgrades;
+    private Array<Class<Inventory> > cachedUpgrades; //Inventory since we're going to cast it to different classes
     PBX_UpgradeBot pendingBot[MAXPLAYERS];
 
+    // Only do it once
     override void OnEngineInitialize()
     {
         FillArray();
     }
 
-    private void FillArray()
+    private 
+    void FillArray()
     {
         cachedUpgrades.Clear();
 
+        // This is probably very expensive
         for (int i = 0; i < AllActorClasses.Size(); i++)
         {
             Class<Inventory> cls = (Class<Inventory>)(AllActorClasses[i]);
@@ -149,7 +151,7 @@ class PBX_UpgradeBotHandler : StaticEventHandler
             if(!cls || cls.IsAbstract() || cls == 'PB_UpgradeItem' || cls == 'PB_WeaponBase')
                 continue;
 
-            // PBX_WeaponBase inherits PB_WeaponBase
+            // PBX_WeaponBase already inherits PB_WeaponBase
             if(!(cls is 'PB_UpgradeItem') && !(cls is 'PBX_UpgradeBase') && !(cls is 'PB_WeaponBase'))
                 continue;
 
@@ -159,13 +161,13 @@ class PBX_UpgradeBotHandler : StaticEventHandler
 
             if(cls is 'PBX_WeaponBase')
             {
-                let def = PBX_WeaponBase(GetDefaultByType((Class<PBX_WeaponBase>)(cls)));
+                let def = PBX_WeaponBase(GetDefaultByType(cls));
                 if(!def.PBX_IsAnUpgradeWeapon())
                     continue;
             }
             else if(cls is 'PB_WeaponBase')
             {
-                let def = PB_WeaponBase(GetDefaultByType((Class<PB_WeaponBase>)(cls)));
+                let def = PB_WeaponBase(GetDefaultByType(cls));
                 if(def.DowngradeWeapon == null)
                     continue;
             }
@@ -178,6 +180,14 @@ class PBX_UpgradeBotHandler : StaticEventHandler
 
     clearscope bool IsOwned(PlayerPawn mo, Class<Inventory> upgradeCls)
     {
+        // Check Weapons
+        // Also checks if the weapon is a replacement upgrade
+        if(upgradeCls is 'PB_WeaponBase')
+        {
+            return mo.CountInv(upgradeCls) > 0;
+        }
+
+        // Check Items
         // Items that uses PBX_UpgradeBase doesnt need parallel arrays
         let pbx = (Class<PBX_UpgradeBase>)(upgradeCls);
         if(pbx)
@@ -185,12 +195,6 @@ class PBX_UpgradeBotHandler : StaticEventHandler
             let def = GetDefaultByType(pbx);
             if(def.upgradetoken)
                 return mo.CountInv(def.upgradetoken) > 0;
-        }
-
-        // Also checks if the weapon is straight up an upgrade
-        if(upgradeCls is 'PB_WeaponBase')
-        {
-            return mo.CountInv(upgradeCls) > 0;
         }
 
         // Parallel Arrays, PB Upgrades only
@@ -219,6 +223,7 @@ class PBX_UpgradeBotHandler : StaticEventHandler
         return false;
     }
 
+    // Transfers the cached upgrades into an array
     clearscope void GetAvailable(PlayerPawn mo, out Array<Class<Inventory> > result)
     {
         result.Clear();
@@ -238,7 +243,7 @@ class PBX_UpgradeBotHandler : StaticEventHandler
         return available.Size() > 0;
     }
 
-    // Sent only to the player who used the bot
+    // Open the menu only to the player who used the bot
     override void InterfaceProcess(ConsoleEvent e)
     {
         if(e.Name ~== "pbxbot_open")
@@ -253,20 +258,25 @@ class PBX_UpgradeBotHandler : StaticEventHandler
         if(parts.Size() != 2 || !(parts[0] ~== "pbxbot_pick"))
             return;
 
+        // Reset queue
         let bot = pendingBot[e.Player];
         let mo = players[e.Player].mo;
         pendingBot[e.Player] = null;
 
+        // If the robot is somehow destroyed in the process (how tho)
         if(!bot || !mo || bot.isUsed || bot.health <= 0 || mo.health <= 0)
             return;
 
+        // Final check
         Class<Inventory> upgradeCls = (Class<Inventory>)(parts[1]);
         if(!upgradeCls || cachedUpgrades.Find(upgradeCls) == cachedUpgrades.Size() || IsOwned(mo, upgradeCls))
             return;
 
+        // Give it to the player
         bot.Dispense(mo, upgradeCls);
     }
 
+    // Easy way to get the handler pointer
     static clearscope PBX_UpgradeBotHandler Get()
     {
         return PBX_UpgradeBotHandler(StaticEventHandler.Find('PBX_UpgradeBotHandler'));
