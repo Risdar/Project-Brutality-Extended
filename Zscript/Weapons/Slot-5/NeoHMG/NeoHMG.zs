@@ -48,7 +48,7 @@ class PBX_NeoHMG : PBX_WeaponBase
 //////////////////////////// VARIABLES ////////////////////////////////////////////////////////////////////////////////////
 	// Constants
 	const MAGAZINE_SIZE 		= 80;
-	const SHIELD_MAXCHARGE 		= 120;
+	const SHIELD_MAXCHARGE 		= 200;
 	const HMG_SHIELDLAYER 		= -567;
 	const HMG_SHIELDSOUNDLAYER 	= 234;
 	const HMG_SHIELDSOUNDLAYER2 = 233;
@@ -70,6 +70,8 @@ class PBX_NeoHMG : PBX_WeaponBase
 	int mShieldRechargeTimer;
 	int mShieldFrame;
 	int mShieldDrain;
+
+	const SHIELD_NAME = "HMGShield"; // Just so I can easily change the name later
 
 	// Shield Values
 	const SHIELD_PROTECTION_MULTIPLIER = 1;   // How many shield charges are consumed per point of damage (Multiplier)
@@ -139,6 +141,7 @@ class PBX_NeoHMG : PBX_WeaponBase
 				// So you can still fire even when the shield is up
 				if(PressingFire() && PressingAltfire() && CountInv(invoker.ammotype2) > 0)
 					return resolvestate("Fire");
+
 				return A_DoPBWeaponAction(); 
 			}
 			loop;
@@ -186,7 +189,7 @@ class PBX_NeoHMG : PBX_WeaponBase
 
 		HMGShieldBash:
 			PSHL E 0 {
-				if(countinv("HMGShield") <= 0)
+				if(HMG_CountShield() <= 0)
 				{
 					return resolvestate("HMGShieldBreak");
 				}
@@ -195,7 +198,7 @@ class PBX_NeoHMG : PBX_WeaponBase
 			}
 		HMGShield:
 			TNT1 A 0 {
-				if(countinv("HMGShield") <= 0)
+				if(HMG_CountShield() <= 0)
 				{
 					return resolvestate("HMGShieldBreak");
 				}
@@ -242,7 +245,7 @@ class PBX_NeoHMG : PBX_WeaponBase
 			TNT1 A 0 {
 				A_StartSound("PLSULT", CHAN_WEAPON, CHANF_OVERLAP);
 				A_SetBlend("Blue", 0.6, 12);	
-				HMGSpawnStunBomb();
+				HMG_SpawnStunBomb();
 				A_FireShieldParticles();
 				PB_SetOverheat(0);
 			}
@@ -258,6 +261,7 @@ class PBX_NeoHMG : PBX_WeaponBase
             TNT1 A 0 {
 				A_ZoomFactor(1.0);
 				A_WeaponOffset(0,32);
+				HMG_DisableShield();
 			}
 			TNT1 A 0 PB_checkReload("RaiseFromEmpty", null, null, "Ready","Ready",MAGAZINE_SIZE,1);
 			HG0R ABCDE 1 setMagSprite("HG0R","XHR4","XHR3","XHR2","XHR1");
@@ -329,22 +333,27 @@ class PBX_NeoHMG : PBX_WeaponBase
 		
 //////////////////////////// FLASH STATES ////////////////////////////////////////////////////////////////////////////////////
 		FlashPunching:
+			TNT1 A 0 HMG_DisableShield();
 			HG0K ABCDEFGHFEDCBA 1;
 			goto Ready3;
 		
 		FlashKicking:
+			TNT1 A 0 HMG_DisableShield();
 			HG0K ABCDEFGHHFEDCBA 1;
 			goto Ready3;
 			
 		FlashAirKicking:
+			TNT1 A 0 HMG_DisableShield();
 			HG0K ABCDEFGHHHFEDCBA 1;
 			goto Ready3;
 			
 		FlashSlideKicking:
+			TNT1 A 0 HMG_DisableShield();
 			HG0K ABCDEFGHHHHHHHHHHHHHGFEDCBA 1;
 			goto Ready3;
 			
 		FlashSlideKickingStop:
+			TNT1 A 0 HMG_DisableShield();
 			HG0K GFEDCBA 1;
 			goto Ready3;
 		
