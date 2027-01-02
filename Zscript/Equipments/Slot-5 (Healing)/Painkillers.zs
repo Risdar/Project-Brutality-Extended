@@ -35,12 +35,18 @@ class PBX_PainkillerToken : PBX_Equipment
 		Inventory.Icon "PA1NKICO";
 		PB_Equipment.AmmoType "PBX_PainkillerAmmo";
 		PB_Equipment.SelectString "$PBX_PAINKILLER_WHEEL";
-		PB_Equipment.SelectSound "PEELZ";
+		PB_Equipment.SelectSound "misc/N_HP_pickup";
 		PB_Equipment.FailString "$PBX_PAINKILLER_OUT";
 		PB_Equipment.FontColor "Blue";
 	}
 
-	const DMG_REDUCTION_DURATION = 12 * TICRATE;
+	const DMG_REDUCTION_DURATION = 12; // In Seconds
+
+	override void PostBeginPlay()
+	{
+		Super.PostBeginPlay();
+		selectString = String.Format(StringTable.Localize(selectString), DMG_REDUCTION_DURATION);
+	}
 	
 	States 
     {
@@ -54,7 +60,7 @@ class PBX_PainkillerToken : PBX_Equipment
                 if(pwr)
                 {
 					// pwr.Colormap = -1;
-                    pwr.EffectTics = DMG_REDUCTION_DURATION; 
+                    pwr.EffectTics = DMG_REDUCTION_DURATION * TICRATE; 
                     pwr.Damagefactor = 0.9;
                     EQ_TakeAmmo();
                 }

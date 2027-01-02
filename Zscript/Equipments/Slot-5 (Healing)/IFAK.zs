@@ -39,7 +39,13 @@ class PBX_IFAKToken : PBX_HealingBase
 		PB_Equipment.SelectSound "ZIPPER";
 		PB_Equipment.FailString "$PBX_IFAK_OUT";
 		PB_Equipment.FontColor "Blue";
-        PBX_HealingBase.HealAmount 25;
+        PBX_HealingBase.HealAmount 30;
+	}
+
+	override void PostBeginPlay()
+	{
+		Super.PostBeginPlay();
+		selectString = String.Format(StringTable.Localize(selectString), mHealAmount);
 	}
 
 	States 

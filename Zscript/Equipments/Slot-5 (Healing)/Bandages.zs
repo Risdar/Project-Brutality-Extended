@@ -44,6 +44,12 @@ class PBX_BandagesToken : PBX_HealingBase
 	
 	const BANDAGE_LAYER = 433;
 
+	override void PostBeginPlay()
+	{
+		Super.PostBeginPlay();
+		selectString = String.Format(StringTable.Localize(selectString), mHealAmount);
+	}
+
 	States 
     {
         UseEquipment:

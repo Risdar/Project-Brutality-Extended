@@ -41,8 +41,14 @@ class PBX_StimpackToken : PBX_Equipment
 		PB_Equipment.FontColor "Cyan";
 	}
 
-    const REGEN_DURATION = 15 * TICRATE; // In Seconds
+    const REGEN_DURATION = 15; // In Seconds
     const HEAL_AMOUNT = 2;
+
+	override void PostBeginPlay()
+	{
+		Super.PostBeginPlay();
+		selectString = String.Format(StringTable.Localize(selectString), REGEN_DURATION);
+	}
 
     override bool UseEquipment() 
 	{
@@ -68,7 +74,7 @@ class PBX_StimpackToken : PBX_Equipment
                 let pwr = Powerup(GiveInventoryType("PBX_PowerRegeneration"));
                 if(pwr)
                 {
-                    pwr.EffectTics = REGEN_DURATION; 
+                    pwr.EffectTics = REGEN_DURATION * TICRATE; 
                     pwr.Strength = HEAL_AMOUNT;
                     EQ_TakeAmmo();
                 }
