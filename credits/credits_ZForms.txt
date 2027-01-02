@@ -1,0 +1,7 @@
+ZForms by Gutawer
+(https://gitlab.com/Gutawer/uzdoom-zforms)
+
+Acknowledgements
+phantombeta as original co-creator for the project.
+Nash on the ZDoom Forums for inspiring me to start this on the ZDoom Discord.
+Nash, The Zombie Killer and phantombeta on ZDoom Forums for pitching in implementation ideas on the ZDoom Discord.

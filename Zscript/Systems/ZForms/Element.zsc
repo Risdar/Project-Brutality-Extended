@@ -1,0 +1,2333 @@
+/// The shared state between all elements in an element tree.
+class PBX_ZF_ElementTreeGlobal {
+	/// The virtual ZForms screen size.
+	Vector2 baseScreenSize;
+
+	/// Whether menu events should currently be asked for.
+	///
+	/// This is mainly used by elements like [`ZF_TextInput`] which need `UiEvent`s instead of
+	/// `MenuEvent`s for some things when active.
+	bool blockMenuEvent;
+
+	/// The root element of the element tree.
+	PBX_ZF_Element root;
+	/// The element which is currently hover blocking.
+	PBX_ZF_Element hoverBlock;
+
+	/// The element which is currently being focused on.
+	PBX_ZF_Element focus;
+	/// The element used for drawing the focus indicator.
+	PBX_ZF_Element focusIndicator;
+	/// The priority of the focus indicator, i.e. where it draws.
+	PBX_ZF_FocusPriority focusPriority;
+
+	/// The current mouse position.
+	Vector2 mousePos;
+
+	/// Whether the element tree should have mouse events called again next opportunity.
+	bool needsMouseUpdate;
+
+	/// ?doc: hidden
+	uint sceneDepth;
+	/// ?doc: hidden
+	Shape2D quad;
+	/// ?doc: hidden
+	PBX_ZF_GM_Matrix3S rootToScreen;
+
+	/// ?doc: hidden
+	uint curId;
+
+	/// Whether the menu is in "debug mode", where more info is given for menu developers.
+	bool debug;
+
+	/// Whether transitions are disabled.
+	bool noTransitions;
+
+	/// ?doc: hidden
+	PBX_ZF_HandlerCommandQueue commandQueue;
+}
+
+/// Navigation events, caused by buttons on the keyboard and gamepads.
+enum PBX_ZF_NavEventType {
+	/// Typically caused by the left arrow key, left d-pad, left stick, etc.
+	PBX_ZF_NavEventType_Left,
+	/// Typically caused by the right arrow key, right d-pad, right stick, etc.
+	PBX_ZF_NavEventType_Right,
+	/// Typically caused by the up arrow key, up d-pad, up stick, etc.
+	PBX_ZF_NavEventType_Up,
+	/// Typically caused by the down arrow key, down d-pad, down stick, etc.
+	PBX_ZF_NavEventType_Down,
+
+	/// Typically caused by the tab key.
+	PBX_ZF_NavEventType_Tab,
+	/// Typically caused by the tab key when shift is held.
+	PBX_ZF_NavEventType_ShiftTab,
+
+	// not used for focus changing beyond this point
+
+	/// How many of the navigation events are used for changing the focus of elements.
+	PBX_ZF_NavEventType_FocusChangeCount,
+
+	/// Typically caused by the Page Up key.
+	PBX_ZF_NavEventType_PageUp = PBX_ZF_NavEventType_FocusChangeCount,
+	/// Typically caused by the Page Down key.
+	PBX_ZF_NavEventType_PageDown,
+
+	/// Typically caused by the Enter key, A button, etc.
+	PBX_ZF_NavEventType_Confirm,
+	/// Typically caused by the Escape key, B button, etc.
+	PBX_ZF_NavEventType_Deny
+}
+
+/// Various ways element parts can be aligned.
+enum PBX_ZF_AlignType {
+	/// Aligns to the left side of the element.
+	PBX_ZF_AlignType_Left    = 1,
+	/// Aligns to the horizontal center of the element.
+	PBX_ZF_AlignType_HCenter = 2,
+	/// Aligns to the right side of the element.
+	PBX_ZF_AlignType_Right   = 3,
+
+	/// Aligns to the top side of the element.
+	PBX_ZF_AlignType_Top     = 1 << 4,
+	/// Aligns to the vertical center of the element.
+	PBX_ZF_AlignType_VCenter = 2 << 4,
+	/// Aligns to the bottom side of the element.
+	PBX_ZF_AlignType_Bottom  = 3 << 4,
+
+	/// Aligns to the top left corner of the element.
+	PBX_ZF_AlignType_TopLeft   = PBX_ZF_AlignType_Top | PBX_ZF_AlignType_Left,
+	/// Aligns to the top side and horizontal center of the element.
+	PBX_ZF_AlignType_TopCenter = PBX_ZF_AlignType_Top | PBX_ZF_AlignType_HCenter,
+	/// Aligns to the top right corner of the element.
+	PBX_ZF_AlignType_TopRight  = PBX_ZF_AlignType_Top | PBX_ZF_AlignType_Right,
+
+	/// Aligns to the vertical center and left side of the element.
+	PBX_ZF_AlignType_CenterLeft  = PBX_ZF_AlignType_VCenter | PBX_ZF_AlignType_Left,
+	/// Aligns to the center on both axes of the element.
+	PBX_ZF_AlignType_Center      = PBX_ZF_AlignType_VCenter | PBX_ZF_AlignType_HCenter,
+	/// Aligns to the vertical center and right side of the element.
+	PBX_ZF_AlignType_CenterRight = PBX_ZF_AlignType_VCenter | PBX_ZF_AlignType_Right,
+
+	/// Aligns to the bottom left corner of the element.
+	PBX_ZF_AlignType_BottomLeft   = PBX_ZF_AlignType_Bottom | PBX_ZF_AlignType_Left,
+	/// Aligns to the bottom side and horizontal center of the element.
+	PBX_ZF_AlignType_BottomCenter = PBX_ZF_AlignType_Bottom | PBX_ZF_AlignType_HCenter,
+	/// Aligns to the bottom right corner of the element.
+	PBX_ZF_AlignType_BottomRight  = PBX_ZF_AlignType_Bottom | PBX_ZF_AlignType_Right,
+}
+
+/// The transform used on a [`ZF_Element`].
+///
+/// Each element has one of these.
+class PBX_ZF_ElementTransform ui {
+	private PBX_ZF_Element elem;
+	private PBX_ZF_GM_Matrix3 matrix;
+
+	/// Returns whether the transform has a matrix component.
+	bool hasMatrix() {
+		return self.matrix != NULL;
+	}
+	/// Gets the matrix as a struct, putting it into `ret`.
+	void getMatrixStruct(PBX_ZF_GM_Matrix3S ret) {
+		self.matrix.mat.cloneTo(ret);
+	}
+	/// Gets the matrix as an object, cloning it.
+	PBX_ZF_GM_Matrix3 getMatrixObject() {
+		return (self.matrix != NULL) ? self.matrix.clone() : NULL;
+	}
+	/// Sets the matrix from a struct, creating an object for it if one doesn't exist.
+	void setMatrixStruct(PBX_ZF_GM_Matrix3S matrix) {
+		if (self.matrix == NULL) {
+			self.matrix = PBX_ZF_GM_Matrix3.create();
+		}
+		matrix.cloneTo(self.matrix.mat);
+		self.elem.requestTransformChange();
+	}
+	/// Sets the matrix back to `null`.
+	void unsetMatrix() {
+		self.matrix = NULL;
+		self.elem.requestTransformChange();
+	}
+	/// Sets the matrix from an object, cloning it.
+	void setMatrixObject(PBX_ZF_GM_Matrix3 matrix) {
+		if (matrix != NULL) {
+			if (self.matrix == NULL) {
+				self.matrix = PBX_ZF_GM_Matrix3.create();
+			}
+			matrix.mat.cloneTo(self.matrix.mat);
+		} else {
+			self.matrix = NULL;
+		}
+		self.elem.requestTransformChange();
+	}
+
+	private Vector2 translation;
+	/// Returns the transform's translation vector.
+	Vector2 getTranslation() { return self.translation; }
+	/// Returns the transform's X translation.
+	double getTranslationX() { return self.translation.x; }
+	/// Returns the transform's Y translation.
+	double getTranslationY() { return self.translation.y; }
+	/// Sets the transform's translation.
+	void setTranslation(Vector2 translation) {
+		self.translation = translation;
+		self.elem.requestTransformChange();
+	}
+	/// Sets the transform's X translation.
+	void setTranslationX(double translationX) {
+		self.translation.x = translationX;
+		self.elem.requestTransformChange();
+	}
+	/// Sets the transform's Y translation.
+	void setTranslationY(double translationY) {
+		self.translation.y = translationY;
+		self.elem.requestTransformChange();
+	}
+
+	private double angle;
+	/// Returns the transform's angle.
+	double getAngle() {
+		return self.angle;
+	}
+	/// Sets the transform's angle.
+	void setAngle(double angle) {
+		self.angle = angle;
+		self.elem.requestTransformChange();
+	}
+
+	private Vector2 scale;
+	/// Returns the transform's scale in each axis as a vector.
+	Vector2 getScale() { return self.scale; }
+	/// Returns the transform's X scale.
+	double getScaleX() { return self.scale.x; }
+	/// Returns the transform's Y scale.
+	double getScaleY() { return self.scale.y; }
+	/// Sets the transform's scale in each axis as a vector.
+	void setScale(Vector2 scale) {
+		self.scale = scale;
+		self.elem.requestTransformChange();
+	}
+	/// Sets the transform's X scale.
+	void setScaleX(double scaleX) {
+		self.scale.x = scaleX;
+		self.elem.requestTransformChange();
+	}
+	/// Sets the transform's Y scale.
+	void setScaleY(double scaleY) {
+		self.scale.y = scaleY;
+		self.elem.requestTransformChange();
+	}
+
+	private Vector2 origin;
+	/// Returns the origin used for transforms, normalized by element size.
+	Vector2 getOrigin() { return self.origin; }
+	/// Returns the X value of the origin used for transforms, normalized by element size.
+	double getOriginX() { return self.origin.x; }
+	/// Returns the Y value of the origin used for transforms, normalized by element size.
+	double getOriginY() { return self.origin.y; }
+	/// Sets the origin used for transforms, normalized by element size.
+	///
+	/// See [`setOriginX`] and [`setOriginY`] for more details on value specifics.
+	void setOrigin(Vector2 origin) {
+		self.origin = origin;
+		self.elem.requestTransformChange();
+	}
+	/// Sets the X value of the origin used for transforms, normalized by element size.
+	///
+	/// `0.0` means left, `0.5` means center, `1.0` means right.
+	void setOriginX(double originX) {
+		self.origin.x = originX;
+		self.elem.requestTransformChange();
+	}
+	/// Sets the Y value of the origin used for transforms, normalized by element size.
+	///
+	/// `0.0` means top, `0.5` means center, `1.0` means bottom.
+	void setOriginY(double originY) {
+		self.origin.y = originY;
+		self.elem.requestTransformChange();
+	}
+
+	/// Creates an element transform.
+	///
+	/// The returned transform does nothing, but its origin is set to `(0.5, 0.5)` i.e. centered.
+	static PBX_ZF_ElementTransform create(PBX_ZF_Element elem) {
+		let ret = new();
+		ret.elem = elem;
+		ret.translation = (0.0, 0.0);
+		ret.angle = 0.0;
+		ret.scale = (1.0, 1.0);
+		ret.origin = (0.5, 0.5);
+		return ret;
+	}
+
+	/// ?doc: hidden
+	void applyToRawTransform(PBX_ZF_GM_Matrix3S rawTransform, PBX_ZF_GM_Matrix3S ret) {
+		PBX_ZF_GM_Matrix3S tmp;
+		let elemSize = self.elem.getSize();
+		let s = self.elem.getLayoutScale();
+		let origin = (self.origin.x * elemSize.x * s.x, self.origin.y * elemSize.y * s.y);
+		if (origin != (0.0, 0.0)) {
+			PBX_ZF_GM_Matrix3S t; PBX_ZF_GM_Matrix3S.translate(origin, t);
+			rawTransform.multiplyMatrix(t, ret);
+		}
+		if (self.matrix != NULL) {
+			ret.multiplyMatrix(self.matrix.mat, tmp);
+			tmp.cloneTo(ret);
+		}
+		if (self.translation != (0.0, 0.0)) {
+			PBX_ZF_GM_Matrix3S t; PBX_ZF_GM_Matrix3S.translate(self.translation, t);
+			ret.multiplyMatrix(t, tmp);
+			tmp.cloneTo(ret);
+		}
+		if (self.angle != 0.0) {
+			PBX_ZF_GM_Matrix3S r; PBX_ZF_GM_Matrix3S.rotate(self.angle, r);
+			ret.multiplyMatrix(r, tmp);
+			tmp.cloneTo(ret);
+		}
+		if (self.scale != (1.0, 1.0)) {
+			PBX_ZF_GM_Matrix3S s; PBX_ZF_GM_Matrix3S.scale(self.scale, s);
+			ret.multiplyMatrix(s, tmp);
+			tmp.cloneTo(ret);
+		}
+		if (origin != (0.0, 0.0)) {
+			PBX_ZF_GM_Matrix3S t; PBX_ZF_GM_Matrix3S.translate(-origin, t);
+			ret.multiplyMatrix(t, tmp);
+			tmp.cloneTo(ret);
+		}
+	}
+}
+
+/// A class that serves as a proxy for an actual ZForms element, ensuring you can't easily access
+/// non-layout-related values during layout calculations.
+class PBX_ZF_ElementLayoutProxy ui {
+	private PBX_ZF_Element elem;
+	private bool madeSubProxies;
+	private Array<PBX_ZF_ElementLayoutProxy> subProxies;
+
+	private void ensureSubProxies() {
+		if (!self.madeSubProxies) {
+			self.elem.makeLayoutProxies(self.subProxies);
+			self.madeSubProxies = true;
+		}
+	}
+
+	private void ensureCustomCache() {
+		if (!self.elem.madeCustomLayoutCache()) {
+			self.elem.makeCustomLayoutCacheWrapper(self.subProxies);
+		}
+	}
+
+	/// Returns the element's layout priority.
+	///
+	/// See [`ZF_Element.getLayoutPriority`].
+	int layoutPriority() {
+		return self.elem.getLayoutPriority();
+	}
+	/// Returns storage of class `c` for the element.
+	///
+	/// See [`ZF_Element.storage`]. This can be used to associate layout-specific
+	/// data (probably caches) with elements.
+	Object storage(Class<Object> c) {
+		return self.elem.storage(c);
+	}
+	
+	/// Asks the element for its size, given the proposal `proposal`.
+	///
+	/// Notably, this function handles caching automatically. If there
+	/// is a usable response to the same proposal from last frame,
+	/// it is returned without layout calculation being needed.
+	///
+	/// In the future this caching mechanism may take advantage of
+	/// certain known elements having simple behaviours, but it currently
+	/// doesn't.
+	Vector2 sizeFromProposal(PBX_ZF_SizeProposal proposal) {
+		let [cached, cachedResult] = self.elem.sizeFromProposalCached(proposal);
+		if (cached) {
+			return cachedResult;
+		} else {
+			self.ensureSubProxies();
+			self.ensureCustomCache();
+			return self.elem.sizeFromProposalWrapper(proposal, self.subProxies);
+		}
+	}
+	/// Asks the element to place itself at position `position` using proposal `proposal`.
+	///
+	/// `layoutScale` is used to call `setLayoutScale` on the element, and adds extra scaling that,
+	/// as the name implies, is meant to be layout-system aware.
+	///
+	/// This handles caching if applicable.
+	void place(Vector2 position, PBX_ZF_SizeProposal proposal, Vector2 layoutScale = (1, 1)) {
+		self.elem.placeAtLayoutPos(position);
+		self.elem.setLayoutScale(layoutScale);
+		if (!self.elem.placeSubElementsCached(proposal)) {
+			self.ensureSubProxies();
+			self.ensureCustomCache();
+			self.elem.placeSubElementsWrapper(proposal, self.subProxies);
+		}
+	}
+
+	/// Makes an element layout proxy.
+	///
+	/// This should only really be called by custom elements that have child elements that aren't [`ZF_ElementContainer`] children.
+	static PBX_ZF_ElementLayoutProxy create(PBX_ZF_Element elem) {
+		let ret = new();
+		ret.elem = elem;
+		ret.elem.updateAgesAndEvictLayoutCache();
+		return ret;
+	}
+}
+
+/// Which axis the proposal is intended for.
+enum PBX_ZF_ProposalAxis {
+	/// There's no real "intended" axis of the proposal, it's just a proposal.
+	PBX_ZF_ProposalAxis_Neither,
+	/// The proposal is being used in horizontal layout.
+	PBX_ZF_ProposalAxis_Horizontal,
+	/// The proposal is being used in vertical layout.
+	PBX_ZF_ProposalAxis_Vertical
+}
+/// A struct used when laying elements out.
+///
+/// This is pretty much the key to the entire layout system.
+///
+/// Every frame where layout is needed, elements are given the chance to react to a size proposal,
+/// and decide how big to be based on that proposal. Elements ultimately get the final say
+/// on their size, so the proposal can be seen as a suggestion. The root element is always proposed
+/// to be an unspecified size, and since it is always a [`ZF_Sizer`], it will then propose the screen
+/// size to its child.
+///
+/// When an element has decided its size, it is later asked to place its child elements,
+/// and again gets access to the proposal when doing this.
+struct PBX_ZF_SizeProposal {
+	/// The width of the proposal is unspecified.
+	///
+	/// Basically this is like explicitly saying "I don't care what width you are".
+	bool widthUnspecified;
+	/// The height of the proposal is unspecified.
+	///
+	/// Basically this is like explicitly saying "I don't care what height you are".
+	bool heightUnspecified;
+	/// The proposed width, as long as [`widthUnspecified`] is `false`.
+	double width;
+	/// The proposed height, as long as [`heightUnspecified`] is `false`.
+	double height;
+	/// The axis for this proposal, if there is a relevant one.
+	PBX_ZF_ProposalAxis axis;
+
+	/// Convenience method for turning this proposal into an explicit size
+	/// by replacing unspecified values with defaults.
+	Vector2 replacingUnspecifiedBy(double byWidth, double byHeight) {
+		return (
+			self.widthUnspecified ? byWidth : self.width,
+			self.heightUnspecified ? byHeight : self.height
+		);
+	}
+
+	/// Changes this proposal to be identical to `from`.
+	void copyFrom(PBX_ZF_SizeProposal from) {
+		self.widthUnspecified = from.widthUnspecified;
+		self.heightUnspecified = from.heightUnspecified;
+		self.width = from.width;
+		self.height = from.height;
+		self.axis = from.axis;
+	}
+
+	/// Zeros out this proposal.
+	///
+	/// Width and height are both specified and `0`, and the axis is [`ZF_ProposalAxis_Neither`].
+	void makeZero() {
+		self.widthUnspecified = false;
+		self.heightUnspecified = false;
+		self.width = 0.0;
+		self.height = 0.0;
+		self.axis = PBX_ZF_ProposalAxis_Neither;
+	}
+
+	/// Makes this proposal infinite, which is basically like asking the child element
+	/// what the maximum size it can be is.
+	///
+	/// Width and height are both specified and `double.INFINITY`, and the axis is [`ZF_ProposalAxis_Neither`].
+	void makeInfinity() {
+		self.widthUnspecified = false;
+		self.heightUnspecified = false;
+		self.width = double.INFINITY;
+		self.height = double.INFINITY;
+		self.axis = PBX_ZF_ProposalAxis_Neither;
+	}
+
+	/// Makes this proposal unspecified.
+	///
+	/// Width and height are both unspecified, and the axis is [`ZF_ProposalAxis_Neither`].
+	void makeUnspecified() {
+		self.widthUnspecified = true;
+		self.heightUnspecified = true;
+		self.width = 0.0;
+		self.height = 0.0;
+		self.axis = PBX_ZF_ProposalAxis_Neither;
+	}
+
+	/// Returns whether this proposal is equal to another one.
+	bool eq(PBX_ZF_SizeProposal other) {
+		return (
+			self.widthUnspecified == other.widthUnspecified
+			&& self.heightUnspecified == other.heightUnspecified
+			&& self.width == other.width
+			&& self.height == other.height
+			&& self.axis == other.axis
+		);
+	}
+}
+/// A class wrapper around [`ZF_SizeProposal`]s.
+class PBX_ZF_SizeProposalClass {
+	/// The size proposal.
+	PBX_ZF_SizeProposal p;
+}
+
+/// ?doc: hidden
+struct PBX_ZF_LayoutCache {
+	private Array<bool> propWidthUnspecifieds;
+	private Array<bool> propHeightUnspecifieds;
+	private Array<double> propWidths;
+	private Array<double> propHeights;
+	private Array<PBX_ZF_ProposalAxis> propAxes;
+	private Array<double> responseWidths;
+	private Array<double> responseHeights;
+	private Array<uint8> ages;
+
+	private bool hasLastPlaceProposal;
+	private PBX_ZF_SizeProposal lastPlaceProposal;
+
+	bool hasMadeCustomCache;
+
+	int size() {
+		return propWidthUnspecifieds.size();
+	}
+
+	void clear() {
+		self.propWidthUnspecifieds.clear();
+		self.propHeightUnspecifieds.clear();
+		self.propWidths.clear();
+		self.propHeights.clear();
+		self.propAxes.clear();
+		self.responseWidths.clear();
+		self.responseHeights.clear();
+		self.ages.clear();
+		self.hasLastPlaceProposal = false;
+		self.hasMadeCustomCache = false;
+	}
+
+	void propAtIndex(PBX_ZF_SizeProposal ret, int index) {
+		ret.widthUnspecified = self.propWidthUnspecifieds[index];
+		ret.heightUnspecified = self.propHeightUnspecifieds[index];
+		ret.width = self.propWidths[index];
+		ret.height = self.propHeights[index];
+		ret.axis = self.propAxes[index];
+	}
+	Vector2 responseAtIndex(int index) {
+		return (self.responseWidths[index], self.responseHeights[index]);
+	}
+	void resetAge(int index) {
+		self.ages[index] = 0;
+	}
+
+	void setLastPlaceProposal(PBX_ZF_SizeProposal proposal) {
+		self.hasLastPlaceProposal = true;
+		self.lastPlaceProposal.copyFrom(proposal);
+	}
+	bool wasLastPlaceProposal(PBX_ZF_SizeProposal proposal) {
+		return self.hasLastPlaceProposal && self.lastPlaceProposal.eq(proposal);
+	}
+
+	void addEntry(PBX_ZF_SizeProposal proposal, Vector2 response) {
+		self.propWidthUnspecifieds.push(proposal.widthUnspecified);
+		self.propHeightUnspecifieds.push(proposal.heightUnspecified);
+		self.propWidths.push(proposal.width);
+		self.propHeights.push(proposal.height);
+		self.propAxes.push(proposal.axis);
+		self.responseWidths.push(response.x);
+		self.responseHeights.push(response.y);
+		self.ages.push(0);
+	}
+
+	void updateAgesAndEvict() {
+		for (let i = self.ages.size() - 1; i >= 0; i--) {
+			self.ages[i] += 1;
+			if (self.ages[i] > 1) {
+				self.propWidthUnspecifieds.delete(i);
+				self.propHeightUnspecifieds.delete(i);
+				self.propWidths.delete(i);
+				self.propHeights.delete(i);
+				self.propAxes.delete(i);
+				self.responseWidths.delete(i);
+				self.responseHeights.delete(i);
+				self.ages.delete(i);
+			}
+		}
+	}
+}
+
+/// The base element class, of which all others are derived from.
+///
+/// Creating this isn't useful on its own unless you intend to create a custom element.
+///
+/// # Properties
+///
+/// | Property | Getter | Setter |
+/// |---|---|---|
+/// | `rawPosX` | [`getPosX()`](getPosX) | [`setRawPosX()`](setRawPosX) |
+/// | `rawPosY` | [`getPosY()`](getPosY) | [`setRawPosY()`](setRawPosY) |
+/// | `rawWidth` | [`getWidth()`](getWidth) | [`setRawWidth()`](setRawWidth) |
+/// | `rawHeight` | [`getHeight()`](getHeight) | [`setRawHeight()`](setRawHeight) |
+/// | `clipPosX` | [`getClipPosX()`](getClipPosX) | [`setClipPosX()`](setClipPosX) |
+/// | `clipPosY` | [`getClipPosY()`](getClipPosY) | [`setClipPosY()`](setClipPosY) |
+/// | `clipWidth` | [`getClipWidth()`](getClipWidth) | [`setClipWidth()`](setClipWidth) |
+/// | `clipHeight` | [`getClipHeight()`](getClipHeight) | [`setClipHeight()`](setClipHeight) |
+/// | `alpha` | [`getAlpha()`](getAlpha) | [`setAlpha()`](setAlpha) |
+/// | `transformTranslationX` | [`getTransform().getTranslationX()`](ZF_ElementTransform.getTranslationX) | [`getTransform().setTranslationX()`](ZF_ElementTransform.setTranslationX) |
+/// | `transformTranslationY` | [`getTransform().getTranslationY()`](ZF_ElementTransform.getTranslationY) | [`getTransform().setTranslationY()`](ZF_ElementTransform.setTranslationY) |
+/// | `transformAngle` | [`getTransform().getAngle()`](ZF_ElementTransform.getAngle) | [`getTransform().setAngle()`](ZF_ElementTransform.setAngle) |
+/// | `transformScaleX` | [`getTransform().getScaleX()`](ZF_ElementTransform.getScaleX) | [`getTransform().setScaleX()`](ZF_ElementTransform.setScaleX) |
+/// | `transformScaleY` | [`getTransform().getScaleY()`](ZF_ElementTransform.getScaleY) | [`getTransform().setScaleY()`](ZF_ElementTransform.setScaleY) |
+/// | `transformOriginX` | [`getTransform().getOriginX()`](ZF_ElementTransform.getOriginX) | [`getTransform().setOriginX()`](ZF_ElementTransform.setOriginX) |
+/// | `transformOriginY` | [`getTransform().getOriginY()`](ZF_ElementTransform.getOriginY) | [`getTransform().setOriginY()`](ZF_ElementTransform.setOriginY) |
+///
+/// # Events
+///
+/// This element uses the event [`onHoverChange`].
+class PBX_ZF_Element : PBX_ZF_PropertyHolder ui {
+	/// The element above this one in the element tree.
+	protected PBX_ZF_Element master;
+	/// Gets the element above this one in the element tree.
+	PBX_ZF_Element getMaster() {
+		return self.master;
+	}
+
+	private String elemName;
+	private bool useParentName;
+	/// Set's this element's name, which can be used especially for debugging by retrieving later
+	/// with [`getName`].
+	///
+	/// There is no requirement for element names to be unique.
+	///
+	/// The default name for an element is based on its class name and potentially the name
+	/// of its parent element.
+	void setName(String elemName) {
+		self.elemName = elemName;
+	}
+	/// A version of [`setName`] which also returns the element, for method chaining.
+	PBX_ZF_Element withName(String elemName) {
+		self.elemName = elemName;
+		return self;
+	}
+	/// Sets whether the element includes the name of its parent in its own name.
+	void setUseParentName(bool useParentName) {
+		self.useParentName = useParentName;
+	}
+	/// Gets this element's name.
+	///
+	/// Note that `elem.withName(name).getName() != name` in general as names can
+	/// include the parent name.
+	String getName() {
+		let ret = "";
+		if (self.useParentName || (self.elemName == "" && self.master != NULL)) {
+			ret = self.master.getName() .. ".";
+		}
+		return ret .. ((self.elemName == "") ? String.format("<%s>", self.getClassName()) : self.elemName);
+	}
+
+	/// ?doc: hidden
+	protected PBX_ZF_ElementTreeGlobal globalStore;
+	/// The menu this element was made for.
+	protected PBX_ZF_BaseMenu menu;
+	/// Returns the menu this element was made for.
+	PBX_ZF_BaseMenu getMenu() { return self.menu; }
+	/// The element's unique identifier.
+	protected uint id;
+	/// Returns a menu-globally unique ID number for this element.
+	///
+	/// You shouldn't assume that this follows any patterns, as this is
+	/// treated purely as a way to distinguish elements for use cases like
+	/// `Map`s.
+	uint getId() { return self.id; }
+	/// Sets up an element's basic properties to link to the creating menu.
+	///
+	/// Almost any element should be calling this on creation, and not calling it
+	/// again.
+	protected void setupFromMenu(PBX_ZF_BaseMenu menu) {
+		self.menu = menu;
+		self.globalStore = menu.getGlobalStore();
+		self.id = self.globalStore.curId;
+		self.globalStore.curId += 1u;
+		if (self.menu.defaults.boxTransitionTime > 0.0) {
+			self.addBoxTransition(self.menu.defaults.easer, self.menu.defaults.boxTransitionTime);
+		}
+		if (self.menu.defaults.alphaTransitionTime > 0.0) {
+			self.addTransition('alpha', self.menu.defaults.easer, self.menu.defaults.alphaTransitionTime);
+		}
+		self.uninitialized.insert('rawWidth', true);
+		self.uninitialized.insert('rawHeight', true);
+		self.uninitialized.insert('rawPosX', true);
+		self.uninitialized.insert('rawPosY', true);
+
+		self.layoutScale = (1, 1);
+	}
+
+	/// Makes a mouse state update happen as soon as the next opportunity for it.
+	///
+	/// This exists because in ZForms, elements are only informed of mouse events when the mouse
+	/// moves, or when something happens that would cause elements to need to re-check their
+	/// collision with the mouse. An example of this is when an element gets shown or hidden, as
+	/// elements can block other elements mouse-wise.
+	///
+	/// This should be used pretty sparingly as most of the use cases are in ZForms itself but if
+	/// an element has particularly weird collision properties it can be justified to call.
+	protected void requestMouseUpdate() {
+		let s = getGlobalStore();
+		if (s != NULL) {
+			s.needsMouseUpdate = true;
+		}
+	}
+
+	/// Puts the command `command` into the global store's command queue,
+	/// to be executed soon.
+	protected void queueCommand(PBX_ZF_HandlerCommand command) {
+		if (command.valid()) {
+			self.getGlobalStore().commandQueue.commands.push(command);
+		}
+	}
+
+	/// The bounding box of this element.
+	protected PBX_ZF_AABB box;
+	/// Returns the [position](ZF_AABB.pos) of the element's bounding box.
+	Vector2 getPos() { return self.box.pos; }
+	/// Returns the x coordinate of the [position](ZF_AABB.pos) of the element's bounding box.
+	double getPosX() { return self.box.pos.x; }
+	/// Returns the y coordinate of the [position](ZF_AABB.pos) of the element's bounding box.
+	double getPosY() { return self.box.pos.y; }
+	/// Sets the "raw" [position](ZF_AABB.pos) of the element's bounding box.
+	///
+	/// This should mostly not be used by end-user code, apart from in stylers.
+	/// For any element in the layout system, it's very likely that your call to this will be overridden.
+	///
+	/// You may instead want [`atPosition`].
+	void setRawPos(Vector2 pos) {
+		self.uninitialized.remove('rawPosX');
+		self.uninitialized.remove('rawPosY');
+		if (pos == self.box.pos) { return; }
+		boxChange(pos, self.box.size);
+	}
+	/// Sets the "raw" x coordinate of the [position](ZF_AABB.pos) of the element's bounding box.
+	///
+	/// This should mostly not be used by end-user code, apart from in stylers.
+	/// For any element in the layout system, it's very likely that your call to this will be overridden.
+	///
+	/// You may instead want [`setPosX`].
+	void setRawPosX(double x) {
+		self.uninitialized.remove('rawPosX');
+		if (x == self.box.pos.x) { return; }
+		boxChange((x, self.box.pos.y), self.box.size);
+	}
+	/// Sets the "raw" y coordinate of the [position](ZF_AABB.pos) of the element's bounding box.
+	///
+	/// This should mostly not be used by end-user code, apart from in stylers.
+	/// For any element in the layout system, it's very likely that your call to this will be overridden.
+	///
+	/// You may instead want [`setPosY`].
+	void setRawPosY(double y) {
+		self.uninitialized.remove('rawPosY');
+		if (y == self.box.pos.y) { return; }
+		boxChange((self.box.pos.x, y), self.box.size);
+	}
+	/// Returns the [size](ZF_AABB.size) of the element's bounding box.
+	Vector2 getSize() { return self.box.size; }
+	/// Returns the width component of the [size](ZF_AABB.size) of the element's bounding box.
+	double getWidth() { return self.box.size.x; }
+	/// Returns the height component of the [size](ZF_AABB.size) of the element's bounding box.
+	double getHeight() { return self.box.size.y; }
+	/// Sets the raw [size](ZF_AABB.size) of the element's bounding box.
+	///
+	/// This should mostly not be used by end-user code, apart from in stylers.
+	/// For any element in the layout system, it's very likely that your call to this will be overridden.
+	///
+	/// To give an element an explicit size, you can use [`ZF_Sizer`] via the [`inSizer`] method.
+	void setRawSize(Vector2 size) {
+		self.uninitialized.remove('rawWidth');
+		self.uninitialized.remove('rawHeight');
+		if (size == self.box.size) { return; }
+		boxChange(self.box.pos, size);
+	}
+	/// Sets the raw width component of the [size](ZF_AABB.size) of the element's bounding box.
+	///
+	/// This should mostly not be used by end-user code, apart from in stylers.
+	/// For any element in the layout system, it's very likely that your call to this will be overridden.
+	///
+	/// To give an element an explicit size, you can use [`ZF_Sizer`] via the [`inSizer`] method.
+	void setRawWidth(double width) {
+		self.uninitialized.remove('rawWidth');
+		if (width == self.box.size.x) { return; }
+		boxChange(self.box.pos, (width, self.box.size.y));
+	}
+	/// Sets the height component of the [size](ZF_AABB.size) of the element's bounding box.
+	///
+	/// This should mostly not be used by end-user code, apart from in stylers.
+	/// For any element in the layout system, it's very likely that your call to this will be overridden.
+	///
+	/// To give an element an explicit size, you can use [`ZF_Sizer`] via the [`inSizer`] method.
+	void setRawHeight(double height) {
+		self.uninitialized.remove('rawHeight');
+		if (height == self.box.size.y) { return; }
+		boxChange(self.box.pos, (self.box.size.x, height));
+	}
+
+	/// Copies the element's bounding box into `box`.
+	void getBox(PBX_ZF_AABB box) {
+		self.box.clone(box);
+	}
+	/// Sets the element's bounding box.
+	void setRawBox(Vector2 pos, Vector2 size) {
+		boxChange(pos, size);
+	}
+	private PBX_ZF_GM_Matrix3S masterTransform;
+	private PBX_ZF_GM_Matrix3S rootTransform;
+	private PBX_ZF_GM_Matrix3S screenTransform;
+	private PBX_ZF_GM_Matrix3S visualScreenTransform;
+	private PBX_ZF_GM_Matrix3S invScreenTransform;
+	private Shape2DTransform simpleVisualTransform;
+	private Shape2DTransform clipQuadTransform;
+
+	/// Called when an element wants the transform to be changed, first checking
+	/// if the cache is indeed invalid.
+	///
+	/// Generally this is pretty niche to need to call directly, as most functions
+	/// returning transform data will do it for you.
+	void doTransformChangeIfNeeded() {
+		if (!self.doneTransformChange) {
+			self.transformChange();
+		}
+	}
+	/// Gets the "master transform", i.e. how this element is transformed relative to its master,
+	/// as a matrix.
+	void getMasterTransform(PBX_ZF_GM_Matrix3S ret) {
+		doTransformChangeIfNeeded();
+		self.masterTransform.cloneTo(ret);
+	}
+	/// Gets the "root transform", i.e. how this element is transformed relative to the root element,
+	/// as a matrix.
+	void getRootTransform(PBX_ZF_GM_Matrix3S ret) {
+		doTransformChangeIfNeeded();
+		self.rootTransform.cloneTo(ret);
+	}
+	/// Gets the "screen transform", i.e. how this element is transformed relative to the screen,
+	/// as a matrix.
+	void getScreenTransform(PBX_ZF_GM_Matrix3S ret) {
+		doTransformChangeIfNeeded();
+		self.screenTransform.cloneTo(ret);
+	}
+	/// Gets the "visual screen transform", i.e. how this element is transformed relative to the screen,
+	/// with rounded translation components, as a matrix.
+	void getVisualScreenTransform(PBX_ZF_GM_Matrix3S ret) {
+		doTransformChangeIfNeeded();
+		self.visualScreenTransform.cloneTo(ret);
+	}
+	/// Gets the "inverse screen transform", i.e. the inverse matrix of the ["screen transform"](getScreenTransform),
+	/// which transforms from the screen into the element's coordinates, as a matrix.
+	void getInvScreenTransform(PBX_ZF_GM_Matrix3S ret) {
+		if (!self.doneInvTransformChange) {
+			self.recalcInvScreenTransform();
+			self.doneInvTransformChange = true;
+		}
+		self.invScreenTransform.cloneTo(ret);
+	}
+	/// Returns the "simple visual transform", which is used by simple drawers like line and fill drawing
+	/// which don't need to append extra things to the transform.
+	Shape2DTransform getSimpleVisualTransform() {
+		doTransformChangeIfNeeded();
+		return self.simpleVisualTransform;
+	}
+	private void requestBoxTransformStuffChange() {
+		self.doneBoxTransformStuff = false;
+	}
+	private void doBoxTransformStuffChangeIfNeeded() {
+		doTransformChangeIfNeeded();
+		if (!self.doneBoxTransformStuff) {
+			self.recalcBoxTransformStuff();
+			self.doneBoxTransformStuff = true;
+		}
+	}
+	/// Returns the "clip quad transform", which transforms a simple unit square to this element's
+	/// box in screen space.
+	Shape2DTransform getClipQuadTransform() {
+		self.doBoxTransformStuffChangeIfNeeded();
+		return self.clipQuadTransform;
+	}
+
+	private PBX_ZF_ElementTransform transform;
+	/// Returns this element's transform data, which can be used to give it translation,
+	/// scaling, rotation, etc.
+	///
+	/// Properties of the transform can be animated on the element directly using the property names
+	/// `<transform><NameOfTheProperty>`.
+	PBX_ZF_ElementTransform getTransform() {
+		if (self.transform == NULL) {
+			self.transform = PBX_ZF_ElementTransform.create(self);
+		}
+		return self.transform;
+	}
+
+	private Vector2 layoutScale;
+	/// ?doc: hidden
+	Vector2 getLayoutScale() { return self.layoutScale; }
+	/// ?doc: hidden
+	void setLayoutScale(Vector2 layoutScale) {
+		if (layoutScale == self.layoutScale) { return; }
+		self.layoutScale = layoutScale;
+		self.requestTransformChange();
+	}
+
+	private bool doneTransformChange;
+	private bool doneInvTransformChange;
+	/// Virtual function to request a transform change, which will now be computed lazily when
+	/// needed.
+	///
+	/// Override if the element you're making has children that will also need to recursively
+	/// be marked as needing a transform change.
+	virtual void requestTransformChange() {
+		self.doneTransformChange = false;
+		self.doneInvTransformChange = false;
+		self.doneBoxTransformStuff = false;
+		self.requestMouseUpdate();
+	}
+
+	private PBX_ZF_AABB elemScreenBounds;
+	/// Returns the AABB of the element on screen, which can be bigger than the element itself
+	/// if rotation is involved.
+	void getScreenBounds(PBX_ZF_AABB ret) {
+		self.doBoxTransformStuffChangeIfNeeded();
+		self.elemScreenBounds.clone(ret);
+	}
+	private bool offScreen;
+	/// Returns `true` if the element is off screen.
+	bool getOffScreen() {
+		self.doBoxTransformStuffChangeIfNeeded();
+		return self.offScreen;
+	}
+
+	/// Virtual function called whenever the transform changes.
+	///
+	/// The default implementation calculates lots of derived values needed in the rest of the UI,
+	/// and should probably always be called via `Super.transformChange()`. The most common reason
+	/// elements override this is to notify their drawers about a transform change.
+	virtual void transformChange() {
+		self.doneTransformChange = true;
+
+		PBX_ZF_GM_Matrix3S.translate(self.box.pos, self.masterTransform);
+		PBX_ZF_GM_Matrix3S tmp;
+
+		if (self.transform != NULL) {
+			self.transform.applyToRawTransform(self.masterTransform, tmp);
+			tmp.cloneTo(self.masterTransform);
+		}
+
+		PBX_ZF_GM_Matrix3S s; PBX_ZF_GM_Matrix3S.scale(self.layoutScale, s);
+		self.masterTransform.multiplyMatrix(s, tmp);
+		tmp.cloneTo(self.masterTransform);
+
+		if (self.master != NULL && !self.master.doneTransformChange) {
+			self.master.transformChange();
+		}
+
+		if (self.master != NULL) {
+			self.master.rootTransform.multiplyMatrix(self.masterTransform, tmp);
+			tmp.cloneTo(self.rootTransform);
+		} else {
+			self.masterTransform.cloneTo(self.rootTransform);
+		}
+		self.rootTransform.cloneTo(self.screenTransform);
+
+		if (self.simpleVisualTransform == NULL) {
+			self.simpleVisualTransform = new("Shape2DTransform");
+		}
+		self.screenTransform.cloneTo(self.visualScreenTransform);
+		self.visualScreenTransform.values[0][2] = round(self.visualScreenTransform.values[0][2]);
+		self.visualScreenTransform.values[1][2] = round(self.visualScreenTransform.values[1][2]);
+		self.visualScreenTransform.toTransformInPlace(self.simpleVisualTransform);
+	}
+	private void recalcInvScreenTransform() {
+		self.doTransformChangeIfNeeded();
+
+		self.screenTransform.inverse(self.invScreenTransform);
+	}
+
+	private bool doneBoxTransformStuff;
+	private void recalcBoxTransformStuff() {
+		self.doTransformChangeIfNeeded();
+
+		PBX_ZF_GM_Matrix3S tmp;
+		if (self.clipQuadTransform == NULL) {
+			self.clipQuadTransform = new("Shape2DTransform");
+		}
+		if (self.useClip) {
+			PBX_ZF_GM_Matrix3S tmp2;
+			PBX_ZF_GM_Matrix3S t; PBX_ZF_GM_Matrix3S.translate(
+				(self.clip.pos.x * self.box.size.x, self.clip.pos.y * self.box.size.y), t
+			);
+			PBX_ZF_GM_Matrix3S s; PBX_ZF_GM_Matrix3S.scale(
+				(self.clip.size.x * self.box.size.x, self.clip.size.y * self.box.size.y), s
+			);
+			self.screenTransform.multiplyMatrix(t, tmp);
+			tmp.multiplyMatrix(s, tmp2);
+			tmp2.toTransformInPlace(self.clipQuadTransform);
+		} else {
+			PBX_ZF_GM_Matrix3S s; PBX_ZF_GM_Matrix3S.scale(self.box.size, s);
+			self.screenTransform.multiplyMatrix(s, tmp);
+			tmp.toTransformInPlace(self.clipQuadTransform);
+		}
+
+		PBX_ZF_AABB b; b.size = self.box.size;
+		b.postTransformAABB(self.visualScreenTransform, self.elemScreenBounds);
+		let screenWidth = Screen.getWidth();
+		let screenHeight = Screen.getHeight();
+		PBX_ZF_AABB screen; screen.size = (double(screenWidth), double(screenHeight));
+		self.offScreen = !screen.intersects(self.elemScreenBounds);
+	}
+	
+	/// Called whenever an element which has this one as it's `master` changes its AABB.
+	virtual void childBoxChange(PBX_ZF_Element child, PBX_ZF_AABB old) {}
+	private void boxChange(Vector2 newPos, Vector2 newSize) {
+		if (newPos == self.box.pos && newSize == self.box.size) return;
+		let posChanged = newPos != self.box.pos;
+		let sizeChanged = newSize != self.box.size;
+
+		PBX_ZF_AABB old; self.box.clone(old);
+		self.box.pos = newPos;
+		self.box.size = newSize;
+		self.requestMouseUpdate();
+
+		self.onBoxChanged(old);
+
+		if (
+			posChanged ||
+			(
+				sizeChanged &&
+				self.transform != NULL &&
+				self.transform.getOrigin() != (0, 0) &&
+				(self.transform.hasMatrix() || self.transform.getAngle() != 0.0 || self.transform.getScale() != (1, 1))
+			)
+		) {
+			self.requestTransformChange();
+		}
+		if (sizeChanged) {
+			self.requestBoxTransformStuffChange();
+		}
+
+		if (self.master != NULL) {
+			self.master.childBoxChange(self, old);
+		}
+	}
+	/// Called when the element's box changes.
+	///
+	/// You can use this to do anything in a custom element which is computationally expensive and
+	/// is partially dependent on the element's bounding box. For example, [`ZF_Label`] uses it to
+	/// recalculate the lines of text if it is set to wrap text.
+	virtual void onBoxChanged(PBX_ZF_AABB old) {}
+
+	/// The "focus neighbors" of this element, i.e. the elements that will have focus switched to
+	/// if a navigation button is pressed and focus is currently on this element.
+	protected PBX_ZF_Element focusNeighbors[PBX_ZF_NavEventType_FocusChangeCount];
+
+	/// Sets the neighbor in the direction `dir` used for changing focus with the keyboard/game
+	/// controller.
+	///
+	/// A `NULL` neighbor effectively unsets it.
+	///
+	/// For a more convenient interface for grid-like menus, see
+	/// [`ZF_FocusLinkHelper`].
+	void setFocusNeighbor(PBX_ZF_NavEventType dir, PBX_ZF_Element neighbor) {
+		self.focusNeighbors[dir] = neighbor;
+	}
+
+	/// Returns `true` if the element is currently being focused by the keyboard/controller.
+	bool isFocused() {
+		return getGlobalStore().focus == self;
+	}
+
+	/// The alpha that this element will be drawn with.
+	protected double alpha;
+	/// Returns the alpha that this element will be drawn with.
+	double getAlpha() { return self.alpha; }
+	/// Sets the alpha that this element will be drawn with.
+	void setAlpha(double alpha) { self.alpha = clamp(alpha, 0.0, 1.0); }
+	/// A variant of [`setAlpha`] that also returns the element for method chaining.
+	PBX_ZF_Element withAlpha(double alpha) {
+		self.setAlpha(alpha);
+		return self;
+	}
+
+	/// Whether the element is disabled, meaning that its functionality has been turned off.
+	protected bool disabled;
+	/// Returns if the element is "disabled", meaning that its functionality has been turned off.
+	///
+	/// Note that this does not check recursively. An enabled element with a disabled master will
+	/// return `false` here. Check [`isEnabled`] for the more-often intended behaviour.
+	bool isDisabledRaw() { return self.disabled; }
+	/// Sets the element to be either disabled (`true`) or enabled (`false`), turning its
+	/// functionality off or on (respectively).
+	void setDisabled(bool disabled) { self.disabled = disabled; requestMouseUpdate(); }
+	/// Enables the element, turning its functionality on.
+	void enable() { disabled = false; requestMouseUpdate(); }
+	/// Disables the element, turning its functionality off.
+	void disable() { disabled = true; requestMouseUpdate(); }
+	/// Checks whether the element should be considered enabled.
+	///
+	/// This checks recursively up the tree, so enabled elements with any disabled master will be
+	/// considered disabled.
+	bool isEnabled() {
+		PBX_ZF_Element elem = self;
+		while (elem) {
+			if (elem.disabled) {
+				return false;
+			}
+
+			elem = elem.master;
+		}
+
+		return true;
+	}
+
+	/// Whether the element is hidden, meaning it won't be drawn to the screen.
+	protected bool hidden;
+	/// Returns if the element is hidden, meaning it won't be drawn to the screen.
+	bool isHidden() { return hidden; }
+	/// Sets the element to be either hidden (`true`) or shown (`false`), making it invisible or
+	/// visible (respectively).
+	void setHidden(bool hidden) { self.hidden = hidden; requestMouseUpdate(); }
+	/// Shows the element, making it visible.
+	void show() { hidden = false; requestMouseUpdate(); }
+	/// Hides the element, making it invisible.
+	void hide() { hidden = true; requestMouseUpdate(); }
+
+	private bool elemHovered;
+	/// Returns if the element is hovered, meaning that the mouse is on top of it.
+	bool isHovered() {
+		if (!self.doesHoverChecks && self.hoverChangeFunc == NULL) {
+			throwAbortException("Attempt to check if an element is hovered when it isn't doing hover checks");
+		}
+		return self.elemHovered;
+	}
+
+	/// Returns `true` if the screen coordinate position is currently contained
+	/// in this element.
+	bool containsScreenPos(Vector2 pos) {
+		let t = self.screenToRel(pos);
+		let tl = (0.0, 0.0);
+		let br = tl + self.box.size;
+		return (
+			t.x >= tl.x && t.x < br.x &&
+			t.y >= tl.y && t.y < br.y
+		);
+	}
+
+	/// Returns `true` if the screen coordinate position is currently contained
+	/// in an AABB relative to this element.
+	bool relAABBContainsScreenPos(PBX_ZF_AABB aabb, Vector2 pos) {
+		let t = self.screenToRel(pos);
+		let tl = aabb.pos;
+		let br = tl + aabb.size;
+		return (
+			t.x >= tl.x && t.x < br.x &&
+			t.y >= tl.y && t.y < br.y
+		);
+	}
+
+	/// Whether this element is currently being mouse blocked.
+	protected bool mouseBlock;
+
+	private bool dontBlockMouse;
+	/// Returns the element's "don't block mouse" state.
+	///
+	/// An element with this set to `true` will not get in the way of other elements in terms of
+	/// hover checking.
+	bool getDontBlockMouse() { return self.dontBlockMouse; }
+	/// Sets the element's "don't block mouse" state.
+	///
+	/// An element with this set to `true` will not get in the way of other elements in terms of
+	/// hover checking.
+	void setDontBlockMouse(bool dontBlockMouse) { self.dontBlockMouse = dontBlockMouse; requestMouseUpdate(); }
+
+	/// Sets the element which is currently hover-blocking to be this one as long as there is no other element doing it.
+	///
+	/// This is used to implement a common UI effect where when holding click on an element, other
+	/// elements will not become hovered even if there is nothing normally stopping them from
+	/// being.
+	protected void becomeHoverBlock() {
+		let s = getGlobalStore();
+		if (s != NULL && s.hoverBlock == NULL) {
+			s.hoverBlock = self;
+		}
+	}
+	/// If the current element "hover-blocking" is this one, stop it from doing that.
+	///
+	/// This is used to implement a common UI effect where when holding click on an element, other
+	/// elements will not become hovered even if there is nothing normally stopping them from
+	/// being.
+	protected void unbecomeHoverBlock() {
+		let s = getGlobalStore();
+		if (s != NULL && s.hoverBlock == self) {
+			s.hoverBlock = NULL;
+		}
+	}
+
+	/// Returns if an element is currently hover blocking.
+	///
+	/// This returns `true` if a hover blocking element exists, and it is not `self`.
+	protected bool getHoverBlock() {
+		let s = getGlobalStore();
+		if (s != NULL) {
+			return s.hoverBlock != NULL && s.hoverBlock != self;
+		}
+		return false;
+	}
+
+	/// Whether the element masks itself when drawing.
+	///
+	/// See [`setMaskSelf`] for more details.
+	protected bool maskSelf;
+	/// Returns whether the element masks itself when drawing.
+	bool getMaskSelf() { return self.maskSelf; }
+	/// Sets whether the element masks itself when drawing.
+	///
+	/// In older versions, most elements did this. Nowadays, almost none do besides
+	/// scroll containers and text inputs, as its not really that necessary in most
+	/// cases and has overhead - but you're free to enable it on specific elements
+	/// using this function.
+	///
+	/// Setting this inside a [`drawer`] is likely to cause massive issues for the menu!
+	/// That's because this is used to know whether an element needs to remove itself from the
+	/// stencil buffer once it's done drawing.
+	void setMaskSelf(bool maskSelf) {
+		self.maskSelf = maskSelf;
+	}
+
+	/// Whether the element uses a custom clipping region [`clip`] rather than the default one.
+	protected bool useClip;
+	/// The clipping region used instead of the default one if [`useClip`] is set.
+	protected PBX_ZF_AABB clip;
+
+	/// Returns whether the element uses a custom clipping region.
+	///
+	/// See the `getClip*` functions for getters on the clipping region itself.
+	bool getUseClip() {
+		return self.useClip;
+	}
+	/// Sets whether the element uses a custom clipping region.
+	///
+	/// See the `setClip*` functions for setters on the clipping region itself.
+	void setUseClip(bool useClip) {
+		self.useClip = useClip;
+		self.requestMouseUpdate();
+		self.requestBoxTransformStuffChange();
+	}
+
+	/// Returns the X position of the custom clipping region, as a fraction of element width.
+	double getClipPosX() {
+		return self.clip.pos.x;
+	}
+	/// Sets the X position of the custom clipping region, as a fraction of element width.
+	void setClipPosX(double posX) {
+		self.clip.pos.x = posX;
+		self.requestMouseUpdate();
+		self.requestBoxTransformStuffChange();
+	}
+	/// Returns the Y position of the custom clipping region, as a fraction of element height.
+	double getClipPosY() {
+		return self.clip.pos.y;
+	}
+	/// Sets the Y position of the custom clipping region, as a fraction of element height.
+	void setClipPosY(double posY) {
+		self.clip.pos.y = posY;
+		self.requestMouseUpdate();
+		self.requestBoxTransformStuffChange();
+	}
+	/// Returns the width of the custom clipping region, as a fraction of element width.
+	double getClipWidth() {
+		return self.clip.size.x;
+	}
+	/// Sets the width of the custom clipping region, as a fraction of element width.
+	void setClipWidth(double width) {
+		self.clip.size.x = width;
+		self.requestMouseUpdate();
+		self.requestBoxTransformStuffChange();
+	}
+	/// Gets the height of the custom clipping region, as a fraction of element height.
+	double getClipHeight() {
+		return self.clip.size.y;
+	}
+	/// Sets the height of the custom clipping region, as a fraction of element height.
+	void setClipHeight(double height) {
+		self.clip.size.y = height;
+		self.requestMouseUpdate();
+		self.requestBoxTransformStuffChange();
+	}
+
+	/// Draws the element's "self box", i.e. a white quad covering the element's clipping region.
+	protected void drawSelfBox() {
+		let g = self.getGlobalStore();
+		Screen.setTransform(self.getClipQuadTransform());
+		Screen.drawShapeFill(0xFFFFFFFF, 1.0, g.quad);
+		Screen.clearTransform();
+	}
+
+	/// Adds this element's clipping region to the stencil buffer.
+	protected void drawSelfToStencil() {
+		if (!self.maskSelf) { return; }
+
+		let g = self.getGlobalStore();
+		Screen.setStencil(g.sceneDepth, SOP_Increment, SF_DepthMaskOff | SF_ColorMaskOff);
+		g.sceneDepth += 1;
+
+		self.drawSelfBox();
+
+		Screen.setStencil(g.sceneDepth, SOP_Keep, SF_AllOn);
+	}
+	/// Removes this element's clipping region from the stencil buffer.
+	protected void removeSelfFromStencil() {
+		if (!self.maskSelf) { return; }
+
+		let g = self.getGlobalStore();
+		Screen.setStencil(g.sceneDepth, SOP_Decrement, SF_DepthMaskOff | SF_ColorMaskOff);
+		g.sceneDepth -= 1;
+
+		self.drawSelfBox();
+
+		Screen.setStencil(g.sceneDepth, SOP_Keep, SF_AllOn);
+	}
+
+	/// Transforms the position from element relative positioning into main frame relative
+	/// positioning.
+	Vector2 relToRoot(Vector2 relPos) {
+		if (master == NULL) return relPos;
+		PBX_ZF_GM_Matrix3S t; self.getRootTransform(t);
+		return t.multiplyVector2(relPos);
+	}
+
+	/// Transforms the position from element relative positioning into screen relative positioning.
+	Vector2 relToScreen(Vector2 relPos) {
+		PBX_ZF_GM_Matrix3S t; self.getScreenTransform(t);
+		return t.multiplyVector2(relPos);
+	}
+
+	/// Transforms the position from screen relative positioning into element relative positioning.
+	Vector2 screenToRel(Vector2 screenPos) {
+		PBX_ZF_GM_Matrix3S t; self.getInvScreenTransform(t);
+		return t.multiplyVector2(screenPos);
+	}
+
+	/// Returns the element-tree shared storage that elements use to store and read data about the
+	/// entire tree.
+	PBX_ZF_ElementTreeGlobal getGlobalStore() {
+		return globalStore;
+	}
+
+	/// ?doc: hidden
+	Vector2 texSize(string texture) {
+		return TexMan.getScaledSize(TexMan.checkForTexture(texture, TexMan.Type_Any));
+	}
+
+	/// Returns the position something should be drawn at to be aligned properly.
+	///
+	/// `boxSize` is the size of the box being drawn within, and `contentSize` is the size of the
+	/// thing being drawn.
+	Vector2 getAlignedDrawPos(Vector2 boxSize, Vector2 contentSize, PBX_ZF_AlignType align) {
+		Vector2 pos = (0, 0);
+		int horzAlign = align &  15;
+		int vertAlign = align & (15 << 4);
+
+		if (horzAlign == PBX_ZF_AlignType_HCenter) {
+			pos.x = (boxSize.x - contentSize.x) / 2.0;
+		}
+		else if (horzAlign == PBX_ZF_AlignType_Right) {
+			pos.x = boxSize.x - contentSize.x;
+		}
+
+		if (vertAlign == PBX_ZF_AlignType_VCenter) {
+			pos.y = (boxSize.y - contentSize.y) / 2.0;
+		}
+		else if (vertAlign == PBX_ZF_AlignType_Bottom) {
+			pos.y = boxSize.y - contentSize.y;
+		}
+
+		return pos;
+	}
+
+	/// Calculates the alpha that this element will actually be drawn with.
+	///
+	/// This is the multiplication of all alphas of elements in the tree that reach this one.
+	double getDrawAlpha() {
+		double calcAlpha = 1;
+
+		PBX_ZF_Element elem = self;
+		while (elem) {
+			calcAlpha *= elem.alpha;
+			elem = elem.master;
+		}
+
+		return calcAlpha;
+	}
+
+	/// Draws a line to the screen using element relative positioning.
+	void drawLine(Vector2 start, Vector2 end, double thickness, Color color, bool thick = true) {
+		if (self.getOffScreen()) { return; }
+		Screen.setTransform(self.getSimpleVisualTransform());
+		if (thick) {
+			Screen.drawThickLine(
+				start.x, start.y,
+				end.x, end.y,
+				thickness, color
+			);
+		} else {
+			Screen.drawLine(
+				start.x, start.y,
+				end.x, end.y,
+				color
+			);
+		}
+	}
+
+	/// Draws a filled region, using element relative positioning for the position and size.
+	void fill(Vector2 relStartPos, Vector2 size, Color col, double amount) {
+		if (self.getOffScreen()) { return; }
+		if (size.x <= 0.0 || size.y <= 0.0) { return; }
+		if (amount * getDrawAlpha() == 0.0) { return; }
+
+		Screen.setTransform(self.getSimpleVisualTransform());
+		Screen.dim(col, amount * getDrawAlpha(), int(relStartPos.x), int(relStartPos.y), int(size.x), int(size.y));
+		Screen.clearTransform();
+	}
+
+	/// Packs an element into a given frame. This adds it to the element tree, causing it to be
+	/// drawn and have input checks done to it in future ticks/frames.
+	deprecated("3.0", "use PBX_ZF_Frame.add instead") void pack(PBX_ZF_Frame master) {
+		master.add(self);
+	}
+
+	/// Unpacks an element from the element tree, provided it isn't packed into a non-[`ZF_Frame`].
+	void unpack() {
+		if (master == NULL) {
+			return;
+		}
+		if (!(master is "PBX_ZF_Frame")) {
+			throwAbortException("Tried to unpack a non-frame-bound element");
+		}
+
+		requestMouseUpdate();
+
+		let masterFrame = PBX_ZF_Frame(master);
+		masterFrame.internalRemove(self);
+	}
+
+	private Map<Name, Object> storages;
+	/// A function allowing association of custom data with arbitrary elements
+	/// without inheriting from them.
+	///
+	/// To use this function, first make a class for your storage, and then
+	/// call this function with that class's name. If it has never been called
+	/// before with that class name, that class will be `new`'d and this function
+	/// will return that object. Otherwise, it'll return the object it made before.
+	///
+	/// Note that inheriting classes will have different storages. The class name comparison
+	/// is exact.
+	Object storage(Class<Object> c) {
+		let [o, has] = self.storages.checkValue(c.getClassName());
+		if (has) {
+			return o;
+		} else {
+			let o = new(c);
+			self.storages.insert(c.getClassName(), o);
+			return o;
+		}
+	}
+	/// Adds a storage object that has already been constructed.
+	///
+	/// This must be the first time that class has been added, else an error will be thrown.
+	protected void addStorageExistingObj(Object o) {
+		if (self.storages.checkKey(o.getClassName())) {
+			throwAbortException("This shouldn't happen - storages already had an entry for %s", o.getClassName());
+		}
+		self.storages.insert(o.getClassName(), o);
+	}
+
+	/// Draws an element as a sub-element of this one.
+	///
+	/// This mostly just calls its drawer, but it also handles drawing the focus indicator if the
+	/// element is focused.
+	protected void drawSubElement(double dt, PBX_ZF_Element elem) {
+		if (globalStore.focusPriority == PBX_ZF_FocusPriority_JustBelowFocused && elem == globalStore.focus) {
+			drawFocusIndicator(dt);
+		}
+		elem.drawer(dt);
+		if (globalStore.focusPriority == PBX_ZF_FocusPriority_JustAboveFocused && elem == globalStore.focus) {
+			drawFocusIndicator(dt);
+		}
+	}
+
+	/// Gets called when ZForms would like the element to check if it wants mouse interaction.
+	///
+	/// Returning `true` will cause the mouse to be blocked in future mouse-element interactions
+	/// this tick.
+	virtual bool handleMousePosition(bool mouseBlock, Vector2 mousePos) { return false; }
+
+	/// ?doc: hidden
+	protected bool mousePosAndBlock(bool mouseBlock, Vector2 mousePos) {
+		let res = handleMousePosition(mouseBlock, mousePos);
+		if (res) return true;
+		return blocksMouse(mousePos);
+	}
+
+	/// ?doc: hidden
+	virtual bool handlePriorityMouseBlock(bool mouseBlock, Vector2 mousePos) {
+		return mouseBlock || blocksMousePriority(mousePos);
+	}
+
+	/// ?doc: hidden
+	void drawFocusIndicator(double dt) {
+		if (globalStore.focusIndicator == NULL) return;
+
+		Screen.enableStencil(false);
+
+		globalStore.focusIndicator.master = globalStore.root;
+		globalStore.focusIndicator.drawer(dt);
+		globalStore.focusIndicator.master = NULL;
+
+		Screen.enableStencil(true);
+	}
+
+	private Color getDebugColor() {
+		static const Color debugColors[] = {
+			Color(255, 255,   0,   0),
+			Color(255,   0, 255,   0),
+			Color(255,   0,   0, 255),
+			Color(255, 255, 255,   0),
+			Color(255,   0, 255, 255),
+			Color(255, 255,   0, 255)
+		};
+		return debugColors[self.id % debugColors.size()];
+	}
+
+	/// Whether there is an X position override active.
+	protected bool posXOverrideActive;
+	/// The overridden value of the X position.
+	protected double posXOverride;
+	/// Whether there is a Y position override active.
+	protected bool posYOverrideActive;
+	/// The overridden value of the Y position.
+	protected double posYOverride;
+	/// Sets the "pos X override" for this element.
+	///
+	/// This causes it to ignore whatever position the layout system wanted to give it,
+	/// and can be useful for certain effects. But it may be better to use the transform
+	/// system, especially if your idea is supposed to be relative to normal positioning!
+	void setPosX(double value) {
+		self.posXOverrideActive = true;
+		self.posXOverride = value;
+		self.setRawPosX(value);
+	}
+	/// Unsets the "pos X override" for this element, causing it to go back to layout position.
+	///
+	/// See [`setPosX`].
+	void unsetPosX() {
+		self.posXOverrideActive = false;
+		self.posXOverride = 0.0;
+		self.requestNewLayout();
+	}
+	/// Sets the "pos Y override" for this element.
+	///
+	/// This causes it to ignore whatever position the layout system wanted to give it,
+	/// and can be useful for certain effects. But it may be better to use the transform
+	/// system, especially if your idea is supposed to be relative to normal positioning!
+	void setPosY(double value) {
+		self.posYOverrideActive = true;
+		self.posYOverride = value;
+		self.setRawPosY(value);
+	}
+	/// Unsets the "pos Y override" for this element, causing it to go back to layout position.
+	///
+	/// See [`setPosY`].
+	void unsetPosY() {
+		self.posYOverrideActive = false;
+		self.posYOverride = 0.0;
+		self.requestNewLayout();
+	}
+	/// ?doc: hidden
+	void placeAtLayoutPos(Vector2 pos) {
+		//self.setRawPos((
+		//	self.posXOverrideActive ? self.posXOverride : pos.x,
+		//	self.posYOverrideActive ? self.posYOverride : pos.y
+		//));
+		self.transition('rawPosX', self.posXOverrideActive ? self.posXOverride : pos.x);
+		self.transition('rawPosY', self.posYOverrideActive ? self.posYOverride : pos.y);
+	}
+
+	/// Wraps the element in a [`ZF_Sizer`], and returns that new element.
+	///
+	/// # What is a sizer?
+	///
+	/// A sizer is a layout element which explicitly sets the size of an element rather than leaving
+	/// it up to the layout system, but does so in a way that is compatible with the layout system.
+	/// For example, if you want a [box image](`ZF_BoxImage`) to be a specific size on screen,
+	/// you can put it in a sizer, and if it's in a stack with other elements, the layout system
+	/// will ensure that other elements in the stack don't overlap the sized box image. However,
+	/// a sizer ultimately cannot force an element to pick a specific size, it will just change
+	/// the proposed size given to it by the parent.
+	///
+	/// # Arguments
+	///
+	/// This method looks extremely complicated from a signature perspective, but generally you'll
+	/// interact with it in a much simpler manner than specifying every argument.
+	/// You should only include the arguments you care about, via the "named argument" syntax in
+	/// ZScript.
+	///
+	/// Understanding the arguments properly will require a basic understanding of the *TODO*
+	/// layout system.
+	///
+	/// `minWidth`, `maxWidth` and `idealWidth` are used to determine the width this sizer will choose.
+	/// `width` is a shorthand for setting them all to the same value. When the element is proposed
+	/// a width, the sizer will clamp it between `minWidth` and `maxWidth`. `idealWidth` is used
+	/// in case the proposal doesn't specify the width.
+	///
+	/// `ignoreWidthProposalWhenSizing` and `ignoreWidthProposalWhenProposing` represent
+	/// whether and when the sizer will remove the width or height specification from the proposal
+	/// it gets given when deciding its own size, and modifying the proposal for all purposes,
+	/// respectively. `ignoreWidthProposal` can be used to set the two to the same value,
+	/// and is likely to be much more common than the separate controls.
+	///
+	/// The `height`-related params work identically.
+	///
+	/// If sizing behaviour is unspecified on either axis, it will basically act like
+	/// no sizer is present for that axis.
+	///
+	/// `alignment` controls where the sizer's child will be drawn if it didn't accept the same
+	/// size as the sizer itself.
+	///
+	/// If `keepRatio` is set, the sizer will attempt to maintain the aspect ratio of the proposal
+	/// when modifying it.
+	///
+	/// # Examples
+	///
+	/// ```zscript
+	/// let boxTex = ZF_BoxTextures.createTexturePixels(/* ... */);
+	/// let box = ZF_BoxImage.create(self, boxTex)
+	///     .inSizer(width: 200.0, height: 100.0);
+	/// ```
+	///
+	/// ```zscript
+	/// let boxTex = ZF_BoxTextures.createTexturePixels(/* ... */);
+	/// let flexible = ZF_BoxImage.create(self, boxTex)
+	///     .inSizer(minWidth: 100.0, maxWidth: 300.0, height: 50.0);
+	/// ```
+	PBX_ZF_Sizer inSizer(
+		double width = double.NAN,
+		double minWidth = double.NAN, double maxWidth = double.NAN, double idealWidth = double.NAN,
+		bool ignoreWidthProposal = false,
+		bool ignoreWidthProposalWhenProposing = false, bool ignoreWidthProposalWhenSizing = false,
+		double height = double.NAN,
+		double minHeight = double.NAN, double maxHeight = double.NAN, double idealHeight = double.NAN,
+		bool ignoreHeightProposal = false,
+		bool ignoreHeightProposalWhenProposing = false, bool ignoreHeightProposalWhenSizing = false,
+		PBX_ZF_AlignType alignment = PBX_ZF_AlignType_Center,
+		bool keepRatio = false
+	) {
+		let ret = PBX_ZF_Sizer.create(self.menu, self, alignment, keepRatio);
+
+		if (width == width) {
+			ret.setWidth(width);
+		} else if (minWidth == minWidth || maxWidth == maxWidth || idealWidth == idealWidth) {
+			ret.setWidthRange(minWidth, maxWidth);
+			ret.setIdealWidth(idealWidth);
+		}
+		ignoreWidthProposalWhenProposing = ignoreWidthProposalWhenProposing || ignoreWidthProposal;
+		ignoreWidthProposalWhenSizing = ignoreWidthProposalWhenSizing || ignoreWidthProposal;
+		ret.setIgnoreWidthProposalWhenProposing(ignoreWidthProposalWhenProposing);
+		ret.setIgnoreWidthProposalWhenSizing(ignoreWidthProposalWhenSizing);
+
+		if (height == height) {
+			ret.setHeight(height);
+		} else if (minHeight == minHeight || maxHeight == maxHeight || idealHeight == idealHeight) {
+			ret.setHeightRange(minHeight, maxHeight);
+			ret.setIdealHeight(idealHeight);
+		}
+		ignoreHeightProposalWhenProposing = ignoreHeightProposalWhenProposing || ignoreHeightProposal;
+		ignoreHeightProposalWhenSizing = ignoreHeightProposalWhenSizing || ignoreHeightProposal;
+		ret.setIgnoreHeightProposalWhenProposing(ignoreHeightProposalWhenProposing);
+		ret.setIgnoreHeightProposalWhenSizing(ignoreHeightProposalWhenSizing);
+
+		ret.setLayoutPriority(self.layoutPriority);
+		return ret;
+	}
+	/// Calls [`setPosX`] and [`setPosY`] and returns the element for method chaining.
+	///
+	/// This causes it to ignore whatever position the layout system wanted to give it,
+	/// and can be useful for certain effects. But it may be better to use the transform
+	/// system, especially if your idea is supposed to be relative to normal positioning!
+	PBX_ZF_Element atPosition(Vector2 pos) {
+		self.setPosX(pos.x);
+		self.setPosY(pos.x);
+		return self;
+	}
+	/// Wraps the element in a [`ZF_Padder`], and returns that new element.
+	///
+	/// # What is a padder?
+	///
+	/// A padder is a simple layout element which ensures the element inside it gets some padding.
+	/// It does this by subtracting the padding off the proposed size it receives, then proposes
+	/// that modified size to the child element. Afterwards, it will add the padding back on
+	/// to whatever size that element chose to be, and use that as its size.
+	///
+	/// # Arguments
+	///
+	/// You should only pass in certain arguments here through the ZScript "named argument"
+	/// syntax, as some arguments here override others.
+	///
+	/// - `all` sets the padding on all sides (i.e. sets `horz` and `vert` to the same value).
+	/// - `horz` and `vert` set horizontal and vertical padding respectively (i.e. sets `left` + `right`
+	///   or `top` + `bottom` to the same value)..
+	/// - `left`, `right`, `top` and `bottom` set individual padding values for all sides.
+	///
+	/// # Examples
+	///
+	/// ```zscript
+	/// let padded = ZF_Label.create(self, "Padded text")
+	///     .inPadder(all: 16.0);
+	/// ```
+	///
+	/// ```zscript
+	/// let padded = ZF_Label.create(self, "Padded text")
+	///     .inPadder(horz: 10.0, vert: 0.0);
+	/// ```
+	PBX_ZF_Padder inPadder(
+		double all = double.NAN,
+		double horz = double.NAN,
+		double left = double.NAN,
+		double right = double.NAN,
+		double vert = double.NAN,
+		double top = double.NAN,
+		double bottom = double.NAN
+	) {
+		if (all == all) {
+			left = all;
+			right = all;
+			top = all;
+			bottom = all;
+		} else {
+			if (horz == horz) {
+				left = horz;
+				right = horz;
+			}
+			if (vert == vert) {
+				top = vert;
+				bottom = vert;
+			}
+		}
+		if (left != left) { left = self.menu.defaults.leftPadderPadding; }
+		if (right != right) { right = self.menu.defaults.rightPadderPadding; }
+		if (top != top) { top = self.menu.defaults.topPadderPadding; }
+		if (bottom != bottom) { bottom = self.menu.defaults.bottomPadderPadding; }
+		return PBX_ZF_Padder.create(self.menu, self, left, right, top, bottom);
+	}
+	/// Wraps the element in a [`ZF_Backgrounder`], and returns that new element.
+	///
+	/// # What is a backgrounder?
+	///
+	/// A backgrounder is a simple layout element which gives an element a background. It does this
+	/// by transparently giving the foreground element any size proposal it receives. The backgrounder
+	/// will always go with the same resulting size as the foreground. When placing the sub-elements,
+	/// the background will be proposed to be the same size as the foreground, and then placed
+	/// at a position dependent on the chosen alignment. If the background wants to be bigger
+	/// than the foreground, it will spill over the backgrounder - the backgrounder will not
+	/// become bigger to accommodate for it.
+	///
+	/// # Arguments
+	///
+	/// `background` is the element that will be put behind this one.
+	///
+	/// `alignment` determines where the background will be drawn if it does not decide to be the same
+	/// size as the foreground.
+	///
+	/// # Example
+	///
+	/// ```zscript
+	/// let bg = ZF_FillRegion.create(self, 1.0, 1.0, 1.0).withAlpha(0.1);
+	/// let label = ZF_Label.create(self, "Text on a background")
+	///     .inBackgrounder(bg);
+	/// ```
+	PBX_ZF_Backgrounder inBackgrounder(PBX_ZF_Element background, PBX_ZF_AlignType alignment = PBX_ZF_AlignType_Center) {
+		return PBX_ZF_Backgrounder.create(self.menu, self, background, alignment);
+	}
+	/// Wraps the element in a [`ZF_Scaler`], and returns that new element.
+	///
+	/// # What is a scaler?
+	///
+	/// A scaler is a layout element which causes its child to be scaled on screen, even if the child
+	/// element contains no logic for doing that on its own. It achieves this by modifying the proposal
+	/// it receives by dividing the width and height by the width and height scale, then proposing this size
+	/// to the child element. The child element then returns a desired size, and the scaler will choose to be this
+	/// size multiplied by the width and height scale. The child is then also scaled up by the width and height
+	/// scale, creating the visual scale effect.
+	///
+	/// # Arguments
+	///
+	/// You should not pass all three arguments, and should use ZScript "named argument" syntax to choose
+	/// which to pass.
+	///
+	/// `widthScale` and `heightScale` decide the width and height scale of the scaler. `scale` is a convenience
+	/// parameter which sets both of them to be the same value.
+	///
+	/// # Example
+	///
+	/// ```zscript
+	/// let img = ZF_Image.create(self, "M_DOOM")
+	///     .inScaler(scale: 2.0);
+	/// ```
+	PBX_ZF_Scaler inScaler(double scale = double.NAN, double widthScale = double.NAN, double heightScale = double.NAN) {
+		if (scale == scale) {
+			return PBX_ZF_Scaler.create(self.menu, self, (scale, scale));
+		} else {
+			return PBX_ZF_Scaler.create(self.menu, self, (widthScale, heightScale));
+		}
+	}
+	/// Wraps the element in an [`ZF_AspectRatioScaler`], and returns that new element.
+	///
+	/// # What is an aspect ratio scaler?
+	///
+	/// An aspect ratio scaler is an element similar to [a scaler](inScaler), but for scaling an element
+	/// so that it fills the aspect ratio scaler perfectly on one axis, meaning it does not become distorted.
+	///
+	/// When scaling up the child element, two options are available - [fit](ZF_AspectRatioScalerMode_Fit) and
+	/// [fill](ZF_AspectRatioScalerMode_Fill). Fit means that the element will be sized up so that it touches
+	/// the edges on the small axis of the AR-scaler, and fill means that the element will be sized up so that
+	/// it touches the edges on the big axis of the AR-scaler.
+	///
+	/// When the AR-scaler is given a size proposal, it will unconditionally take that proposal to be its own
+	/// size. The proposal behaviour gets more interesting when sizing the child, if `minAspect` or `maxAspect`
+	/// are set. If either are set and the proposal's aspect ratio is below/above the min/max, the proposal
+	/// will be adjusted so that it uses a bounded aspect ratio. This allows creation of layout situations
+	/// where you can specify the range of aspect ratios you want to support, using padding/filling if
+	/// that aspect ratio isn't requested.
+	///
+	/// The primary reason this element exists is to flexibly emulate old ZForms behaviour that used
+	/// to unconditionally apply to all menus, where the "base resolution" of the menu would be
+	/// scaled in much the same way to preserve aspect ratio while adding padding.
+	///
+	/// This can now be achieved with the following sort of set-up:
+	///
+	/// ```zscript
+	/// let actualMainElem = mainElem
+	/// 	.inSizer(width: 1920.0, height: 1080.0)
+	/// 	.inAspectRatioScaler(ZF_AspectRatioScalerMode_Fit);
+	/// ```
+	///
+	/// # Arguments
+	///
+	/// `mode` determines the aspect ratio scaler's mode as explained in the above section.
+	/// `minAspect` and `maxAspect` determine the minimum and maximum aspect ratios of proposals
+	/// given to the child element as also described in the above section.
+	PBX_ZF_AspectRatioScaler inAspectRatioScaler(
+		PBX_ZF_AspectRatioScalerMode mode, double minAspect = double.NAN, double maxAspect = double.NAN
+	) {
+		let ret = PBX_ZF_AspectRatioScaler.create(self.menu, self, mode);
+		ret.setMinAspect(minAspect);
+		ret.setMaxAspect(maxAspect);
+		return ret;
+	}
+
+	/// Requests a new layout to be calculated for the element.
+	///
+	/// This should mostly be called in an element's own definition in the setters for any fields that have an
+	/// impact on layout.
+	void requestNewLayout() {
+		self.layoutCache.clear();
+		if (self.master != NULL) {
+			self.master.requestNewLayout();
+		}
+	}
+
+	/// The element's "layout priority", a generic field that can be used by layout elements.
+	protected int layoutPriority;
+	/// Returns the "layout priority", a generic field that can be used by layout elements.
+	int getLayoutPriority() { return self.layoutPriority; }
+	/// Sets the "layout priority", a generic field that can be used by layout elements.
+	void setLayoutPriority(int layoutPriority) {
+		self.layoutPriority = layoutPriority;
+		self.requestNewLayout();
+	}
+
+	/// Called when the layout system wants an element to create layout-related caches.
+	virtual void makeCustomLayoutCacheImpl(Array<PBX_ZF_ElementLayoutProxy> elems) {}
+	/// Called when the layout system wants to know how big an element wants to be.
+	virtual Vector2 sizeFromProposalImpl(PBX_ZF_SizeProposal proposal, Array<PBX_ZF_ElementLayoutProxy> elems) {
+		return (0, 0);
+	}
+	/// Called when the layout system wants an element to place its sub-elements.
+	///
+	/// `decidedSize` is what it previously returned from [`sizeFromProposalImpl`].
+	virtual void placeSubElementsImpl(Vector2 decidedSize, PBX_ZF_SizeProposal proposal, Array<PBX_ZF_ElementLayoutProxy> elems) {}
+
+	private PBX_ZF_LayoutCache layoutCache;
+	/// ?doc: hidden
+	void updateAgesAndEvictLayoutCache() {
+		self.layoutCache.updateAgesAndEvict();
+	}
+	/// ?doc: hidden
+	bool madeCustomLayoutCache() {
+		return self.layoutCache.hasMadeCustomCache;
+	}
+	/// ?doc: hidden
+	void makeCustomLayoutCacheWrapper(Array<PBX_ZF_ElementLayoutProxy> elems) {
+		self.makeCustomLayoutCacheImpl(elems);
+		self.layoutCache.hasMadeCustomCache = true;
+	}
+	/// ?doc: hidden
+	bool, Vector2 sizeFromProposalCached(PBX_ZF_SizeProposal proposal) {
+		proposal.width = max(proposal.width, 0.0);
+		proposal.height = max(proposal.height, 0.0);
+		for (let i = 0; i < self.layoutCache.size(); i++) {
+			PBX_ZF_SizeProposal cachedProp; self.layoutCache.propAtIndex(cachedProp, i);
+			if (proposal.eq(cachedProp)) {
+				self.layoutCache.resetAge(i);
+				return true, self.layoutCache.responseAtIndex(i);
+			}
+		}
+		return false, (0, 0);
+	}
+	/// ?doc: hidden
+	Vector2 sizeFromProposalWrapper(PBX_ZF_SizeProposal proposal, Array<PBX_ZF_ElementLayoutProxy> elems) {
+		proposal.width = max(proposal.width, 0.0);
+		proposal.height = max(proposal.height, 0.0);
+		let response = self.sizeFromProposalImpl(proposal, elems);
+		response.x = max(response.x, 0.0);
+		response.y = max(response.y, 0.0);
+		self.layoutCache.addEntry(proposal, response);
+		return response;
+	}
+	/// ?doc: hidden
+	bool placeSubElementsCached(PBX_ZF_SizeProposal proposal) {
+		proposal.width = max(proposal.width, 0.0);
+		proposal.height = max(proposal.height, 0.0);
+		return self.layoutCache.wasLastPlaceProposal(proposal);
+	}
+	/// ?doc: hidden
+	void placeSubElementsWrapper(PBX_ZF_SizeProposal proposal, Array<PBX_ZF_ElementLayoutProxy> elems) {
+		proposal.width = max(proposal.width, 0.0);
+		proposal.height = max(proposal.height, 0.0);
+		self.layoutCache.setLastPlaceProposal(proposal);
+		let size = self.sizeFromProposalWrapper(proposal, elems);
+		//self.setRawSize(size);
+		self.transition('rawWidth', size.x);
+		self.transition('rawHeight', size.y);
+		self.placeSubElementsImpl(size, proposal, elems);
+	}
+
+	/// Called when the layout system wants an element to make layout proxies for its child elements,
+	/// which should be written into the input argument array.
+	///
+	/// Most elements have no need to override this.
+	virtual void makeLayoutProxies(out Array<PBX_ZF_ElementLayoutProxy> ret) {}
+
+	/// Stores whether the element has ever drawn before.
+	protected bool drawnOnce;
+
+	/// Gets called once per frame. Used for doing anything that requires checking that often,
+	/// mostly drawing.
+	virtual void drawer(double dt) {
+		if (self.getGlobalStore().debug) {
+			let col = self.getDebugColor();
+			Screen.enableStencil(false);
+			self.drawLine((            0.0,             0.0), (self.box.size.x,             0.0), 1.0, col, false);
+			self.drawLine((            0.0,             0.0), (            0.0, self.box.size.y), 1.0, col, false);
+			self.drawLine((            0.0, self.box.size.y), (self.box.size.x, self.box.size.y), 1.0, col, false);
+			self.drawLine((self.box.size.x,             0.0), (self.box.size.x, self.box.size.y), 1.0, col, false);
+			Screen.enableStencil(true);
+		}
+		self.drawnOnce = true;
+	}
+	/// Gets called once per frame, but after [`drawer`] ever is. Used for drawing things that
+	/// should be on top of other elements, hence the name.
+	virtual void topDrawer(double dt) {}
+	/// Gets called when a navigation event occurs.
+	///
+	/// Returning `true` blocks other elements in the tree after this one from receiving this.
+	virtual bool onNavEvent(PBX_ZF_NavEventType type, bool fromController) { return false; }
+	/// Gets called when a UI event occurs.
+	///
+	/// Returning `true` blocks other elements in the tree after this one from receiving this.
+	virtual bool onUIEvent(PBX_ZF_UiEvent ev) { return false; }
+	/// Gets called when a UI event occurs, before [`onUIEvent`] ever is.
+	///
+	/// Returning `true` blocks other elements in the tree after this one from receiving this.
+	virtual bool onUIEventPriority(PBX_ZF_UiEvent ev) { return false; }
+
+	/// Checks if the element is blocking the mouse for the next elements.
+	///
+	/// The default implementation just checks if the mouse is colliding with the element's
+	/// bounding box, which is fine for most elements.
+	virtual bool blocksMouse(Vector2 mousePos) {
+		if (dontBlockMouse) return false;
+		return self.containsScreenPos(mousePos);
+	}
+	/// Checks if the element is blocking the mouse for the next elements, with priority over
+	/// [`blocksMouse`].
+	virtual bool blocksMousePriority(Vector2 mousePos) { return false; }
+
+	/// Gets called when the back button is pressed.
+	///
+	/// Returning `true` stops anything later in ZForms from doing anything with this. For example,
+	/// [`ZF_TextInput`] uses this to allow Escape to stop typing rather than instantly quitting
+	/// the menu.
+	virtual bool handleBack() { return false; }
+
+	/// Gets called when the element has been put in focus by a navigation event.
+	virtual void beenFocused(PBX_ZF_NavEventType type) {}
+
+	private bool doesHoverChecks;
+	/// Returns `true` if the element wants to do hover checks.
+	bool getDoesHoverChecks() { return self.doesHoverChecks; }
+	/// Sets if the element will do hover checks.
+	///
+	/// Hover checks are reasonably expensive and so they're not enabled
+	/// by default - using this method opts the element into doing them.
+	///
+	/// Note that setting an element's [`onHoverChange`] handler will make it do
+	/// the checks anyway as otherwise that event wouldn't work. So this
+	/// is mostly for using the [`isHovered`] method.
+	void setDoesHoverChecks(bool doesHoverChecks) {
+		self.doesHoverChecks = doesHoverChecks;
+		self.requestMouseUpdate();
+	}
+
+	private Function<ui void(PBX_ZF_Element, bool)> hoverChangeFunc;
+	/// Sets this element's `onHoverChange` handler function to be `func`, returning `self`.
+	///
+	/// This is called whenever the element is hovered over, or unhovered.
+	///
+	/// The arguments to the function are, in order, the element, and then a boolean telling
+	/// whether this is an `unhover` event. I.e., `false` means hovered, `true` means unhovered.
+	PBX_ZF_Element onHoverChange(Function<ui void(PBX_ZF_Element, bool)> func) { self.hoverChangeFunc = func; return self; }
+	/// Removes this element's [`onHoverChange`] handler function.
+	void clearOnHoverChange() { self.hoverChangeFunc = NULL; }
+
+	/// Handles behaviour common to all elements related to hovering, namely calling the event
+	/// handler.
+	protected void doHover(bool mouseBlock, Vector2 mousePos) {
+		if (!self.doesHoverChecks && self.hoverChangeFunc == NULL) { return; }
+
+		bool hover = (getHoverBlock() || mouseBlock) ? false : self.containsScreenPos(mousePos);
+
+		if (hover && !elemHovered) {
+			self.queueCommand(PBX_ZF_ElementHoverChangedCommand.create(self.hoverChangeFunc, self, false));
+			elemHovered = true;
+		}
+		else if (!hover && elemHovered) {
+			self.queueCommand(PBX_ZF_ElementHoverChangedCommand.create(self.hoverChangeFunc, self, true));
+			elemHovered = false;
+		}
+	}
+
+	/// Called when the element is "activated" by another element such as a text label.
+	virtual void activate() {}
+
+	override double getF(Name propName) {
+		switch (propName) {
+		case 'rawPosX':                  return self.getPosX();
+		case 'rawPosY':                  return self.getPosY();
+		case 'rawWidth':                 return self.getWidth();
+		case 'rawHeight':                return self.getHeight();
+		case 'clipPosX':              return self.getClipPosX();
+		case 'clipPosY':              return self.getClipPosY();
+		case 'clipWidth':             return self.getClipWidth();
+		case 'clipHeight':            return self.getClipHeight();
+		case 'alpha':                 return self.getAlpha();
+		case 'transformTranslationX': return self.getTransform().getTranslationX();
+		case 'transformTranslationY': return self.getTransform().getTranslationY();
+		case 'transformAngle':        return self.getTransform().getAngle();
+		case 'transformScaleX':       return self.getTransform().getScaleX();
+		case 'transformScaleY':       return self.getTransform().getScaleY();
+		case 'transformOriginX':      return self.getTransform().getOriginX();
+		case 'transformOriginY':      return self.getTransform().getOriginY();
+		default:
+			throwAbortException("Property `%s` does not exist on element `%s`", propName, self.getClassName());
+			return 0.0;
+		}
+	}
+	override void setF(Name propName, double value) {
+		switch (propName) {
+		case 'rawPosX':               self.setRawPosX(value); break;
+		case 'rawPosY':               self.setRawPosY(value); break;
+		case 'rawWidth':              self.setRawWidth(value); break;
+		case 'rawHeight':             self.setRawHeight(value); break;
+		case 'clipPosX':              self.setClipPosX(value); break;
+		case 'clipPosY':              self.setClipPosY(value); break;
+		case 'clipWidth':             self.setClipWidth(value); break;
+		case 'clipHeight':            self.setClipHeight(value); break;
+		case 'alpha':                 self.setAlpha(value); break;
+		case 'transformTranslationX': self.getTransform().setTranslationX(value); break;
+		case 'transformTranslationY': self.getTransform().setTranslationY(value); break;
+		case 'transformAngle':        self.getTransform().setAngle(value); break;
+		case 'transformScaleX':       self.getTransform().setScaleX(value); break;
+		case 'transformScaleY':       self.getTransform().setScaleY(value); break;
+		case 'transformOriginX':      self.getTransform().setOriginX(value); break;
+		case 'transformOriginY':      self.getTransform().setOriginY(value); break;
+		default:
+			throwAbortException("Property `%s` does not exist on element `%s`", propName, self.getClassName());
+			return;
+		}
+	}
+
+	/// Stores any properties that are explicitly uninitialized, meaning their value wasn't set on purpose,
+	/// it is just the default.
+	///
+	/// When a property is uninitialized, attempting to transition that property will set it instantly,
+	/// and then set it as initialized.
+	protected Map<Name, bool> uninitialized;
+
+	private Map<Name, PBX_ZF_PropertyTransitionData> transitions;
+	/// Adds a transition on one of this element's properties.
+	///
+	/// The transition will be added to property `propName`, using easer `easer`,
+	/// lasting for `duration` seconds.
+	///
+	/// If the `duration` isn't a positive number, the transition will be instant.
+	///
+	/// See [`transition`].
+	void addTransition(Name propName, PBX_ZF_Easer easer, double duration) {
+		self.removeTransition(propName);
+		if (duration <= 0.0) return;
+		let t = new("PBX_ZF_PropertyTransitionData");
+		t.easer = easer;
+		t.duration = duration;
+		transitions.insert(propName, t);
+	}
+	/// A convenient shorthand for [adding transitions](addTransition) on
+	/// `rawWidth`, `rawHeight`, `rawPosX`, and `rawPosY`.
+	void addBoxTransition(PBX_ZF_Easer easer, double duration) {
+		self.addTransition('rawWidth', easer, duration);
+		self.addTransition('rawHeight', easer, duration);
+		self.addTransition('rawPosX', easer, duration);
+		self.addTransition('rawPosY', easer, duration);
+	}
+	/// Removes a transition on one of this element's properties.
+	///
+	/// The transition will be removed from property `propName`.
+	///
+	/// See [`transition`].
+	void removeTransition(Name propName) {
+		let t = self.transitions.getIfExists(propName);
+		if (t != NULL && t.handle != NULL) {
+			t.handle.commitEnd();
+		}
+		self.transitions.remove(propName);
+	}
+	/// A convenient shorthand for [removing transitions](removeTransition) on
+	/// `rawWidth`, `rawHeight`, `rawPosX`, and `rawPosY`.
+	void removeBoxTransition() {
+		self.removeTransition('rawWidth');
+		self.removeTransition('rawHeight');
+		self.removeTransition('rawPosX');
+		self.removeTransition('rawPosY');
+	}
+
+	/// Transitions a property `propName` to the value `newValue`.
+	///
+	/// This represents a specifically common special case of the animation system in ZForms,
+	/// and as such a special function and system exists to make it easy.
+	///
+	/// If the property `propName` has not previously had a transition added with [`addTransition`],
+	/// this will just immediately set the property to be `newValue`, effectively acting as a fancy
+	/// setter.
+	///
+	/// If there is a transition, however, the property will be made to move to the `newValue` using that
+	/// transition. I.e., the property will get to the `newValue` in `duration` seconds using the `easer`,
+	/// registered in [`addTransition`].
+	///
+	/// If `retrigger` is `true`, and the property is already being transitioned, this function
+	/// will delete the currently-running transition and start it from scratch.
+	/// However, if `retrigger` is `false`, the currently-running transition will instead
+	/// be modified to have its target value be `newValue`, which can look better in some circumstances.
+	void transition(Name propName, double newValue, bool retrigger = true) {
+		if (self.uninitialized.getIfExists(propName)) {
+			self.setF(propName, newValue);
+			return;
+		}
+
+		let t = self.transitions.getIfExists(propName);
+		if (t == NULL) {
+			self.setF(propName, newValue);
+			return;
+		}
+
+		if (t.handle != NULL) {
+			if (t.curTarget == newValue) {
+				return;
+			}
+			if (t.lastValue == newValue) {
+				t.handle.reverse();
+				t.lastValue = self.getF(propName);
+				t.curTarget = newValue;
+				return;
+			}
+			if (!retrigger || self.getGlobalStore().noTransitions) {
+				let startTime = t.handle.getStartTime();
+				t.handle.cancel();
+				let keyFrames = t
+					.newKeyFrames()
+					.add(PBX_ZF_KeyFrame.create(0.0, t.easer).prop(self, propName, t.lastValue))
+					.add(PBX_ZF_KeyFrame.create(1.0, t.easer).prop(self, propName, newValue));
+				t.handle =
+					self
+						.menu
+						.propertyAnims
+						.addAnim(t.duration, keyFrames)
+						.setStartTime(startTime)
+						.setAutoDelete(true);
+				return;
+			}
+			t.handle.cancel();
+		}
+		if (newValue == self.getF(propName)) {
+			return;
+		}
+
+		if (self.getGlobalStore().noTransitions) {
+			self.setF(propName, newValue);
+			return;
+		}
+
+		t.curTarget = newValue;
+		t.lastValue = self.getF(propName);
+		let keyFrames = t
+			.newKeyFrames()
+			.add(PBX_ZF_KeyFrame.create(1.0, t.easer).prop(self, propName, newValue));
+
+		t.handle =
+			self
+				.menu
+				.propertyAnims
+				.addAnim(t.duration, keyFrames)
+				.setAutoDelete(true);
+	}
+
+	/// Returns the element that should be focused when this element is requested to set focus
+	/// to itself for the first time.
+	///
+	/// If `NULL` is returned, no element will be focused.
+	///
+	/// Typically implementations of this will be recursive so that on the first focus key press,
+	/// some relevant element is focused.
+	virtual PBX_ZF_Element elementToFocus(PBX_ZF_NavEventType dir) { return NULL; }
+
+	/// Returns the neighbor in the direction `dir` used for changing focus with the keyboard/game
+	/// controller.
+	PBX_ZF_Element getFocusNeighbor(PBX_ZF_NavEventType dir) {
+		if (self.focusNeighbors[dir] != NULL) { return self.focusNeighbors[dir]; }
+		if (self.master != NULL) { return self.master.switchFocusFrom(self, dir); }
+		return NULL;
+	}
+	/// Called when one of the element's child elements is having its focus switched
+	/// away from it.
+	///
+	/// Overriding this allows a layout-aware element to use knowledge about the
+	/// current layout to provide focus switching automatically without needing
+	/// explicit focus links.
+	virtual PBX_ZF_Element switchFocusFrom(PBX_ZF_Element element, PBX_ZF_NavEventType dir) {
+		if (self.master != NULL) { return self.master.switchFocusFrom(self, dir); }
+		return NULL;
+	}
+
+	private void callMakeContainedVisibleOnMaster(PBX_ZF_Element contained, PBX_ZF_AABB containedBox) {
+		if (self.master != NULL) {
+			PBX_ZF_GM_Matrix3S masterTransform; self.getMasterTransform(masterTransform);
+			PBX_ZF_AABB masterBox; containedBox.postTransformAABB(masterTransform, masterBox);
+			self.master.makeContainedVisible(self, masterBox);
+		}
+	}
+
+	/// Called when the focus system wants `contained` to be visible.
+	///
+	/// The `box` argument contains the AABB of `contained` in this element's coordinate system.
+	///
+	/// Most elements can't really do anything with this request, and should just not override the function.
+	/// However, certain elements like [`ZF_ScrollContainer`] override this function to ensure that when
+	/// switching focus in a scrollable list, the container keeps scrolling to show those elements.
+	virtual void makeContainedVisible(PBX_ZF_Element contained, PBX_ZF_AABB box) {
+		self.callMakeContainedVisibleOnMaster(self, box);
+	}
+	
+	/// Tries to make this element visible.
+	///
+	/// This amounts to sending a request up the element tree to make every element in the chain visible.
+	/// Certain elements are able to do something with this request, hopefully ensuring that this element
+	/// is visible by the end of the chain.
+	void makeVisible() {
+		PBX_ZF_AABB b; b.size = self.box.size;
+		self.callMakeContainedVisibleOnMaster(self, b);
+	}
+
+	private PBX_ZF_Element focusAABBProxy;
+	/// Gets the element's "focus AABB proxy".
+	///
+	/// See [`setFocusAABBProxy`].
+	PBX_ZF_Element getFocusAABBProxy() { return self.focusAABBProxy; }
+	/// Sets the element's "focus AABB proxy".
+	///
+	/// This is another element that will be used as the provider of the AABB
+	/// when this element is focused.
+	///
+	/// This allows you to create situations where one element is shown as being
+	/// highlighted even though it's technically a different element being focused.
+	/// For example, in a menu with multiple rows where each row contains a slider,
+	/// you could use this to have the entire row be outlined when the slider is focused.
+	void setFocusAABBProxy(PBX_ZF_Element focusAABBProxy) {
+		self.focusAABBProxy = focusAABBProxy;
+	}
+	/// A variant of [`setFocusAABBProxy`] which also returns the element for method chaining.
+	PBX_ZF_Element withFocusAABBProxy(PBX_ZF_Element focusAABBProxy) {
+		self.focusAABBProxy = focusAABBProxy;
+		return self;
+	}
+
+	/// A helper method which returns the "alignment factors" given an alignment enumerator.
+	///
+	/// Alignment factors go from `0.0` to `0.5` to `1.0` depending on the alignment
+	/// for one axis.
+	static double, double alignmentFactors(PBX_ZF_AlignType alignment) {
+		let xfac =
+			  ((alignment & 15) == PBX_ZF_AlignType_Left)    ? 0.0
+			: ((alignment & 15) == PBX_ZF_AlignType_HCenter) ? 0.5
+			: ((alignment & 15) == PBX_ZF_AlignType_Right)   ? 1.0
+			: 0.0;
+		let yfac =
+			  ((alignment & (15 << 4)) == PBX_ZF_AlignType_Top)     ? 0.0
+			: ((alignment & (15 << 4)) == PBX_ZF_AlignType_VCenter) ? 0.5
+			: ((alignment & (15 << 4)) == PBX_ZF_AlignType_Bottom)  ? 1.0
+			: 0.0;
+		return xfac, yfac;
+	}
+}
+
+/// ?doc: hidden
+class PBX_ZF_PropertyTransitionData {
+	PBX_ZF_Easer easer;
+	double duration;
+	double lastValue;
+	double curTarget;
+	PBX_ZF_TimerHandle handle;
+	PBX_ZF_KeyFrames keyFrames;
+
+	ui PBX_ZF_KeyFrames newKeyFrames() {
+		if (self.keyFrames != NULL) {
+			self.keyFrames.reset();
+			return self.keyFrames;
+		}
+		self.keyFrames = PBX_ZF_KeyFrames.create();
+		return self.keyFrames;
+	}
+}

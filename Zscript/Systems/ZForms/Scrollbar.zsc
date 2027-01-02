@@ -1,0 +1,58 @@
+/// A scrollbar element, intended for use in any other element that wants to draw a scrollbar.
+///
+/// Note that this inherits from [`ZF_Slider`], so it's important to also understand that element.
+///
+/// # Properties
+///
+/// Properties inherited from [`ZF_Slider`].
+///
+/// # Events
+///
+/// Events inherited from [`ZF_Slider`].
+class PBX_ZF_Scrollbar : PBX_ZF_Slider {
+	/// Returns a newly-created scrollbar element.
+	///
+	/// `styler` determines how the scrollbar will look visually. A simple styler where
+	/// hovering on the scrollbar, clicking it, etc. changes the scrollbar handle's [box
+	/// textures](ZF_BoxTextures) is [`ZF_BasicSliderStyler`].
+	static PBX_ZF_Scrollbar create(
+		PBX_ZF_BaseMenu menu,
+		PBX_ZF_SliderStyler styler, bool vertical = true
+	) {
+		let ret = new("PBX_ZF_Scrollbar");
+		ret.setupFromMenu(menu);
+
+		ret.config(0.0, 0.0, 0.0, 0.0, 0.0, styler, vertical, true);
+
+		return ret;
+	}
+
+	private double barSize;
+
+	private double contentHeight;
+	private double shownHeight;
+
+	/// Sets the scrollbar to represent a scrollable area with "real" height `contentHeight`, and
+	/// "shown" height `shownHeight.
+	void setContent(double contentHeight, double shownHeight) {
+		self.contentHeight = max(contentHeight, shownHeight);
+		self.shownHeight = shownHeight;
+		recalculateValues();
+	}
+
+	private void recalculateValues() {
+		if (contentHeight == 0.0) return;
+		setRange(0.0, contentHeight - shownHeight);
+		setHandleSize((shownHeight / contentHeight) * barSize);
+	}
+	
+	override void onBoxChanged(PBX_ZF_AABB old) {
+		Super.onBoxChanged(old);
+		if (getVertical()) {
+			barSize = box.size.y;
+		} else {
+			barSize = box.size.x;
+		}
+		recalculateValues();
+	}
+}

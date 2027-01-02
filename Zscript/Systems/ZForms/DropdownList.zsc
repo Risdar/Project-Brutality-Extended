@@ -1,0 +1,827 @@
+/// An enum representing the visual states a dropdown list can be in.
+enum PBX_ZF_DropdownListState {
+	/// The dropdown list is indicating that no interaction is being performed.
+	PBX_ZF_DropdownListState_Nothing,
+	/// The dropdown list is being hovered over.
+	PBX_ZF_DropdownListState_Hover,
+	/// The dropdown list is being clicked.
+	PBX_ZF_DropdownListState_Clicked,
+	/// The dropdown list is open and active.
+	PBX_ZF_DropdownListState_Active
+}
+
+/// The styler used for dropdown list elements.
+///
+/// Please also see [`ZF_Styler`] for additional methods and very important usage details.
+class PBX_ZF_DropdownListStyler : PBX_ZF_Styler abstract {
+	/// Called when a dropdown list's state changes.
+	///
+	/// The old and new values are accessible via `old` and `new`, and the styler state set up in
+	/// [`setupOnElement`] is given as `storage`.
+	abstract void stateChange(PBX_ZF_DropdownList elem, PBX_ZF_DropdownListState old, PBX_ZF_DropdownListState new, Object storage);
+
+	/// Called when a dropdown list has finished being set up.
+	///
+	/// This should be used to set up the initial visual state of the dropdown list. The various arguments
+	/// besides `elem` and `storage`, correspond to element properties, details of which can be
+	/// found on the method called `get<PropName>`.
+	abstract void initialSetupDone(
+		PBX_ZF_DropdownList elem,
+		PBX_ZF_AABB box,
+		PBX_ZF_DropdownListState state,
+		Object storage
+	);
+}
+
+/// The per-element storage class used by [`ZF_BasicDropdownListStyler`]s.
+class PBX_ZF_BasicDropdownListStylerStorage {
+	/// One box image is used for each visual state dropdown lists can be in.
+	///
+	/// 4 of these states exist - see [`ZF_DropdownListState`].
+	PBX_ZF_BoxImage images[4];
+}
+
+/// A simple dropdown list styler which displays the state by switching with a transition between
+/// [box texture](ZF_BoxTextures) backgrounds.
+///
+/// Normally this should be good enough for most menus, but if you have particularly custom needs,
+/// this class can be used as a reference point for implementing a dropdown list styler.
+class PBX_ZF_BasicDropdownListStyler : PBX_ZF_DropdownListStyler {
+	private PBX_ZF_BoxTextures textures[4];
+
+	private bool transitionSet[4];
+	private PBX_ZF_Easer easers[4];
+	private double durations[4];
+
+	private bool dropdownAlphaTransitionSet;
+	private PBX_ZF_Easer dropdownAlphaEaser;
+	private double dropdownAlphaDuration;
+
+	/// Returns a newly created basic dropdown list.
+	///
+	/// There is one argument for each state a dropdown list can be in.
+	static PBX_ZF_BasicDropdownListStyler create(
+		PBX_ZF_BoxTextures nothing,
+		PBX_ZF_BoxTextures hover,
+		PBX_ZF_BoxTextures clicked,
+		PBX_ZF_BoxTextures active
+	) {
+		let ret = new();
+		ret.textures[0] = nothing;
+		ret.textures[1] = hover;
+		ret.textures[2] = clicked;
+		ret.textures[3] = active;
+		return ret;
+	}
+	/// Sets the transition for state `index` to use the easer `easer` and last for `duration` seconds.
+	///
+	/// You may instead want to use one of the convenience functions -
+	/// `<state>Transition` or [`allTransitions`].
+	PBX_ZF_BasicDropdownListStyler setTransition(PBX_ZF_DropdownListState index, PBX_ZF_Easer easer, double duration) {
+		self.transitionSet[index] = true;
+		self.easers[index] = easer;
+		self.durations[index] = duration;
+		return self;
+	}
+	/// Sets the transition for `nothing`. If `easer` is not set, the menu default will be used.
+	PBX_ZF_BasicDropdownListStyler nothingTransition(PBX_ZF_Easer easer = NULL, double duration = -1.0) {
+		return self.setTransition(PBX_ZF_DropdownListState_Nothing, easer, duration);
+	}
+	/// Sets the transition for `hover`. If `easer` is not set, the menu default will be used.
+	PBX_ZF_BasicDropdownListStyler hoverTransition(PBX_ZF_Easer easer = NULL, double duration = -1.0) {
+		return self.setTransition(PBX_ZF_DropdownListState_Hover, easer, duration);
+	}
+	/// Sets the transition for `click`. If `easer` is not set, the menu default will be used.
+	PBX_ZF_BasicDropdownListStyler clickTransition(PBX_ZF_Easer easer = NULL, double duration = -1.0) {
+		return self.setTransition(PBX_ZF_DropdownListState_Clicked, easer, duration);
+	}
+	/// Sets the transition for `active`. If `easer` is not set, the menu default will be used.
+	PBX_ZF_BasicDropdownListStyler activeTransition(PBX_ZF_Easer easer = NULL, double duration = -1.0) {
+		return self.setTransition(PBX_ZF_DropdownListState_Active, easer, duration);
+	}
+	/// Sets the same transition for all states. If `easer` is not set, the menu default will be used.
+	PBX_ZF_BasicDropdownListStyler allTransitions(PBX_ZF_Easer easer = NULL, double duration = -1.0) {
+		for (let i = 0; i < 4; i++) {
+			self.setTransition(i, easer, duration);
+		}
+		return self;
+	}
+	/// Sets the transition for the dropdown's own alpha transition, fading in when clicked and fading out when confirmed/unclicked.
+	/// If `easer` is not set, the menu default will be used.
+	PBX_ZF_BasicDropdownListStyler dropdownAlphaTransition(PBX_ZF_Easer easer = NULL, double duration = -1.0) {
+		self.dropdownAlphaTransitionSet = true;
+		self.dropdownAlphaEaser = easer;
+		self.dropdownAlphaDuration = duration;
+		return self;
+	}
+
+	override PBX_ZF_StylerSetupResult setupOnElement(PBX_ZF_ElementContainer elem) {
+		let dropdown = PBX_ZF_DropdownList(elem);
+		let storage = new("PBX_ZF_BasicDropdownListStylerStorage");
+		let result = PBX_ZF_StylerSetupResult.Create(storage);
+		let pos = elem.getPos();
+		let size = elem.getSize();
+		let menu = elem.getMenu();
+		for (int i = 0; i < 4; i++) {
+			let img = textures[i] != NULL ? PBX_ZF_BoxImage.create(menu, textures[i]) : NULL;
+			img.setRawSize(size);
+			if (img != NULL) {
+				img.removeTransition('alpha');
+				if (self.transitionSet[i]) {
+					let easer = (self.easers[i] != NULL) ? self.easers[i] : elem.getMenu().defaults.easer;
+					let duration = (self.durations[i] >= 0.0) ? self.durations[i] : elem.getMenu().defaults.alphaTransitionTime;
+					img.addTransition('alpha', easer, duration);
+				}
+				img.setAlpha(0.0);
+				result.elements.push(img);
+			}
+			storage.images[i] = img;
+		}
+		if (self.dropdownAlphaTransitionSet) {
+			let easer = (self.dropdownAlphaEaser != NULL) ? self.dropdownAlphaEaser : elem.getMenu().defaults.easer;
+			let duration = (self.dropdownAlphaDuration >= 0.0) ? self.dropdownAlphaDuration : elem.getMenu().defaults.alphaTransitionTime;
+			elem.addTransition('readonlyDropdownAlpha', easer, duration);
+		}
+		return result;
+	}
+
+	override void stateChange(PBX_ZF_DropdownList elem, PBX_ZF_DropdownListState old, PBX_ZF_DropdownListState new, Object storage) {
+		let storage = PBX_ZF_BasicDropdownListStylerStorage(storage);
+		
+		for (let i = 0; i < 4; i++) {
+			if (storage.images[i] == NULL) { continue; }
+			if (i <= int(new)) {
+				storage.images[i].transition('alpha', 1.0);
+			} else {
+				storage.images[i].transition('alpha', 0.0);
+			}
+		}
+	}
+	override void boxChange(PBX_ZF_ElementContainer elem, PBX_ZF_AABB old, PBX_ZF_AABB new, Object storage) {
+		let storage = PBX_ZF_BasicDropdownListStylerStorage(storage);
+		if (new.size != old.size) {
+			for (int i = 0; i < 4; i++) {
+				if (storage.images[i] != NULL) storage.images[i].setRawSize(new.size);
+			}
+		}
+	}
+	override void initialSetupDone(
+		PBX_ZF_DropdownList elem,
+		PBX_ZF_AABB box,
+		PBX_ZF_DropdownListState state,
+		Object storage
+	) {
+		let storage = PBX_ZF_BasicDropdownListStylerStorage(storage);
+		for (int i = 0; i < 4; i++) {
+			if (storage.images[i] != NULL) storage.images[i].setRawBox((0, 0), box.size);
+		}
+		storage.images[int(state)].setAlpha(1.0);
+	}
+}
+
+/// An element that allows the user to choose from a number of elements by
+/// drawing a list when clicked on.
+///
+/// # Properties
+///
+/// Properties inherited from [`ZF_Element`].
+///
+/// # Events
+///
+/// This element uses the event [`onChange`].
+///
+/// Events also inherited from [`ZF_Element`].
+class PBX_ZF_DropdownList : PBX_ZF_ElementContainer {
+	/// Returns a newly created dropdown list element
+	///
+	/// `styler` determines how the dropdown will look visually. A simple styler where
+	/// hovering on the button, clicking it, etc. changes the dropdown's background [box
+	/// textures](ZF_BoxTextures) is [`ZF_BasicDropdownListStyler`].
+	///
+	/// `listBg` and `highlightBg` control the visuals of the actual dropdown part. `listBg`
+	/// is the background of the list, and `highlightBg` is the background of the currently
+	/// hovered/to-be-selected element.
+	///
+	/// `dropTex` is a simple image that will be put to the right of the label. This can be,
+	/// for example, a downwards arrow. Without this set, it may be unclear to the user
+	/// that this is a dropdown list.
+	///
+	/// `defaultSelection` sets which item is selected upon element creation.
+	///
+	/// `alignment` is the alignment for the label if the dropdown is bigger than it.
+	///
+	/// `padding` is the internal padding inside the dropdown list, around the label
+	/// and `dropTex`. If negative, a reasonable default will be used.
+	///
+	/// `bindingElem` sets the "binding element" for this dropdown's list part. See
+	/// [`setBindingElem`] for more details.
+	///
+	/// # Example
+	///
+	/// ```zscript
+	/// static void myDropdownChanged(ZF_DropdownList caller) {
+	///     let label = ZF_Label(caller.getSelection());
+	///     Console.printf("Selected: %s", label.getText());
+	/// }
+	/// 
+	/// // ...
+	/// 
+	/// let dropdownStyler = ZF_BasicDropdownListStyler.create(/* ... */);
+	/// let listBg = ZF_BoxTextures.createTexturePixels(/* ... */);
+	/// let highlightBg = ZF_BoxTextures.createTexturePixels(/* ... */);
+	/// let dropdown = ZF_DropdownList.create(self, styler: dropdownStyler, listBg: listBg, highlightBg: highlightBg, dropTex: "Graphics/DropdownArrow.png")
+	///     .onChange(myDropdownChanged);
+	/// dropdown.addChoice(ZF_Label.create(self, "Option 1", alignment: ZF_AlignType_Center));
+	/// dropdown.addChoice(ZF_Label.create(self, "Option 2", alignment: ZF_AlignType_Center));
+	/// ```
+	static PBX_ZF_DropdownList create(
+		PBX_ZF_BaseMenu menu,
+		PBX_ZF_DropdownListStyler styler = NULL,
+		PBX_ZF_BoxTextures listBg = NULL, PBX_ZF_BoxTextures highlightBg = NULL,
+		string dropTex = "", int defaultSelection = -1,
+		PBX_ZF_AlignType alignment = PBX_ZF_AlignType_Center, double padding = -1.0,
+		PBX_ZF_Element bindingElem = NULL
+	) {
+		let ret = new("PBX_ZF_DropdownList");
+		ret.setupFromMenu(menu);
+
+		ret.setAlignment(alignment);
+		ret.setPadding(padding);
+		ret.setStyler(styler);
+		ret.stateChange();
+		ret.doneInitialSetup = true;
+		if (ret.styler != NULL) {
+			let a = PBX_ZF_DropdownListStyler(ret.styler);
+			a.initialSetupDone(
+				ret,
+				ret.box,
+				ret.state,
+				ret.stylerStorage
+			);
+		}
+
+		ret.startingChoiceIndex = ret.elements.size();
+		ret.setListBgTexture(listBg);
+		ret.setHighlightBgTexture(highlightBg);
+		ret.setDropTex(dropTex);
+		ret.setBindingElem(bindingElem);
+		ret.setAlpha(1.0);
+
+		ret.selection = defaultSelection;
+
+		return ret;
+	}
+
+	private Function<ui void(PBX_ZF_DropdownList)> changeFunc;
+	/// Sets this dropdown list's `onChange` handler function to be `func`, returning `self`.
+	///
+	/// This is called whenever the dropdown list has its selection changed.
+	///
+	/// The only argument to the handler is the dropdown list element. You can use that element's
+	/// [`getSelection`] function to know which element was selected. It's recommended that you use
+	/// [`ZF_Element.storage`] to give elements info about what the choice meant that you can
+	/// retrieve on the selection.
+	PBX_ZF_DropdownList onChange(Function<ui void(PBX_ZF_DropdownList)> func) { self.changeFunc = func; return self; }
+	/// Removes this dropdown list's [`onChange`] handler function.
+	void clearOnChange() { self.changeFunc = NULL; }
+
+	/// Returns the currently selected element.
+	PBX_ZF_Element getSelection() {
+		return self.choices[self.selection];
+	}
+
+	private PBX_ZF_DropdownListState state;
+	private void stateChange() {
+		let old = self.state;
+		if (self.clicking) {
+			self.state = PBX_ZF_DropdownListState_Clicked;
+		} else if (self.active) {
+			self.state = PBX_ZF_DropdownListState_Active;
+		} else if (self.hover) {
+			self.state = PBX_ZF_DropdownListState_Hover;
+		} else {
+			self.state = PBX_ZF_DropdownListState_Nothing;
+		}
+		let styler = PBX_ZF_DropdownListStyler(self.styler);
+		if (self.state != old && shouldUpdateStyler()) {
+			styler.stateChange(self, old, self.state, self.stylerStorage);
+		}
+	}
+
+	private PBX_ZF_BoxImage bgBox;
+
+	private double padding;
+	/// Gets this dropdown list's internal padding.
+	double getPadding() { return self.padding; }
+	/// Sets this dropdown list's internal padding.
+	///
+	/// If negative, a reasonable default will be used.
+	void setPadding(double padding) {
+		if (padding < 0.0) {
+			padding = 4.0 * self.menu.defaults.textScale;
+		}
+		self.padding = padding;
+		self.requestNewLayout();
+	}
+
+	private int startingChoiceIndex;
+	private Array<PBX_ZF_Element> choices;
+	/// Adds a choice to this dropdown list.
+	///
+	/// It's recommended that you use [`ZF_Element.storage`] to give elements
+	/// info about what the choice means that you can retrieve on the selection
+	/// in the [`onChange`] handler.
+	void addChoice(PBX_ZF_Element choice) {
+		self.addToSelf(choice);
+		self.choices.push(choice);
+		self.hideChoices();
+	}
+
+	private PBX_ZF_BoxTextures listBg;
+	/// Returns the box textures used for drawing the list part of the element
+	/// that shows up when the element is clicked.
+	PBX_ZF_BoxTextures getListBgTexture() { return self.listBg; }
+	/// Sets the box textures used for drawing the list part of the element
+	/// that shows up when the element is clicked.
+	void setListBgTexture(PBX_ZF_BoxTextures listBg) { self.listBg = listBg; }
+	private PBX_ZF_BoxDrawer listBgDrawer;
+
+	private PBX_ZF_BoxTextures highlightBg;
+	/// Returns the box textures used to draw the higlight for the current
+	/// option of the user.
+	PBX_ZF_BoxTextures getHighlightBgTexture() { return self.highlightBg; }
+	/// Sets the box textures used to draw the higlight for the current option
+	/// of the user.
+	void setHighlightBgTexture(PBX_ZF_BoxTextures highlightBg) { self.highlightBg = highlightBg; }
+	private PBX_ZF_BoxDrawer highlightBgDrawer;
+
+	private int selection;
+
+	private PBX_ZF_Element bindingElem;
+	/// Returns the element that binds this dropdown list.
+	/// 
+	/// If a dropdown list cannot fit inside of the `bindingElem` by going
+	/// downwards, it will instead go upwards. If `bindingElem == NULL`, then
+	/// the root element is used.
+	PBX_ZF_Element getBindingElem() { return self.bindingElem; }
+	/// Sets the element that binds this dropdown list.
+	/// 
+	/// If a dropdown list cannot fit inside of the `bindingElem` by going
+	/// downwards, it will instead go upwards. If `bindingElem == NULL`, then
+	/// the root element is used.
+	void setBindingElem(PBX_ZF_Element bindingElem) {
+		if (bindingElem == NULL) {
+			self.bindingElem = self.getGlobalStore().root;
+		} else {
+			self.bindingElem = bindingElem;
+		}
+	}
+
+	private PBX_ZF_ImageDrawer imageDrawer;
+
+	override void onBoxChanged(PBX_ZF_AABB old) {
+		if (self.bgBox != NULL) {
+			self.bgBox.setRawBox((0, 0), self.box.size);
+		}
+		Super.onBoxChanged(old);
+	}
+
+	override void transformChange() {
+		Super.transformChange();
+		PBX_ZF_GM_Matrix3S t; self.getVisualScreenTransform(t);
+		listBgDrawer.transformChange(t);
+		highlightBgDrawer.transformChange(t);
+		imageDrawer.transformChange(t);
+	}
+
+	private string dropTex;
+	/// Returns the texture drawn to indicate that this is a dropdown list.
+	string getDropTex() { return self.dropTex; }
+	/// Sets the texture drawn indicate that this is a dropdown list.
+	///
+	/// Often a downwards facing arrow is used for this purpose.
+	void setDropTex(string dropTex) {
+		self.dropTex = dropTex;
+		self.requestNewLayout();
+	}
+
+	private PBX_ZF_AlignType alignment;
+	/// Returns the alignment used for the label element.
+	PBX_ZF_AlignType getAlignment() { return self.alignment; }
+	/// Sets the alignment used for the label element.
+	///
+	/// Using this method will cause a new layout request.
+	void setAlignment(PBX_ZF_AlignType alignment) {
+		self.alignment = alignment;
+		self.requestNewLayout();
+	}
+
+	private bool clicking;
+	private bool active;
+	private double dropdownAlpha;
+	private bool hover;
+	private int selhover;
+	private bool lastKey;
+
+	private void dropdownAABB(PBX_ZF_AABB box) {
+		box.pos = (0.0, getDropdownYOff());
+		box.size = (self.box.size.x, getDropdownHeight());
+	}
+
+	override bool handlePriorityMouseBlock(bool mouseBlock, Vector2 mousePos) {
+		return mouseBlock || blocksMousePriority(mousePos);
+	}
+	override bool blocksMousePriority(Vector2 mousePos) {
+		if (getDontBlockMouse()) return false;
+		if (!active) return false;
+		PBX_ZF_AABB box; dropdownAABB(box);
+		return self.relAABBContainsScreenPos(box, mousePos);
+	}
+
+	override void drawer(double dt) {
+		if (hidden) { return; }
+
+		Super.drawer(dt);
+
+		self.drawSelfToStencil();
+
+		self.doTransformChangeIfNeeded();
+		TextureID dropTexID = TexMan.checkForTexture(dropTex, TexMan.Type_Any);
+		if (dropTexID.exists() && dropTexID.isValid()) {
+			let dropSize = TexMan.getScaledSize(dropTexID);
+			let dropPos = (box.size.x - self.padding - dropSize.x, box.size.y / 2.0 - dropSize.y / 2.0);
+			imageDrawer.draw(self, dropPos, dropTex, true, dropSize);
+		}
+
+		self.removeSelfFromStencil();
+	}
+
+	private double getDropdownHeight() {
+		let res = 0.0;
+		for (let i = 0; i < self.choices.size(); i++) {
+			res += 2.0 * self.padding;
+			res += self.choices[i].box.size.y;
+		}
+		return res;
+	}
+	private double getDropdownYOff() {
+		let dropdownSize = getDropdownHeight();
+
+		// this function works by checking a few things in sequence: first of
+		// all, the dropdown boxes corners are calculated as if it can go
+		// below, and then put into binding frame space. if either of the
+		// points are not in the binding frame, then the points of intersection
+		// between the dropdown boxes vertical sides, and the top horizontal
+		// binding frame side are calculated, and the line that hits first is
+		// used to get the position to put the box (unless neither hits before
+		// the box could just fit nicely, in which case that happens).
+
+		let actualBindingElem = (bindingElem != NULL) ? bindingElem : PBX_ZF_Element(self.menu.root);
+
+		PBX_ZF_GM_Matrix3S bindingElemScreen; actualBindingElem.getScreenTransform(bindingElemScreen);
+		PBX_ZF_GM_Matrix3S bindingElemInvScreen; actualBindingElem.getInvScreenTransform(bindingElemInvScreen);
+		PBX_ZF_GM_Matrix3S selfScreen; self.getScreenTransform(selfScreen);
+		PBX_ZF_GM_Matrix3S selfInvScreen; self.getInvScreenTransform(selfInvScreen);
+		PBX_ZF_GM_Matrix3S relToBindingElem; bindingElemInvScreen.multiplyMatrix(selfScreen, relToBindingElem);
+		PBX_ZF_GM_Matrix3S bindingElemToRel; selfInvScreen.multiplyMatrix(bindingElemScreen, bindingElemToRel);
+
+		let lowestYPos = self.box.size.y + dropdownSize;
+		let point0 = (0.0, lowestYPos);
+		let point1 = (self.box.size.x, lowestYPos);
+		let point0Bind = relToBindingElem.multiplyVector2(point0);
+		let point1Bind = relToBindingElem.multiplyVector2(point1);
+
+		if (point0Bind.y > actualBindingElem.box.size.y || point1Bind.y > actualBindingElem.box.size.y) {
+			let tlBind = relToBindingElem.multiplyVector2((0.0, 0.0));
+			let trBind = relToBindingElem.multiplyVector2((self.box.size.x, 0.0));
+			let dir = (tlBind - point0Bind).unit();
+			let dirRel = bindingElemToRel.multiplyVector2(dir, PBX_ZF_GM_Vector_Direction, false);
+
+			let t0 = tlBind.y / dir.y;
+			let t1 = trBind.y / dir.y;
+			let v0 = t0 * dirRel;
+			let v1 = t1 * dirRel;
+
+			return -min(v0.y, v1.y, dropdownSize);
+		} else {
+			return box.size.y;
+		}
+	}
+
+	override bool handleMousePosition(bool mouseBlock, Vector2 mousePos) {
+		hover = !mouseBlock && !getHoverBlock() && self.containsScreenPos(mousePos);
+		self.stateChange();
+		if (!self.active) { return false; }
+
+		PBX_ZF_AABB dropdownBox; dropdownAABB(dropdownBox);
+		if (self.relAABBContainsScreenPos(dropdownBox, mousePos)) {
+			selhover = -1;
+			let t = self.screenToRel(mousePos);
+			let diff = t - dropdownBox.pos;
+
+			int newSelection = 0;
+			let res = 0.0;
+			for (let i = 0; i < self.choices.size(); i++) {
+				res += 2.0 * self.padding;
+				res += self.choices[i].box.size.y;
+				if (diff.y < res) {
+					newSelection = i;
+					break;
+				}
+			}
+
+			selhover = newSelection;
+			lastKey = false;
+		} else if (!lastKey) {
+			selhover = -1;
+		}
+
+		return true;
+	}
+
+	override void topDrawer(double dt) {
+		if (self.dropdownAlpha <= 0.5 / 255.0) { return; }
+
+		let actualAlpha = self.alpha;
+		self.alpha *= self.dropdownAlpha;
+
+		let globalStore = self.getGlobalStore();
+
+		globalStore.root.drawSelfToStencil();
+
+		let dropdownYOff = self.getDropdownYOff();
+		if (listBg) {
+			listBgDrawer.draw(self, (0, dropdownYOff), (box.size.x, getDropdownHeight()), listBg, true);
+		}
+		if (selhover != -1 && highlightBg) {
+			let res = 0.0;
+			for (let i = 0; i < self.choices.size(); i++) {
+				let c = self.choices[i];
+				if (i == selhover) {
+					highlightBgDrawer.draw(
+						self, (0, dropdownYOff + res), (box.size.x, c.box.size.y + self.padding * 2.0), highlightBg, true
+					);
+				}
+				res += 2.0 * self.padding;
+				res += c.box.size.y;
+			}
+		}
+
+		let xfac =
+			  ((self.alignment & 15) == PBX_ZF_AlignType_Left)    ? 0.0
+			: ((self.alignment & 15) == PBX_ZF_AlignType_HCenter) ? 0.5
+			: ((self.alignment & 15) == PBX_ZF_AlignType_Right)   ? 1.0
+			: 0.0;
+
+		let preOff = Screen.setOffset(0.0, 0.0);
+
+		let res = 0.0;
+		for (let i = 0; i < self.choices.size(); i++) {
+			let c = self.choices[i];
+
+			let preHidden = c.hidden;
+			let prePos = c.box.pos;
+
+			// this is a hack, intended to get around the fact that zforms just kinda does not support
+			// drawing an element in a different position easily - setting the element's *actual*
+			// position would require it re-calculating its transform, and doing that every frame
+			// is measurably slow
+			//
+			// so instead this code just set's the `Screen`'s offset to move the element around,
+			// which requires doing a little bit of maths
+			let intendedPos = (
+				((self.box.size.x - 2.0 * self.padding) - c.box.size.x) * xfac + self.padding,
+				dropdownYOff + res + self.padding
+			);
+
+			c.setRawPos(intendedPos);
+			c.show();
+			c.drawer(dt);
+			c.setHidden(preHidden);
+			c.setRawPos(prePos);
+
+			res += 2.0 * self.padding;
+			res += c.box.size.y;
+		}
+
+		Screen.setOffset(preOff.x, preOff.y);
+
+		globalStore.root.removeSelfFromStencil();
+
+		self.alpha = actualAlpha;
+	}
+
+	private void hideChoices() {
+		for (let i = 0; i < self.choices.size(); i++) {
+			if (i == self.selection) {
+				self.choices[i].show();
+			} else {
+				self.choices[i].hide();
+			}
+		}
+	}
+
+	private bool setSelectionFromMouse() {
+		let mousePos = getGlobalStore().mousePos;
+		PBX_ZF_AABB dropdownBox; dropdownAABB(dropdownBox);
+		if (self.relAABBContainsScreenPos(dropdownBox, mousePos) && selhover != -1) {
+			let newSelection = selhover;
+			let fireEvent = selection != newSelection;
+			selection = newSelection;
+			if (fireEvent) {
+				self.queueCommand(PBX_ZF_DropdownChangedCommand.create(self.changeFunc, self));
+			}
+			self.hideChoices();
+			return true;
+		}
+		return self.containsScreenPos(mousePos);
+	}
+
+	private void setActive(bool active) {
+		self.active = active;
+		if (self.active) {
+			becomeHoverBlock();
+		} else {
+			unbecomeHoverBlock();
+		}
+		self.transition('readonlyDropdownAlpha', self.active ? 1.0 : 0.0);
+	}
+
+	override bool onNavEvent(PBX_ZF_NavEventType type, bool fromController) {
+		if (isEnabled()) {
+			if (active) {
+				switch (type) {
+				case PBX_ZF_NavEventType_Confirm: {
+					if (selhover == -1) { self.hideChoices(); self.setActive(true); break; }
+					let newSelection = selhover;
+					let fireEvent = selection != newSelection;
+					selection = newSelection;
+					if (fireEvent) {
+						self.queueCommand(PBX_ZF_DropdownChangedCommand.create(self.changeFunc, self));
+					}
+					self.hideChoices();
+					self.setActive(false);
+					self.stateChange();
+					break;
+				}
+				case PBX_ZF_NavEventType_Down: {
+					if (selhover == -1) {
+						selhover = 0;
+					} else {
+						selhover += 1;
+						if (selhover == choices.size()) {
+							selhover -= 1;
+						}
+					}
+					lastKey = true;
+					break;
+				}
+				case PBX_ZF_NavEventType_Up: {
+					if (selhover == -1) {
+						selhover = choices.size() - 1;
+					} else {
+						selhover -= 1;
+						if (selhover == -1) {
+							selhover = 0;
+						}
+					}
+					lastKey = true;
+					break;
+				}
+				}
+				return true;
+			} else if (isFocused() && type == PBX_ZF_NavEventType_Confirm) {
+				self.setActive(true);
+				self.stateChange();
+				selhover = -1;
+				return true;
+			}
+		}
+		return false;
+	}
+
+	override bool onUIEventPriority(PBX_ZF_UiEvent ev) {
+		let mousePos = getGlobalStore().mousePos;
+		if (ev.type == UIEvent.Type_LButtonDown) {
+			if (isEnabled()) {
+				if (active) {
+					self.setActive(false);
+					self.stateChange();
+					return setSelectionFromMouse();
+				}
+				return false;
+			}
+		} else if (ev.type == UIEvent.Type_LButtonUp && clicking) {
+			clicking = false;
+			self.stateChange();
+			PBX_ZF_AABB dropdownBox; dropdownAABB(dropdownBox);
+			if (active && self.relAABBContainsScreenPos(dropdownBox, mousePos)) {
+				self.setActive(false);
+				self.stateChange();
+				return setSelectionFromMouse();
+			}
+		} else if (ev.type == UIEvent.Type_WheelDown || ev.type == UIEvent.Type_WheelUp) {
+			self.setActive(false);
+			self.stateChange();
+		}
+		return false;
+	}
+
+	override bool onUIEvent(PBX_ZF_UiEvent ev) {
+		if (ev.type == UIEvent.Type_LButtonDown) {
+			if (isEnabled()) {
+				let mousePos = getGlobalStore().mousePos;
+				if (!active && !mouseBlock && hover) {
+					self.setActive(true);
+					selhover = -1;
+					clicking = true;
+					PBX_ZF_AABB dropdownBox; dropdownAABB(dropdownBox);
+					if (self.relAABBContainsScreenPos(dropdownBox, mousePos)) {
+						clicking = false;
+					}
+					self.stateChange();
+				}
+			}
+		}
+		return false;
+	}
+
+	private Vector2 layerAreaSize;
+	override Vector2 sizeFromProposalImpl(PBX_ZF_SizeProposal proposal, Array<PBX_ZF_ElementLayoutProxy> elems) {
+		PBX_ZF_SizeProposal modifiedProposal; modifiedProposal.copyFrom(proposal);
+		let dropWidth = 0.0;
+		let dropPadding = 0.0;
+		TextureID dropTexID = TexMan.checkForTexture(dropTex, TexMan.Type_Any);
+		if (dropTexID.exists() && dropTexID.isValid()) {
+			let dropSize = TexMan.getScaledSize(dropTexID);
+			dropWidth = dropSize.x;
+			dropPadding = self.padding;
+		}
+		modifiedProposal.width -= dropPadding + dropWidth + 2.0 * self.padding;
+		modifiedProposal.height -= 2.0 * self.padding;
+
+		let maxX = 0.0;
+		let maxY = 0.0;
+		for (let i = self.startingChoiceIndex; i < elems.size(); i++) {
+			let response = elems[i].sizeFromProposal(modifiedProposal);
+			maxX = max(maxX, response.x);
+			maxY = max(maxY, response.y);
+		}
+		self.layerAreaSize = (maxX, maxY);
+		return (maxX + dropPadding + dropWidth + 2.0 * self.padding, maxY + 2.0 * self.padding);
+	}
+	override void placeSubElementsImpl(Vector2 decidedSize, PBX_ZF_SizeProposal proposal, Array<PBX_ZF_ElementLayoutProxy> elems) {
+		PBX_ZF_SizeProposal modifiedProposal; modifiedProposal.copyFrom(proposal);
+		let dropWidth = 0.0;
+		let dropPadding = 0.0;
+		TextureID dropTexID = TexMan.checkForTexture(dropTex, TexMan.Type_Any);
+		if (dropTexID.exists() && dropTexID.isValid()) {
+			let dropSize = TexMan.getScaledSize(dropTexID);
+			dropWidth = dropSize.x;
+			dropPadding = self.padding;
+		}
+		modifiedProposal.width -= dropPadding + dropWidth + 2.0 * self.padding;
+		modifiedProposal.height -= 2.0 * self.padding;
+
+		let xfac =
+			  ((self.alignment & 15) == PBX_ZF_AlignType_Left)    ? 0.0
+			: ((self.alignment & 15) == PBX_ZF_AlignType_HCenter) ? 0.5
+			: ((self.alignment & 15) == PBX_ZF_AlignType_Right)   ? 1.0
+			: 0.0;
+		let yfac =
+			  ((self.alignment & (15 << 4)) == PBX_ZF_AlignType_Top)     ? 0.0
+			: ((self.alignment & (15 << 4)) == PBX_ZF_AlignType_VCenter) ? 0.5
+			: ((self.alignment & (15 << 4)) == PBX_ZF_AlignType_Bottom)  ? 1.0
+			: 0.0;
+
+		for (let i = self.startingChoiceIndex; i < elems.size(); i++) {
+			let elem = elems[i];
+			let response = elem.sizeFromProposal(modifiedProposal);
+
+			elem.place(
+				(
+					(self.layerAreaSize.x - response.x) * xfac + self.padding,
+					(self.layerAreaSize.y - response.y) * yfac + self.padding
+				),
+				modifiedProposal
+			);
+		}
+	}
+
+	override PBX_ZF_Element elementToFocus(PBX_ZF_NavEventType dir) { return self; }
+
+	override double getF(Name propName) {
+		switch (propName) {
+		case 'readonlyDropdownAlpha': return self.dropdownAlpha;
+
+		default:                      return Super.getF(propName);
+		}
+	}
+	override void setF(Name propName, double value) {
+		switch (propName) {
+		case 'readonlyDropdownAlpha': self.dropdownAlpha = value; break;
+
+		default:                      Super.setF(propName, value); break;
+		}
+	}
+}

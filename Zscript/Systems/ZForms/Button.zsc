@@ -1,0 +1,181 @@
+/// The main button element, which triggers an event whenever it is clicked.
+///
+/// This element also has a secondary mode that allows it to be held down to
+/// trigger periodic "held" events.
+///
+/// Also see the documentation for [`ZF_ButtonBase`] as a lot of button things are documented
+/// there.
+///
+/// # Properties
+///
+/// | Property | Getter | Setter |
+/// |---|---|---|
+/// | `holdInterval` | [`getHoldInterval()`](getHoldInterval) | [`setHoldInterval()`](setHoldInterval) |
+///
+/// Properties also inherited from [`ZF_Element`].
+///
+/// # Events
+///
+/// This element uses the events [`onClick`] when in
+/// "normal" mode and [`onHeld`] when in "held" mode.
+///
+/// Events also inherited from [`ZF_Element`].
+class PBX_ZF_Button : PBX_ZF_ButtonBase {
+	/// Returns a newly created button element.
+	///
+	/// `styler` determines how the button will look visually. A simple styler where
+	/// hovering on the button, clicking it, etc. changes the button's background [box
+	/// textures](ZF_BoxTextures) is [`ZF_BasicButtonStyler`].
+	///
+	/// If `holdInterval` is `-1.0`, then [`onClick`] is sent on button clicks.
+	/// Otherwise, if `holdInterval` is `>= 0.0`, then [`onHeld`] is sent
+	/// every `holdInterval` seconds.
+	/// 
+	/// # Example
+	/// 
+	/// ```zscript
+	/// static void myButtonClicked(ZF_Button caller) {
+	///     Console.printf("Button clicked!");
+	/// }
+	/// 
+	/// // ...
+	/// 
+	/// let buttonStyler = ZF_BasicButtonStyler.create(/* ... */);
+	/// let label = ZF_Label.create(self, "Click me!", alignment: ZF_AlignType_Center);
+	/// let button = ZF_Button.create(self, label, /* padding: */ 16.0, styler: buttonStyler)
+	///     .onClick(myButtonClicked);
+	/// ```
+	static PBX_ZF_Button create(
+		PBX_ZF_BaseMenu menu, PBX_ZF_Element label, double padding,
+		PBX_ZF_ButtonStyler styler = NULL,	double holdInterval = -1.0
+	) {
+		let ret = new();
+		ret.setupFromMenu(menu);
+
+		ret.setStyler(styler);
+
+		ret.setHoldInterval(holdInterval);
+		PBX_ZF_ButtonState initial;
+		ret.setCurButtonState(initial);
+		ret.setAlpha(1.0);
+
+		ret.doneInitialSetup = true;
+		if (ret.styler != NULL) {
+			let a = PBX_ZF_ButtonStyler(ret.styler);
+			PBX_ZF_ButtonState s;
+			ret.getCurButtonState(s);
+			a.initialSetupDone(
+				ret,
+				ret.box,
+				s,
+				ret.stylerStorage
+			);
+		}
+		ret.setLabel(label);
+		ret.setPadding(padding);
+
+		return ret;
+	}
+
+	private Function<ui void(PBX_ZF_Button)> clickFunc;
+	/// Sets this button's `onClick` handler function to be `func`, returning `self`.
+	///
+	/// See [`create`] for details on when this event fires.
+	PBX_ZF_Button onClick(Function<ui void(PBX_ZF_Button)> func) { self.clickFunc = func; return self; }
+	/// Removes this button's [`onClick`] handler function.
+	void clearOnClick() { self.clickFunc = NULL; }
+
+	private Function<ui void(PBX_ZF_Button)> heldFunc;
+	/// Sets this button's `onHeld` handler function to be `func`, returning `self`.
+	///
+	/// See [`create`] for details on when this event fires.
+	PBX_ZF_Button onHeld(Function<ui void(PBX_ZF_Button)> func) { self.heldFunc = func; return self; }
+	/// Removes this button's [`onHeld`] handler function.
+	void clearOnHeld() { self.heldFunc = NULL; }
+
+	private bool hover;
+	private bool click;
+
+	private double holdInterval;
+	/// Returns the amount of seconds waited between held commands.
+	///
+	/// A value of `-1.0` means this isn't used and the button acts normally.
+	double getHoldInterval() { return self.holdInterval; }
+	/// Sets the amount of seconds waited between held commands.
+	///
+	/// A value of `-1.0` means this isn't used and the button acts normally.
+	void setHoldInterval(double holdInterval) { self.holdInterval = holdInterval; }
+
+	private double currentHoldRemaining;
+
+	override bool handleMousePosition(bool mouseBlock, Vector2 mousePos) {
+		hover = !mouseBlock && !getHoverBlock() && self.containsScreenPos(mousePos);
+		return false;
+	}
+
+	override bool onNavEvent(PBX_ZF_NavEventType type, bool fromController) {
+		if (isEnabled() && isFocused() && type == PBX_ZF_NavEventType_Confirm && holdInterval == -1.0) {
+			self.queueCommand(PBX_ZF_ButtonClickCommand.create(self.clickFunc, self));
+			return true;
+		}
+		return false;
+	}
+
+	override void drawer(double dt) {
+		if (!isEnabled() || holdInterval == -1.0 || !click) {
+			currentHoldRemaining = 0.0;
+		} else if (click) {
+			currentHoldRemaining -= dt;
+			while (currentHoldRemaining <= 0.0) {
+				self.queueCommand(PBX_ZF_ButtonHeldCommand.create(self.heldFunc, self));
+				currentHoldRemaining += holdInterval;
+			}
+		}
+
+		PBX_ZF_ButtonState s;
+		makeButtonState(s, false, !getHoverBlock() && hover, click, !isEnabled());
+		PBX_ZF_ButtonState cur;
+		self.getCurButtonState(cur);
+		if (!cur.eq(s)) { setCurButtonState(s); }
+		Super.drawer(dt);
+	}
+
+	override bool onUIEvent(PBX_ZF_UiEvent ev) {
+		// if the player's clicked, and their mouse is in the right place, set the state accordingly
+		if (ev.type == UIEvent.Type_LButtonDown) {
+			if (!mouseBlock && isEnabled() && hover) {
+				if (holdInterval >= 0.0) {
+					self.queueCommand(PBX_ZF_ButtonClickCommand.create(self.clickFunc, self));
+					currentHoldRemaining = holdInterval;
+				}
+				click = true;
+				becomeHoverBlock();
+			}
+		}
+		// if the player's releasing, check if their mouse is still in the correct range and trigger method if it was
+		else if (ev.type == UIEvent.Type_LButtonUp) {
+			if (hover && click) {
+				if (holdInterval == -1.0) {
+					self.queueCommand(PBX_ZF_ButtonClickCommand.create(self.clickFunc, self));
+				}
+			}
+			click = false;
+			unbecomeHoverBlock();
+		}
+		return false;
+	}
+
+	override double getF(Name propName) {
+		switch (propName) {
+		case 'holdInterval': return self.getHoldInterval();
+		default:             return Super.getF(propName);
+		}
+	}
+
+	override void setF(Name propName, double value) {
+		switch (propName) {
+		case 'holdInterval': self.setHoldInterval(value); break;
+		default:             Super.setF(propName, value); break;
+		}
+	}
+}

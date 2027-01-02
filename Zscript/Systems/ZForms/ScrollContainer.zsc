@@ -1,0 +1,268 @@
+/// An enum representing the various ways a scroll bar can work on a
+/// [`ZF_ScrollContainer`].
+enum PBX_ZF_ScrollBarMode {
+	/// Always show the scroll bar.
+	PBX_ZF_ScrollBarMode_Permanent,
+	/// Only show the scroll bar when the content takes up more space than
+	/// the scroll container wants to use.
+	PBX_ZF_ScrollBarMode_WhenNeeded,
+	/// Always show the scroll bar, but it won't contribute to any sizing calculations,
+	/// and will just exist on the right of the container.
+	PBX_ZF_ScrollBarMode_Overlay,
+}
+
+/// An element which adds a scrollbar to any other element.
+///
+/// # Properties
+///
+/// | Property | Getter | Setter |
+/// |---|---|---|
+/// | `scrollYPixels` | [`getScrollYPixels()`](getScrollYPixels) | [`setScrollYPixels()`](setScrollYPixels) |
+///
+/// Properties also inherited from [`ZF_Element`].
+///
+/// # Events
+///
+/// Events inherited from [`ZF_Element`].
+class PBX_ZF_ScrollContainer : PBX_ZF_ElementContainer {
+	private static void sliderShownChanged(PBX_ZF_Slider caller) {
+		PBX_ZF_ScrollContainer(caller.storage("PBX_ZF_ScrollContainer")).vertBarChange();
+	}
+
+	/// Returns a newly created scroll container element.
+	///
+	/// `scrollWidth` is how wide the scroll bar is. `scrollNotchJump` is how many pixels
+	/// will be scrolled when the mouse wheel is used.
+	///
+	/// `scrollArea` is the element which is being scrolled.
+	///
+	/// `styler` determines how the scroll bar will look visually. A simple styler where hovering
+	/// on the bar, clicking it, etc. changes the bar handle's [box textures](ZF_BoxTextures)
+	/// is [`ZF_BasicSliderStyler`].
+	///
+	/// `scrollBarMode` determines how the scroll bar behaves. See the [`ZF_ScrollBarMode`]
+	/// documentation for more details.
+	///
+	/// If `smoothScrollDuration` is negative, then [a default value](ZF_MenuDefaults.smoothScrollDuration)
+	/// will be used.
+	///
+	/// `focusPadding` represents how much padding will be used when focusing an element
+	/// within this one unless at either end, to visually represent that the end of the
+	/// scroll container has not been reached.
+	static PBX_ZF_ScrollContainer create(
+		PBX_ZF_BaseMenu menu,
+		double scrollWidth, double scrollNotchJump,
+		PBX_ZF_Element scrollArea,
+		PBX_ZF_SliderStyler scrollbarStyler,
+		PBX_ZF_ScrollBarMode scrollBarMode,
+		double smoothScrollDuration = -1.0,
+		double focusPadding = 10.0
+	) {
+		let ret = new();
+
+		ret.setupFromMenu(menu);
+
+		ret.scrollArea = scrollArea;
+		ret.vertBar = PBX_ZF_Scrollbar.create(ret.menu, scrollbarStyler, true);
+		ret.vertBar.addStorageExistingObj(ret);
+		ret.vertBar.onShownChange(sliderShownChanged);
+		if (smoothScrollDuration < 0.0) {
+			smoothScrollDuration = ret.getMenu().defaults.smoothScrollDuration;
+		}
+		if (smoothScrollDuration > 0.0) {
+			ret.vertBar.addTransition('readonlyShownValue', PBX_ZF_Easer.getFromFunction(PBX_ZF_EasingFunction_OutQuad), smoothScrollDuration);
+		}
+
+		ret.addToSelf(ret.scrollArea);
+		ret.addToSelf(ret.vertBar);
+
+		ret.vertBar.setContent(ret.box.size.y, ret.box.size.y);
+		ret.vertBar.setValue(0.0);
+
+		ret.scrollNotchJump = scrollNotchJump;
+		ret.scrollWidth = scrollWidth;
+		ret.scrollBarMode = scrollBarMode;
+		ret.focusPadding = focusPadding;
+
+		ret.updateElements();
+
+		ret.alpha = 1.0;
+		ret.setMaskSelf(true);
+
+		return ret;
+	}
+
+	private PBX_ZF_Element scrollArea;
+	/// Returns the wrapped scroll area element so that it can be read from or
+	/// modified.
+	PBX_ZF_Element getScrollArea() { return scrollArea; }
+	private PBX_ZF_Scrollbar vertBar;
+
+	/// Returns how far down the scroll container is, measured in pixels.
+	///
+	/// Note that this is not the _target_ value for how far down the scroll container is,
+	/// and is influenced by animation.
+	double getScrollYPixels() {
+		return self.vertBar.getValue();
+	}
+	/// Sets how far down the scroll container is, measured in pixels.
+	///
+	/// Note that this is not the _target_ value for how far down the scroll container is,
+	/// and is influenced by animation.
+	void setScrollYPixels(double scrollPixels) {
+		self.vertBar.setValue(scrollPixels);
+		self.vertBarChange();
+	}
+
+	private double focusPadding;
+	/// Returns this scroll container's focus padding.
+	///
+	/// See [`setFocusPadding`] for details.
+	double getFocusPadding() { return self.focusPadding; }
+	/// Sets this scroll containers's focus padding.
+	///
+	/// This value represents how much padding will be used when focusing an element
+	/// within this one unless at either end, to visually represent that the end of the
+	/// scroll container has not been reached.
+	void setFocusPadding(double focusPadding) {
+		self.focusPadding = focusPadding;
+	}
+
+	private double scrollWidth;
+	private double scrollNotchJump;
+	private PBX_ZF_ScrollBarMode scrollBarMode;
+
+	override PBX_ZF_Element elementToFocus(PBX_ZF_NavEventType dir) {
+		return self.scrollArea.elementToFocus(dir);
+	}
+
+	override bool onNavEvent(PBX_ZF_NavEventType type, bool fromController) {
+		if (isFocused() && isEnabled()) {
+			switch (type) {
+			case PBX_ZF_NavEventType_Down: {
+				let oldPos = vertBar.getValue();
+				let newPos = oldPos;
+				newPos += scrollNotchJump;
+				vertBar.setValue(newPos);
+				self.vertBarChange();
+				return vertBar.getValue() != oldPos;
+			}
+			case PBX_ZF_NavEventType_Up: {
+				let oldPos = vertBar.getValue();
+				let newPos = oldPos;
+				newPos -= scrollNotchJump;
+				vertBar.setValue(newPos);
+				self.vertBarChange();
+				return vertBar.getValue() != oldPos;
+			}
+			}
+		}
+		return Super.onNavEvent(type, fromController);
+	}
+
+	override bool onUIEvent(PBX_ZF_UiEvent ev) {
+		if (Super.onUIEvent(ev)) return true;
+		let mousePos = getGlobalStore().mousePos;
+		if (ev.type == UiEvent.Type_WheelDown || ev.type == UiEvent.Type_WheelUp) {
+			if (isEnabled() && self.containsScreenPos(mousePos)) {
+				let dir = ev.type == UiEvent.Type_WheelDown ? 1.0 : -1.0;
+				let oldPos = vertBar.getValue();
+				let newPos = oldPos;
+				newPos += dir * scrollNotchJump;
+				vertBar.setValue(newPos);
+				self.vertBarChange();
+				return vertBar.getValue() != oldPos;
+			}
+		}
+		return false;
+	}
+
+	override void childBoxChange(PBX_ZF_Element child, PBX_ZF_AABB old) {
+		if (child == self.scrollArea && child.box.size != old.size) {
+			self.updateElements();
+		}
+	}
+
+	/// ?doc: hidden
+	void updateElements() {
+		vertBar.setContent(max(box.size.y, self.scrollArea.box.size.y), box.size.y);
+		self.vertBarChange();
+	}
+	/// ?doc: hidden
+	void vertBarChange() {
+		self.vertBar.setRawPosX(self.box.size.x - self.scrollWidth);
+		self.vertBar.setRawPosY(0.0);
+		self.vertBar.setRawWidth(self.scrollWidth);
+		self.vertBar.setRawHeight(self.box.size.y);
+		self.scrollArea.setPosY(-self.vertBar.getShownValue());
+	}
+	override void onBoxChanged(PBX_ZF_AABB old) {
+		self.updateElements();
+	}
+
+	override double getF(Name propName) {
+		switch (propName) {
+		case 'scrollYPixels': return self.getScrollYPixels();
+		default:              return Super.getF(propName);
+		}
+	}
+
+	override void setF(Name propName, double value) {
+		switch (propName) {
+		case 'scrollYPixels': self.setScrollYPixels(value); break;
+		default:              Super.setF(propName, value); break;
+		}
+	}
+
+	override void makeLayoutProxies(out Array<PBX_ZF_ElementLayoutProxy> ret) {
+		ret.push(PBX_ZF_ElementLayoutProxy.create(self.scrollArea));
+	}
+	private PBX_ZF_SizeProposal proposalForPlace;
+	override Vector2 sizeFromProposalImpl(PBX_ZF_SizeProposal proposal, Array<PBX_ZF_ElementLayoutProxy> elems) {
+		self.proposalForPlace.copyFrom(proposal);
+		if (self.scrollBarMode == PBX_ZF_ScrollBarMode_Permanent && !self.proposalForPlace.widthUnspecified) {
+			self.proposalForPlace.width -= self.scrollWidth;
+		}
+
+		let innerResponse = elems[0].sizeFromProposal(self.proposalForPlace);
+		if (self.scrollBarMode == PBX_ZF_ScrollBarMode_Permanent) {
+			innerResponse.x += self.scrollWidth;
+		}
+		self.vertBar.show();
+		if (!self.proposalForPlace.heightUnspecified) {
+			if (self.scrollBarMode == PBX_ZF_ScrollBarMode_WhenNeeded) {
+				if (innerResponse.y > proposal.height) {
+					if (
+						!self.proposalForPlace.widthUnspecified
+						&& innerResponse.x > proposalForPlace.width - self.scrollWidth
+					) {
+						self.proposalForPlace.width -= self.scrollWidth;
+						innerResponse = elems[0].sizeFromProposal(self.proposalForPlace);
+					}
+					innerResponse.x += self.scrollWidth;
+				} else {
+					self.vertBar.hide();
+				}
+			}
+			innerResponse.y = min(innerResponse.y, self.proposalForPlace.height);
+		}
+		return innerResponse;
+	}
+	override void placeSubElementsImpl(Vector2 decidedSize, PBX_ZF_SizeProposal proposal, Array<PBX_ZF_ElementLayoutProxy> elems) {
+		elems[0].place((0, 0), self.proposalForPlace);
+	}
+
+	override void makeContainedVisible(PBX_ZF_Element contained, PBX_ZF_AABB containedBox) {
+		if (containedBox.pos.y < self.focusPadding) {
+			self.vertBar.setValue(containedBox.pos.y - focusPadding + self.vertBar.getValue());
+		}
+
+		if (containedBox.pos.y + containedBox.size.y > self.box.size.y - self.focusPadding) {
+			self.vertBar.setValue(
+				containedBox.pos.y + containedBox.size.y + self.focusPadding - self.box.size.y + self.vertBar.getValue()
+			);
+		}
+
+		Super.makeContainedVisible(contained, containedBox);
+	}
+}

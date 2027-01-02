@@ -76,7 +76,7 @@ extend class PBX_DeagleEdited
 				if(invoker.mCoinSecondary)
 				{
 					Array<String> tips;
-					tips.Push("$PBX_DisableUpgrade");
+					tips.Push("$PBX_Coin_Tip1");
 					PBX_Handler.SendTipArrayIfNeeded(tips, WEAPON_UPGRADE_HELPTEXT, PBX_TIP_COIN);
 					
 					A_StartSound("revolver/coin",CHAN_AUTO,CHANF_OVERLAP);

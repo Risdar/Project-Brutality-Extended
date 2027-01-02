@@ -1,0 +1,31 @@
+/// A direct mirror of UZDoom's own [`UiEvent`].
+struct PBX_ZF_UiEvent ui {
+	///
+	.UiEvent.EGUIEvent Type;
+	///
+	String KeyString;
+	///
+	int KeyChar;
+	///
+	int MouseX;
+	///
+	int MouseY;
+	///
+	bool IsShift;
+	///
+	bool IsCtrl;
+	///
+	bool IsAlt;
+
+	/// Converts from a UZDoom `UiEvent` into this, placing the result into `ev`.
+	static void fromUZDUiEvent(UiEvent gzdEv, PBX_ZF_UiEvent ev) {
+		ev.Type = gzdEv.Type;
+		ev.KeyString = gzdEv.KeyString;
+		ev.KeyChar = gzdEv.KeyChar;
+		ev.MouseX = gzdEv.MouseX;
+		ev.MouseY = gzdEv.MouseY;
+		ev.IsShift = gzdEv.IsShift;
+		ev.IsCtrl = gzdEv.IsCtrl;
+		ev.IsAlt = gzdEv.IsAlt;
+	}
+}

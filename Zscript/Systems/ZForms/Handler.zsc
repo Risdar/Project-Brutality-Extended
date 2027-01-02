@@ -1,0 +1,178 @@
+/// ?doc: hidden
+class PBX_ZF_HandlerCommandQueue {
+	Array<PBX_ZF_HandlerCommand> commands;
+}
+
+// this class and its subclasses are kind of a hack - events need to be sent after *all*
+// input processing to avoid unintuitive effects, which means the function calls need
+// to be deferred
+// if zscript had closures this would be fairly easy and i'd just store a closure which
+// calls the needed function but it doesn't so this is effectively an ad-hoc closure
+// simulation
+/// ?doc: hidden
+class PBX_ZF_HandlerCommand abstract ui {
+	abstract void doCmd();
+	abstract bool valid();
+}
+/// ?doc: hidden
+class PBX_ZF_ButtonClickCommand : PBX_ZF_HandlerCommand {
+	PBX_ZF_Button caller;
+	Function<ui void(PBX_ZF_Button)> func;
+	static PBX_ZF_ButtonClickCommand create(Function<ui void(PBX_ZF_Button)> func, PBX_ZF_Button caller) {
+		let ret = new();
+		ret.func = func; ret.caller = caller;
+		return ret;
+	}
+	override bool valid() { return self.func != NULL; }
+	override void doCmd() { self.func.call(self.caller); }
+}
+/// ?doc: hidden
+class PBX_ZF_ButtonHeldCommand : PBX_ZF_HandlerCommand {
+	PBX_ZF_Button caller;
+	Function<ui void(PBX_ZF_Button)> func;
+	static PBX_ZF_ButtonHeldCommand create(Function<ui void(PBX_ZF_Button)> func, PBX_ZF_Button caller) {
+		let ret = new();
+		ret.func = func; ret.caller = caller;
+		return ret;
+	}
+	override bool valid() { return self.func != NULL; }
+	override void doCmd() { self.func.call(self.caller); }
+}
+/// ?doc: hidden
+class PBX_ZF_RadioButtonChangedCommand : PBX_ZF_HandlerCommand {
+	PBX_ZF_RadioButton caller;
+	PBX_ZF_RadioController variable;
+	Function<ui void(PBX_ZF_RadioButton, PBX_ZF_RadioController)> func;
+	static PBX_ZF_RadioButtonChangedCommand create(Function<ui void(PBX_ZF_RadioButton, PBX_ZF_RadioController)> func, PBX_ZF_RadioButton caller, PBX_ZF_RadioController variable) {
+		let ret = new();
+		ret.func = func; ret.caller = caller; ret.variable = variable;
+		return ret;
+	}
+	override bool valid() { return self.func != NULL; }
+	override void doCmd() { self.func.call(self.caller, self.variable); }
+}
+/// ?doc: hidden
+class PBX_ZF_ToggleButtonChangedCommand : PBX_ZF_HandlerCommand {
+	PBX_ZF_ToggleButton caller;
+	bool on;
+	Function<ui void(PBX_ZF_ToggleButton, bool)> func;
+	static PBX_ZF_ToggleButtonChangedCommand create(Function<ui void(PBX_ZF_ToggleButton, bool)> func, PBX_ZF_ToggleButton caller, bool on) {
+		let ret = new();
+		ret.func = func; ret.caller = caller; ret.on = on;
+		return ret;
+	}
+	override bool valid() { return self.func != NULL; }
+	override void doCmd() { self.func.call(self.caller, self.on); }
+}
+/// ?doc: hidden
+class PBX_ZF_TextInputExitCommand : PBX_ZF_HandlerCommand {
+	PBX_ZF_TextInput caller;
+	Function<ui void(PBX_ZF_TextInput)> func;
+	static PBX_ZF_TextInputExitCommand create(Function<ui void(PBX_ZF_TextInput)> func, PBX_ZF_TextInput caller) {
+		let ret = new();
+		ret.func = func; ret.caller = caller;
+		return ret;
+	}
+	override bool valid() { return self.func != NULL; }
+	override void doCmd() { self.func.call(self.caller); }
+}
+/// ?doc: hidden
+class PBX_ZF_TextInputSubmitCommand : PBX_ZF_HandlerCommand {
+	PBX_ZF_TextInput caller;
+	Function<ui void(PBX_ZF_TextInput)> func;
+	static PBX_ZF_TextInputSubmitCommand create(Function<ui void(PBX_ZF_TextInput)> func, PBX_ZF_TextInput caller) {
+		let ret = new();
+		ret.func = func; ret.caller = caller;
+		return ret;
+	}
+	override bool valid() { return self.func != NULL; }
+	override void doCmd() { self.func.call(self.caller); }
+}
+/// ?doc: hidden
+class PBX_ZF_TextInputChangedCommand : PBX_ZF_HandlerCommand {
+	PBX_ZF_TextInput caller;
+	Function<ui void(PBX_ZF_TextInput)> func;
+	static PBX_ZF_TextInputChangedCommand create(Function<ui void(PBX_ZF_TextInput)> func, PBX_ZF_TextInput caller) {
+		let ret = new();
+		ret.func = func; ret.caller = caller;
+		return ret;
+	}
+	override bool valid() { return self.func != NULL; }
+	override void doCmd() { self.func.call(self.caller); }
+}
+/// ?doc: hidden
+class PBX_ZF_SliderChangedCommand : PBX_ZF_HandlerCommand {
+	PBX_ZF_Slider caller;
+	bool continuous;
+	Function<ui void(PBX_ZF_Slider, bool)> func;
+	static PBX_ZF_SliderChangedCommand create(Function<ui void(PBX_ZF_Slider, bool)> func, PBX_ZF_Slider caller, bool continuous) {
+		let ret = new();
+		ret.func = func; ret.caller = caller; ret.continuous = continuous;
+		return ret;
+	}
+	override bool valid() { return self.func != NULL; }
+	override void doCmd() { self.func.call(self.caller, self.continuous); }
+}
+/// ?doc: hidden
+class PBX_ZF_SliderShownChangedCommand : PBX_ZF_HandlerCommand {
+	PBX_ZF_Slider caller;
+	Function<ui void(PBX_ZF_Slider)> func;
+	static PBX_ZF_SliderShownChangedCommand create(Function<ui void(PBX_ZF_Slider)> func, PBX_ZF_Slider caller) {
+		let ret = new();
+		ret.func = func; ret.caller = caller;
+		return ret;
+	}
+	override bool valid() { return self.func != NULL; }
+	override void doCmd() { self.func.call(self.caller); }
+}
+/// ?doc: hidden
+class PBX_ZF_DropdownChangedCommand : PBX_ZF_HandlerCommand {
+	PBX_ZF_DropdownList caller;
+	Function<ui void(PBX_ZF_DropdownList)> func;
+	static PBX_ZF_DropdownChangedCommand create(Function<ui void(PBX_ZF_DropdownList)> func, PBX_ZF_DropdownList caller) {
+		let ret = new();
+		ret.func = func; ret.caller = caller;
+		return ret;
+	}
+	override bool valid() { return self.func != NULL; }
+	override void doCmd() { self.func.call(self.caller); }
+}
+/// ?doc: hidden
+class PBX_ZF_ElementHoverChangedCommand : PBX_ZF_HandlerCommand {
+	PBX_ZF_Element caller;
+	bool unhovered;
+	Function<ui void(PBX_ZF_Element, bool)> func;
+	static PBX_ZF_ElementHoverChangedCommand create(Function<ui void(PBX_ZF_Element, bool)> func, PBX_ZF_Element caller, bool unhovered) {
+		let ret = new();
+		ret.func = func; ret.caller = caller; ret.unhovered = unhovered;
+		return ret;
+	}
+	override bool valid() { return self.func != NULL; }
+	override void doCmd() { self.func.call(self.caller, self.unhovered); }
+}
+/// ?doc: hidden
+class PBX_ZF_TimerCycleCommand : PBX_ZF_HandlerCommand {
+	PBX_ZF_BaseMenu menu;
+	double time;
+	Function<ui void(PBX_ZF_BaseMenu, double)> func;
+	static PBX_ZF_TimerCycleCommand create(Function<ui void(PBX_ZF_BaseMenu, double)> func, PBX_ZF_BaseMenu menu, double time) {
+		let ret = new();
+		ret.func = func; ret.menu = menu; ret.time = time;
+		return ret;
+	}
+	override bool valid() { return self.func != NULL; }
+	override void doCmd() { self.func.call(self.menu, self.time); }
+}
+/// ?doc: hidden
+class PBX_ZF_TimerFinishedCommand : PBX_ZF_HandlerCommand {
+	PBX_ZF_BaseMenu menu;
+	double endTime;
+	Function<ui void(PBX_ZF_BaseMenu, double)> func;
+	static PBX_ZF_TimerFinishedCommand create(Function<ui void(PBX_ZF_BaseMenu, double)> func, PBX_ZF_BaseMenu menu, double endTime) {
+		let ret = new();
+		ret.func = func; ret.menu = menu; ret.endTime = endTime;
+		return ret;
+	}
+	override bool valid() { return self.func != NULL; }
+	override void doCmd() { self.func.call(self.menu, self.endTime); }
+}

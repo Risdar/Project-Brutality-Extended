@@ -45,37 +45,36 @@ OptionMenu "PBX_General_Menu"
 	Class "PB_OptionMenu"
     Position	-48
     StaticText	"--------- Project Brutality Extended Settings ---------", red
-    Option  "$PBXCORE_DEBUG_MODE", "PBX_DEBUG", "OnOff"
-	Option  "$PBXCORE_PRINT_VERSION", "PBX_SHOW_VERSION", "OnOff"
-    Option  "$PBXCORE_ENABLE_TOOLTIP", "PBX_SEND_TIP", "OnOff"
-    SafeCommand  "$PBX_MENU_RESET_ALL_TO_DEFAULT", "netevent PBX_ResetHUD; netevent PBX_ResetWeaponsDurations; netevent PBX_ResetEquipmentsCVARs; netevent PBX_ResetArmorsCVARs; netevent PBX_ResetPowerupsCVARs; netevent PBX_ResetItemsCVARs"
+    Option  "$PBXCORE_DEBUG_MODE",      "PBX_DEBUG", "OnOff"
+	Option  "$PBXCORE_PRINT_VERSION",   "PBX_SHOW_VERSION", "OnOff"
+    Option  "$PBXCORE_ENABLE_TOOLTIP",  "PBX_SEND_TIP", "OnOff"
+    PBXReset  "$PBX_MENU_RESET_ALL_TO_DEFAULT", "PBX_ResetAll"
     StaticText " "
-    SafeCommand "$PBX_MENU_RESET_PBTOOLTIPS", "set pb_helpflags 0"
-    SafeCommand "$PBX_MENU_RESET_PBXTOOLTIPS", "set PBX_TIP_FLAGS_WEAPONS 0; set PBX_TIP_FLAGS_UPGRADES 0; ; set PBX_TIP_FLAGS_EQUIPMENTS 0"
+    PBXReset "$PBX_MENU_RESET_TOOLTIPS", "PBX_ResetToolTips"
     StaticText " "
     StaticText	"--------- Modules Master Control (Requires Map Restart) ---------", green
-    Option  "$PBX_MODULE_WEAPONS", "PBX_MODULE_WEAPONS", "OnOff"
-    Option  "$PBX_MODULE_EQUIPMENTS", "PBX_MODULE_EQUIPMENTS", "OnOff"
-    Option  "$PBX_MODULE_ARMORS", "PBX_MODULE_ARMORS", "OnOff"
-    Option  "$PBX_MODULE_POWERUPS", "PBX_MODULE_POWERUPS", "OnOff"
-    Option  "$PBX_MODULE_ITEMS", "PBX_MODULE_ITEMS", "OnOff"
+    Option  "$PBX_MODULE_WEAPONS",      "PBX_MODULE_WEAPONS",       "OnOff"
+    Option  "$PBX_MODULE_EQUIPMENTS",   "PBX_MODULE_EQUIPMENTS",    "OnOff"
+    Option  "$PBX_MODULE_ARMORS",       "PBX_MODULE_ARMORS",        "OnOff"
+    Option  "$PBX_MODULE_POWERUPS",     "PBX_MODULE_POWERUPS",      "OnOff"
+    Option  "$PBX_MODULE_ITEMS",        "PBX_MODULE_ITEMS",         "OnOff"
     StaticText " "
     StaticText	"--------- Configure Modules ---------", cyan
-    Submenu "$PBX_MENU_PRESETS", "PBX_Preset_Menu"
-    Submenu "$PBX_MENU_HUD", "PBX_Hud_Menu"
-    Submenu "$PBX_MENU_GAMEPLAY", "PBX_Gameplay_Menu"
-    Submenu "$PBX_MENU_WEAPONS", "PBX_Weapons_Menu"
-    Submenu "$PBX_MENU_EQUIPMENTS", "PBX_Equipments_Menu"
-    Submenu "$PBX_MENU_ARMORS", "PBX_Armors_Menu"
-    Submenu "$PBX_MENU_POWERUPS", "PBX_Powerups_Menu"
-    Submenu "$PBX_MENU_ITEMS", "PBX_Items_Menu"
+    Submenu "$PBX_MENU_PRESETS",        "PBX_Preset_Menu"
+    Submenu "$PBX_MENU_HUD",            "PBX_Hud_Menu"
+    Submenu "$PBX_MENU_GAMEPLAY",       "PBX_Gameplay_Menu"
+    Submenu "$PBX_MENU_WEAPONS",        "PBX_Weapons_Menu"
+    Submenu "$PBX_MENU_EQUIPMENTS",     "PBX_Equipments_Menu"
+    Submenu "$PBX_MENU_ARMORS",         "PBX_Armors_Menu"
+    Submenu "$PBX_MENU_POWERUPS",       "PBX_Powerups_Menu"
+    Submenu "$PBX_MENU_ITEMS",          "PBX_Items_Menu"
     StaticText " "
     StaticText	"--------- Configure Spawns ---------", yellow
-	Submenu		"Weapons",	"AddonWeaponSpawns"
-	Submenu		"Monsters",	"AddonMonsterSpawns"
+	Submenu		"Weapons",	    "AddonWeaponSpawns"
+	Submenu		"Monsters",	    "AddonMonsterSpawns"
 	Submenu		"Health/Armor",	"AddonHealthArmorSpawns"
 	Submenu		"Ammunition",	"AddonAmmoSpawns"
-	Submenu		"Powerups",	"AddonPowerupSpawns"
+	Submenu		"Powerups",	    "AddonPowerupSpawns"
     StaticText " "
     StaticText "$PBX_VERSION",cyan
     Submenu "", "Cacotroll"
@@ -129,7 +128,7 @@ OptionMenu "PBX_Hud_Menu"
     Slider     "Scale Cut-Off (Y)",     "PBX_CVAR_HUD_ARMOR_BOX_H",   1, 250, 1 */
     StaticText " "
     // Reset
-    SafeCommand  "$PBX_MENU_RESET_TO_DEFAULT", "netevent PBX_ResetHUD"
+    PBXReset "$PBX_MENU_RESET_TO_DEFAULT", "PBX_ResetHUD"
     StaticText " "
 }
 
@@ -265,7 +264,7 @@ OptionMenu "PBX_Weapons_Menu"
     Slider "$PBX_MENU_COOLDOWN_MEATHOOK",               "PBX_COOLDOWN_MEATHOOK",                    1, 500, 1,0, "PBX_MODULE_WEAPONS"
     Slider "$PBX_MENU_COOLDOWN_COIN",                   "PBX_COOLDOWN_COIN",                        1, 500, 1,0, "PBX_MODULE_WEAPONS"
     StaticText " "
-    SafeCommand "$PBX_MENU_RESET_TO_DEFAULT", "netevent PBX_ResetWeaponsDurations"
+    PBXReset "$PBX_MENU_RESET_TO_DEFAULT", "PBX_ResetWeaponsCVARs"
     StaticText " "
 }
 
@@ -285,7 +284,7 @@ OptionMenu "PBX_Equipments_Menu"
     Slider "$PBX_MENU_NVG_SAT",     "PBX_CVAR_NVG_SAT", 0.0, 1.0, 0.05, 2,	"pb_powerup_shaders"
     Slider "$PBX_MENU_NVG_LUM",     "PBX_CVAR_NVG_LUM", 0.2, 1.0, 0.05, 2,	"pb_powerup_shaders"
     StaticText " "
-    SafeCommand "$PBX_MENU_RESET_TO_DEFAULT", "netevent PBX_ResetEquipmentsCVARs"
+    PBXReset "$PBX_MENU_RESET_TO_DEFAULT", "PBX_ResetEquipmentsCVARs"
     StaticText " "
 }
 
@@ -302,7 +301,7 @@ OptionMenu "PBX_Armors_Menu"
     Slider "$PBX_DPurpleArmor_duration",             "PBX_DPurpleArmor_duration",  1, 500, 1
     Slider "$PBX_LGreenArmor_duration",              "PBX_LGreenArmor_duration",   1, 500, 1
     Slider "$PBX_ARMORS_PINK_DURATION",              "PBX_PinkDebuff_duration",    1, 500, 1
-    SafeCommand "$PBX_MENU_RESET_TO_DEFAULT", "netevent PBX_ResetArmorsCVARs"
+    PBXReset "$PBX_MENU_RESET_TO_DEFAULT", "PBX_ResetArmorsCVARs"
     StaticText " "
 
 }
@@ -332,7 +331,7 @@ OptionMenu "PBX_Powerups_Menu"
     Slider "$PBX_POWERUPS_FROST_AURA",                "pbx_frostaura_duration",   1, 500, 1
     Slider "$PBX_POWERUPS_FIRE_AURA",                 "pbx_fireaura_duration",    1, 500, 1
     Slider "$PBX_POWERUPS_ADRENALINE_DURATION",       "pbx_adrenaline_duration",  1, 500, 1
-    SafeCommand "$PBX_MENU_RESET_TO_DEFAULT", "netevent PBX_ResetPowerupsCVARs"
+    PBXReset  "$PBX_MENU_RESET_TO_DEFAULT", "PBX_ResetPowerupsCVARs"
 
 }
 
@@ -347,7 +346,7 @@ OptionMenu "PBX_Items_Menu"
     Option      "$PBX_SC_USEAMMO",              "PBX_SC_UseAmmo", "OnOff"
     Slider      "$PBX_SC_FlameBelchAmmoUse",    "PBX_SC_FlameBelchAmmoUse",    1, 500, 1
     Slider      "$PBX_SC_IceBombAmmoUse",       "PBX_SC_IceBombAmmoUse",       1, 500, 1
-    SafeCommand "$PBX_MENU_RESET_TO_DEFAULT",   "netevent PBX_ResetItemsCVARs"
+    PBXReset    "$PBX_MENU_RESET_TO_DEFAULT",   "PBX_ResetItemsCVARs"
     StaticText " "
 }
 

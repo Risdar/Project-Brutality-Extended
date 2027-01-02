@@ -1,0 +1,347 @@
+/// The styler used for button-like elements.
+///
+/// Please also see [`ZF_Styler`] for additional methods and very important usage details.
+class PBX_ZF_ButtonStyler : PBX_ZF_Styler abstract {
+	/// Called when an animated button's state changes.
+	///
+	/// The old and new values are accessible via `old` and `new`, and the styler state set up in
+	/// [`setupOnElement`] is given as `storage`.
+	abstract void stateChange(PBX_ZF_ButtonBase elem, PBX_ZF_ButtonState old, PBX_ZF_ButtonState new, Object storage);
+
+	/// Called when a button has finished being set up.
+	///
+	/// This should be used to set up the initial visual state of the button. The various arguments
+	/// besides `elem` and `storage`, correspond to element properties, details of which can be
+	/// found on the method called `get<PropName>`.
+	abstract void initialSetupDone(
+		PBX_ZF_ButtonBase elem,
+		PBX_ZF_AABB box,
+		PBX_ZF_ButtonState state,
+		Object storage
+	);
+}
+
+/// The per-element storage class used by [`ZF_BasicButtonStyler`]s.
+class PBX_ZF_BasicButtonStylerStorage {
+	/// One box image is used for each visual state buttons can be in.
+	///
+	/// 7 of these states exist - see [`ZF_ButtonState.getStateInt`].
+	PBX_ZF_BoxImage images[7];
+
+	// /// One label element is used for the button's text.
+	// PBX_ZF_Label label;
+}
+
+/// A simple button styler which displays the button state by switching with a transition between
+/// background [box textures](ZF_BoxTextures).
+///
+/// Normally this should be good enough for most menus, but if you have particularly custom needs,
+/// this class can be used as a reference point for implementing a button styler.
+class PBX_ZF_BasicButtonStyler : PBX_ZF_ButtonStyler {
+	private PBX_ZF_BoxTextures textures[7];
+	private bool transitionSet[7];
+	private PBX_ZF_Easer easers[7];
+	private double durations[7];
+
+	/// Returns a newly created basic button styler.
+	///
+	/// The arguments correspond to the states buttons can be in. Besides `disabled`, which
+	/// represents the disabled state, the first word (i.e. "off" or "on") in each argument
+	/// corresponds to [`ZF_ButtonLogicalState`], and the second word (i.e. "Nothing", "Hover" or
+	/// "Click") corresponds to [`ZF_ButtonMouseState`].
+	static PBX_ZF_BasicButtonStyler create(
+		PBX_ZF_BoxTextures offNothing,
+		PBX_ZF_BoxTextures offHover,
+		PBX_ZF_BoxTextures offClick,
+		PBX_ZF_BoxTextures onNothing,
+		PBX_ZF_BoxTextures onHover,
+		PBX_ZF_BoxTextures onClick,
+		PBX_ZF_BoxTextures disabled
+	) {
+		let ret = new("PBX_ZF_BasicButtonStyler");
+		ret.textures[0] = offNothing;
+		ret.textures[1] = offHover;
+		ret.textures[2] = offClick;
+		ret.textures[3] = onNothing;
+		ret.textures[4] = onHover;
+		ret.textures[5] = onClick;
+		ret.textures[6] = disabled;
+		return ret;
+	}
+	/// Sets the transition for state `index` to use the easer `easer` and last for `duration` seconds.
+	///
+	/// You may instead want to use one of the convenience functions -
+	/// `<state>Transition` or [`allTransitions`].
+	PBX_ZF_BasicButtonStyler setTransition(int index, PBX_ZF_Easer easer, double duration) {
+		self.transitionSet[index] = true;
+		self.easers[index] = easer;
+		self.durations[index] = duration;
+		return self;
+	}
+	/// Sets the transition for `offNothing`. If `easer` is not set, there will be no transition.
+	PBX_ZF_BasicButtonStyler offNothingTransition(PBX_ZF_Easer easer = NULL, double duration = -1.0) {
+		return self.setTransition(0, easer, duration);
+	}
+	/// Sets the transition for `offHover`. If `easer` is not set, there will be no transition.
+	PBX_ZF_BasicButtonStyler offHoverTransition(PBX_ZF_Easer easer = NULL, double duration = -1.0) {
+		return self.setTransition(1, easer, duration);
+	}
+	/// Sets the transition for `offClick`. If `easer` is not set, there will be no transition.
+	PBX_ZF_BasicButtonStyler offClickTransition(PBX_ZF_Easer easer = NULL, double duration = -1.0) {
+		return self.setTransition(2, easer, duration);
+	}
+	/// Sets the transition for `onNothing`. If `easer` is not set, there will be no transition.
+	PBX_ZF_BasicButtonStyler onNothingTransition(PBX_ZF_Easer easer = NULL, double duration = -1.0) {
+		return self.setTransition(3, easer, duration);
+	}
+	/// Sets the transition for `onHover`. If `easer` is not set, there will be no transition.
+	PBX_ZF_BasicButtonStyler onHoverTransition(PBX_ZF_Easer easer = NULL, double duration = -1.0) {
+		return self.setTransition(4, easer, duration);
+	}
+	/// Sets the transition for `onClick`. If `easer` is not set, there will be no transition.
+	PBX_ZF_BasicButtonStyler onClickTransition(PBX_ZF_Easer easer = NULL, double duration = -1.0) {
+		return self.setTransition(5, easer, duration);
+	}
+	/// Sets the transition for `disabled`. If `easer` is not set, there will be no transition.
+	PBX_ZF_BasicButtonStyler disabledTransition(PBX_ZF_Easer easer = NULL, double duration = -1.0) {
+		return self.setTransition(6, easer, duration);
+	}
+	/// Sets the same transition for all states. If `easer` is not set, there will be no transition.
+	PBX_ZF_BasicButtonStyler allTransitions(PBX_ZF_Easer easer = NULL, double duration = -1.0) {
+		for (let i = 0; i < 7; i++) {
+			self.setTransition(i, easer, duration);
+		}
+		return self;
+	}
+
+	override PBX_ZF_StylerSetupResult setupOnElement(PBX_ZF_ElementContainer elem) {
+		let button = PBX_ZF_ButtonBase(elem);
+		let storage = new("PBX_ZF_BasicButtonStylerStorage");
+		let result = PBX_ZF_StylerSetupResult.Create(storage);
+		let pos = elem.getPos();
+		let size = elem.getSize();
+		let menu = elem.getMenu();
+		for (int i = 0; i < 7; i++) {
+			let img = textures[i] != NULL ? PBX_ZF_BoxImage.create(menu, textures[i]) : NULL;
+			if (img != NULL) {
+				img.setRawSize(size);
+				img.removeTransition('alpha');
+				if (self.transitionSet[i]) {
+					let easer = (self.easers[i] != NULL) ? self.easers[i] : elem.getMenu().defaults.easer;
+					let duration = (self.durations[i] >= 0.0) ? self.durations[i] : elem.getMenu().defaults.alphaTransitionTime;
+					img.addTransition('alpha', easer, duration);
+				}
+				img.setAlpha(0.0);
+				result.elements.push(img);
+			}
+			storage.images[i] = img;
+		}
+		return result;
+	}
+
+	override void stateChange(PBX_ZF_ButtonBase elem, PBX_ZF_ButtonState old, PBX_ZF_ButtonState new, Object storage) {
+		let storage = PBX_ZF_BasicButtonStylerStorage(storage);
+		let oldIndex = old.getStateInt();
+		let newIndex = new.getStateInt();
+
+		if (old.disabled) {
+			if (storage.images[oldIndex] != NULL) {
+				storage.images[oldIndex].transition('alpha', 0.0);
+			}
+		}
+		if (new.disabled) {
+			if (storage.images[newIndex] != NULL) {
+				storage.images[newIndex].transition('alpha', 1.0);
+			}
+		}
+
+		for (let i = 0; i < 6; i++) {
+			if (storage.images[i] == NULL) { continue; }
+			if (!new.disabled && i >= int(new.logicalState) * 3 && i <= newIndex) {
+				storage.images[i].transition('alpha', 1.0);
+			} else {
+				storage.images[i].transition('alpha', 0.0);
+			}
+		}
+	}
+	override void boxChange(PBX_ZF_ElementContainer elem, PBX_ZF_AABB old, PBX_ZF_AABB new, Object storage) {
+		let storage = PBX_ZF_BasicButtonStylerStorage(storage);
+		if (new.size != old.size) {
+			for (int i = 0; i < 7; i++) {
+				if (storage.images[i] != NULL) storage.images[i].setRawSize(new.size);
+			}
+		}
+	}
+
+	override void initialSetupDone(
+		PBX_ZF_ButtonBase elem,
+		PBX_ZF_AABB box,
+		PBX_ZF_ButtonState state,
+		Object storage
+	) {
+		let storage = PBX_ZF_BasicButtonStylerStorage(storage);
+		for (int i = 0; i < 7; i++) {
+			if (storage.images[i] != NULL) storage.images[i].setRawBox((0, 0), box.size);
+		}
+		let stateIndex = state.getStateInt();
+		storage.images[stateIndex].setAlpha(1.0);
+	}
+}
+
+/// An enum representing the "mouse state" of a button, i.e. how the mouse is currently interacting
+/// with it.
+///
+/// This makes up one part of [`ZF_ButtonState`].
+enum PBX_ZF_ButtonMouseState {
+	/// The mouse is not interacting with the button, i.e. it is not being hovered over, nor
+	/// clicked on.
+	PBX_ZF_ButtonMouseState_Nothing,
+	/// The mouse is hovering over the button, but it isn't being clicked on.
+	PBX_ZF_ButtonMouseState_Hover,
+	/// The mouse is clicking on the button.
+	PBX_ZF_ButtonMouseState_Clicked
+}
+
+/// An enum representing the "logical state" of a button, i.e. the boolean value it currently
+/// represents.
+///
+/// This makes up one part of [`ZF_ButtonState`].
+///
+/// This is only used for [`ZF_ToggleButton`] and [`ZF_RadioButton`], as [`ZF_Button`]s never go
+/// into an "on" state and only send an event when clicked.
+enum PBX_ZF_ButtonLogicalState {
+	/// The button is in a logically "off" state, or it is a [`ZF_Button`], which is always in this
+	/// state.
+	PBX_ZF_ButtonLogicalState_Off,
+	/// The button is in a logically "on" state.
+	PBX_ZF_ButtonLogicalState_On
+}
+
+/// A structure representing the state a button is currently in, for [animation](ZF_ButtonStyler)
+/// purposes.
+struct PBX_ZF_ButtonState {
+	/// Whether the button is currently disabled.
+	///
+	/// This is `true` the button is currently disabled, `false` if it is enabled.
+	bool disabled;
+
+	/// The current "mouse state" of the button, i.e. how the mouse is interacting with it.
+	PBX_ZF_ButtonMouseState mouseState;
+	/// The current "logical state" of the button, i.e. whether it is considered "off" or "on".
+	PBX_ZF_ButtonLogicalState logicalState;
+
+	/// Returns a integer value in the range [0, 6] (i.e. 7 unique values) which can be used as an
+	/// index for this button state.
+	///
+	/// A disabled button always returns `6`, no matter the other parts of the state. Otherwise, a
+	/// unique index is returned per state.
+	int getStateInt() {
+		if (disabled) { return 6; }
+		else {
+			return int(logicalState) * 3 + int(mouseState);
+		}
+	}
+
+	/// Makes it so that this state is equal to `from`.
+	void copyFrom(PBX_ZF_ButtonState from) {
+		self.disabled = from.disabled;
+		self.mouseState = from.mouseState;
+		self.logicalState = from.logicalState;
+	}
+
+	/// Returns `true` if the states are the same, `false` otherwise.
+	bool eq(PBX_ZF_ButtonState other) {
+		return
+			self.disabled == other.disabled &&
+			self.mouseState == other.mouseState &&
+			self.logicalState == other.logicalState;
+	}
+}
+
+/// The base class of a few elements in ZForms that do similar button-like
+/// things.
+///
+/// For specific button types see [`ZF_Button`], [`ZF_ToggleButton`] and [`ZF_RadioButton`].
+///
+/// # Properties
+///
+/// Properties inherited from [`ZF_Element`].
+///
+/// # Events
+///
+/// Events inherited from [`ZF_Element`].
+class PBX_ZF_ButtonBase : PBX_ZF_ElementContainer {
+	/// Writes into `s` a button state from variables on a button that usually determine button
+	/// states.
+	protected static void makeButtonState(
+		PBX_ZF_ButtonState s, bool logicalOn, bool hover, bool clicked, bool disabled
+	) {
+		s.mouseState =
+			clicked ? PBX_ZF_ButtonMouseState_Clicked :
+				(hover ? PBX_ZF_ButtonMouseState_Hover : PBX_ZF_ButtonMouseState_Nothing);
+		s.logicalState = logicalOn ? PBX_ZF_ButtonLogicalState_On : PBX_ZF_ButtonLogicalState_Off;
+		s.disabled = disabled;
+	}
+
+	private double padding;
+	/// Returns the internal padding in this button that will be placed around the label.
+	double getPadding() { return self.padding; }
+	/// Sets the internal padding in this button that will be placed around the label.
+	///
+	/// Using this method will cause a new layout request.
+	void setPadding(double padding) {
+		self.padding = padding;
+		self.requestNewLayout();
+	}
+
+	private PBX_ZF_Element label;
+	/// Returns this button's label element.
+	PBX_ZF_Element getLabel() { return self.label; }
+	/// Sets this button's label element.
+	///
+	/// Using this method will cause a new layout request.
+	protected void setLabel(PBX_ZF_Element label) {
+		if (self.label == NULL) {
+			self.label = label;
+			self.addToSelf(label);
+		}
+	}
+
+	private PBX_ZF_ButtonState curButtonState;
+	/// Returns the state that the button is currently in.
+	void getCurButtonState(PBX_ZF_ButtonState o) { o.copyFrom(self.curButtonState); }
+	/// Sets the state that the button is currently in.
+	protected void setCurButtonState(PBX_ZF_ButtonState curButtonState) {
+		PBX_ZF_ButtonState old; old.copyFrom(self.curButtonState);
+		let styler = PBX_ZF_ButtonStyler(styler);
+		self.curButtonState.copyFrom(curButtonState);
+		if (shouldUpdateStyler()) { styler.stateChange(self, old, self.curButtonState, stylerStorage); }
+	}
+
+	override void makeLayoutProxies(out Array<PBX_ZF_ElementLayoutProxy> ret) {
+		if (self.label != NULL) {
+			ret.push(PBX_ZF_ElementLayoutProxy.create(self.label));
+		}
+	}
+	override Vector2 sizeFromProposalImpl(PBX_ZF_SizeProposal proposal, Array<PBX_ZF_ElementLayoutProxy> elems) {
+		if (self.label != NULL) {
+			PBX_ZF_SizeProposal modified; modified.copyFrom(proposal);
+			modified.width -= self.padding * 2.0;
+			modified.height -= self.padding * 2.0;
+			let innerSize = elems[0].sizeFromProposal(modified);
+			return innerSize + (self.padding, self.padding) * 2.0;
+		} else {
+			return (self.padding, self.padding) * 2.0;
+		}
+	}
+	override void placeSubElementsImpl(Vector2 decidedSize, PBX_ZF_SizeProposal proposal, Array<PBX_ZF_ElementLayoutProxy> elems) {
+		if (self.label != NULL) {
+			PBX_ZF_SizeProposal modified; modified.copyFrom(proposal);
+			modified.width -= self.padding * 2.0;
+			modified.height -= self.padding * 2.0;
+			elems[0].place((padding, padding), modified);
+		}
+	}
+
+	override PBX_ZF_Element elementToFocus(PBX_ZF_NavEventType dir) { return self; }
+}

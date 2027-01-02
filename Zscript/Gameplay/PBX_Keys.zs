@@ -122,10 +122,7 @@ class PBX_KeyBase : PBX_AnimationBase abstract
             TNT1 A 0 {
                 bGHOST = false;
                 A_RemoveLight('NTMKeyLight');
-
-                player.PendingWeapon = invoker.savedWeapon ? invoker.savedWeapon : player.mo.BestWeapon(null);
-                self.RemoveInventory(invoker);
-                invoker.Destroy();
+                PBX_FinishAnimation();
             }
             Stop;
 
